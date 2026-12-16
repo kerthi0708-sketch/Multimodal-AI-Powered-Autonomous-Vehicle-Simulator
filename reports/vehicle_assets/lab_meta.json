@@ -1,0 +1,678 @@
+[
+ {
+  "i": 0,
+  "id": "5zUWP5UsLg-",
+  "type": "sedan",
+  "title": "CAR Model",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.0930063724517822,
+   "H": 1.0687958002090454
+  },
+  "parts": 2,
+  "body": -1
+ },
+ {
+  "i": 1,
+  "id": "4b80hRVxqvv",
+  "type": "sedan",
+  "title": "Dodge Charger",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 1.755568265914917,
+   "H": 1.2133041620254517
+  },
+  "parts": 9,
+  "body": 4
+ },
+ {
+  "i": 2,
+  "id": "unqqkULtRU",
+  "type": "sedan",
+  "title": "Car",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.202998161315918,
+   "H": 1.5403540134429932
+  },
+  "parts": 7,
+  "body": 0
+ },
+ {
+  "i": 3,
+  "id": "Cz6yDaUcM9",
+  "type": "sedan",
+  "title": "Car",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 1.9055417776107788,
+   "H": 1.2404946088790894
+  },
+  "parts": 6,
+  "body": 0
+ },
+ {
+  "i": 4,
+  "id": "HQ0hvRM2XR",
+  "type": "sedan",
+  "title": "Car",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.045562744140625,
+   "H": 1.3916956186294556
+  },
+  "parts": 4,
+  "body": 1
+ },
+ {
+  "i": 5,
+  "id": "75h3mi6uHuC",
+  "type": "sedan",
+  "title": "Car",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.2723262310028076,
+   "H": 1.6143168210983276
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 6,
+  "id": "BG0KAhmGDt",
+  "type": "hatchback",
+  "title": "Car Hatchback",
+  "dims": {
+   "L": 3.8499999046325684,
+   "W": 2.00105881690979,
+   "H": 1.7613078355789185
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 7,
+  "id": "7h-gfgCLPVO",
+  "type": "hatchback",
+  "title": "Red Car",
+  "dims": {
+   "L": 3.8499999046325684,
+   "W": 2.780029296875,
+   "H": 2.486616611480713
+  },
+  "parts": 8,
+  "body": 3
+ },
+ {
+  "i": 8,
+  "id": "e9mZ3KfkO6l",
+  "type": "hatchback",
+  "title": "Car",
+  "dims": {
+   "L": 3.8499999046325684,
+   "W": 2.084897041320801,
+   "H": 1.587257981300354
+  },
+  "parts": 7,
+  "body": 0
+ },
+ {
+  "i": 9,
+  "id": "8zk4o6nALW",
+  "type": "suv",
+  "title": "Range Rover",
+  "dims": {
+   "L": 4.599999904632568,
+   "W": 1.7865242958068848,
+   "H": 2.0667946338653564
+  },
+  "parts": 2,
+  "body": 1
+ },
+ {
+  "i": 10,
+  "id": "xsMtZhBkxL",
+  "type": "suv",
+  "title": "SUV",
+  "dims": {
+   "L": 4.599999904632568,
+   "W": 2.3070240020751953,
+   "H": 1.6696439981460571
+  },
+  "parts": 6,
+  "body": 0
+ },
+ {
+  "i": 11,
+  "id": "AcSdGGrgYP",
+  "type": "suv",
+  "title": "Jeep",
+  "dims": {
+   "L": 4.599999904632568,
+   "W": 2.0589845180511475,
+   "H": 2.3522326946258545
+  },
+  "parts": 8,
+  "body": 7
+ },
+ {
+  "i": 12,
+  "id": "cgbyoqkeKFC",
+  "type": "taxi",
+  "title": "Taxi",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.5558178424835205,
+   "H": 2.751258134841919
+  },
+  "parts": 6,
+  "body": 0
+ },
+ {
+  "i": 13,
+  "id": "x43lOScTpN",
+  "type": "taxi",
+  "title": "Taxi",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 1.9055415391921997,
+   "H": 1.3816536664962769
+  },
+  "parts": 6,
+  "body": 0
+ },
+ {
+  "i": 14,
+  "id": "0E4xSZb9kgj",
+  "type": "taxi",
+  "title": "Taxi",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 3.213280439376831,
+   "H": 3.25980806350708
+  },
+  "parts": 8,
+  "body": 3
+ },
+ {
+  "i": 15,
+  "id": "5MkVP7YFca",
+  "type": "truck",
+  "title": "Taxi Vehicle",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 4.026545524597168,
+   "H": 4.426888465881348
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 16,
+  "id": "fbDxapxkwY9",
+  "type": "truck",
+  "title": "Truck",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 4.170604705810547,
+   "H": 2.85052752494812
+  },
+  "parts": 6,
+  "body": 1
+ },
+ {
+  "i": 17,
+  "id": "qn4grQgHm8",
+  "type": "truck",
+  "title": "Pickup Truck",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 3.2135961055755615,
+   "H": 2.5690786838531494
+  },
+  "parts": 3,
+  "body": 1
+ },
+ {
+  "i": 18,
+  "id": "8-0nFArehjd",
+  "type": "truck",
+  "title": "Toyota Hilux 97",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 2.9664292335510254,
+   "H": 2.6471807956695557
+  },
+  "parts": 10,
+  "body": 3
+ },
+ {
+  "i": 19,
+  "id": "6DwWBry79EW",
+  "type": "bus",
+  "title": "Bus",
+  "dims": {
+   "L": 11,
+   "W": 8.248779296875,
+   "H": 2.8871030807495117
+  },
+  "parts": 11,
+  "body": 6
+ },
+ {
+  "i": 20,
+  "id": "9Rj7a89ypPQ",
+  "type": "bus",
+  "title": "Bus",
+  "dims": {
+   "L": 11,
+   "W": 8.62784194946289,
+   "H": 4.402632236480713
+  },
+  "parts": 5,
+  "body": 1
+ },
+ {
+  "i": 21,
+  "id": "fFCCghvRImG",
+  "type": "bus",
+  "title": "Montreal Bus",
+  "dims": {
+   "L": 11,
+   "W": 10.643341064453125,
+   "H": 3.5029795169830322
+  },
+  "parts": 11,
+  "body": 3
+ },
+ {
+  "i": 22,
+  "id": "4CPpvEmrMoF",
+  "type": "bus",
+  "title": "Bus",
+  "dims": {
+   "L": 11,
+   "W": 3.497161865234375,
+   "H": 3.40958833694458
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 23,
+  "id": "eHdEFPwUfCt",
+  "type": "motorcycle",
+  "title": "Scooter",
+  "dims": {
+   "L": 2,
+   "W": 0.7058386206626892,
+   "H": 1.380672574043274
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 24,
+  "id": "9RqkkBOPNtd",
+  "type": "motorcycle",
+  "title": "Scooter",
+  "dims": {
+   "L": 2,
+   "W": 0.8811550140380859,
+   "H": 1.4028561115264893
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 25,
+  "id": "fPLXByG4Vx5",
+  "type": "motorcycle",
+  "title": "Scooter",
+  "dims": {
+   "L": 2,
+   "W": 0.8051710724830627,
+   "H": 1.6985421180725098
+  },
+  "parts": 6,
+  "body": 1
+ },
+ {
+  "i": 26,
+  "id": "3vLV1QtLFP",
+  "type": "motorcycle",
+  "title": "Scooter",
+  "dims": {
+   "L": 2,
+   "W": 0.9276404976844788,
+   "H": 1.265076756477356
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 27,
+  "id": "6jsXF2JOqfp",
+  "type": "auto_rickshaw",
+  "title": "Tricycle",
+  "dims": {
+   "L": 2.700000047683716,
+   "W": 1.4968557357788086,
+   "H": 1.6907060146331787
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 28,
+  "id": "dKcQfM_1RJw",
+  "type": "auto_rickshaw",
+  "title": "Tricycle",
+  "dims": {
+   "L": 2.700000047683716,
+   "W": 1.887466549873352,
+   "H": 2.250117063522339
+  },
+  "parts": 3,
+  "body": 0
+ },
+ {
+  "i": 29,
+  "id": "8Zit7wVngW",
+  "type": "sedan",
+  "title": "Car",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 3.148299217224121,
+   "H": 8.234013557434082
+  },
+  "parts": 4,
+  "body": 1
+ },
+ {
+  "i": 30,
+  "id": "eRu2kPYOCa7",
+  "type": "sedan",
+  "title": "Car",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.2128121852874756,
+   "H": 2.394315004348755
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 31,
+  "id": "csi46jKTLGH",
+  "type": "sedan",
+  "title": "Car",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.5558106899261475,
+   "H": 2.4075114727020264
+  },
+  "parts": 9,
+  "body": 0
+ },
+ {
+  "i": 32,
+  "id": "DobtD8JyoW",
+  "type": "hatchback",
+  "title": "Sports Hatchback",
+  "dims": {
+   "L": 3.8499999046325684,
+   "W": 1.801127552986145,
+   "H": 1.2843983173370361
+  },
+  "parts": 10,
+  "body": 0
+ },
+ {
+  "i": 33,
+  "id": "4qjS9tFhsJg",
+  "type": "truck",
+  "title": "Mitsubishi L200",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 2.7910168170928955,
+   "H": 2.616302728652954
+  },
+  "parts": 15,
+  "body": 0
+ },
+ {
+  "i": 34,
+  "id": "fWGNi96ckzn",
+  "type": "suv",
+  "title": "Terrano",
+  "dims": {
+   "L": 4.599999904632568,
+   "W": 1.8865457773208618,
+   "H": 1.5854543447494507
+  },
+  "parts": 12,
+  "body": 1
+ },
+ {
+  "i": 35,
+  "id": "36sY8cTSgKL",
+  "type": "truck",
+  "title": "Truck",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 3.285393476486206,
+   "H": 3.2428224086761475
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 36,
+  "id": "4gOfX6DR4yG",
+  "type": "suv",
+  "title": "Jeep",
+  "dims": {
+   "L": 4.599999904632568,
+   "W": 4.347253799438477,
+   "H": 2.399179458618164
+  },
+  "parts": 12,
+  "body": 0
+ },
+ {
+  "i": 37,
+  "id": "bkSACPrC0Ej",
+  "type": "truck",
+  "title": "Old Truck",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 3.2994213104248047,
+   "H": 4.324185371398926
+  },
+  "parts": 16,
+  "body": 0
+ },
+ {
+  "i": 38,
+  "id": "dWwNyqBmMvU",
+  "type": "suv",
+  "title": "Mom's Wrangler",
+  "dims": {
+   "L": 4.599999904632568,
+   "W": 2.1120405197143555,
+   "H": 1.6426986455917358
+  },
+  "parts": 7,
+  "body": 0
+ },
+ {
+  "i": 39,
+  "id": "fv2QPJ3DJOY",
+  "type": "truck",
+  "title": "Truck",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 4.8306779861450195,
+   "H": 4.149970054626465
+  },
+  "parts": 5,
+  "body": 1
+ },
+ {
+  "i": 40,
+  "id": "cXw6oiFtZ8",
+  "type": "truck",
+  "title": "Truck",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 3.711651086807251,
+   "H": 3.9509661197662354
+  },
+  "parts": 3,
+  "body": 1
+ },
+ {
+  "i": 41,
+  "id": "41Rsh7ds1om",
+  "type": "truck",
+  "title": "Truck",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 3.7722363471984863,
+   "H": 3.5996315479278564
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 42,
+  "id": "2_1dZHNPJqJ",
+  "type": "bus",
+  "title": "SCHOOL BUS",
+  "dims": {
+   "L": 11,
+   "W": 9.168381690979004,
+   "H": 19.047550201416016
+  },
+  "parts": 7,
+  "body": 6
+ },
+ {
+  "i": 43,
+  "id": "Fy3WI3uXNQ",
+  "type": "truck",
+  "title": "Cargo Truck",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 1.8070207834243774,
+   "H": 2.610590696334839
+  },
+  "parts": 8,
+  "body": 0
+ },
+ {
+  "i": 44,
+  "id": "edJLxRGWFzS",
+  "type": "truck",
+  "title": "Truck",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 2.9853110313415527,
+   "H": 3.4985928535461426
+  },
+  "parts": 7,
+  "body": 0
+ },
+ {
+  "i": 45,
+  "id": "dse64pqMKAR",
+  "type": "motorcycle",
+  "title": "Motorcycle",
+  "dims": {
+   "L": 2,
+   "W": 0.6723436117172241,
+   "H": 1.0538849830627441
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 46,
+  "id": "5_MTCnqfUTr",
+  "type": "motorcycle",
+  "title": "Motorcycle",
+  "dims": {
+   "L": 2,
+   "W": 0.9450442790985107,
+   "H": 1.3016000986099243
+  },
+  "parts": 1,
+  "body": -1
+ },
+ {
+  "i": 47,
+  "id": "blGLclvvdEM",
+  "type": "motorcycle",
+  "title": "Vespa",
+  "dims": {
+   "L": 2,
+   "W": 0.7529892325401306,
+   "H": 1.4597185850143433
+  },
+  "parts": 5,
+  "body": 0
+ },
+ {
+  "i": 48,
+  "id": "cFvmALDjMKw",
+  "type": "motorcycle",
+  "title": "Motorcycle",
+  "dims": {
+   "L": 2,
+   "W": 0.6306234002113342,
+   "H": 0.9487929344177246
+  },
+  "parts": 6,
+  "body": 3
+ },
+ {
+  "i": 49,
+  "id": "0lBe-ApqJs4",
+  "type": "motorcycle",
+  "title": "Motorcycle",
+  "dims": {
+   "L": 2,
+   "W": 0.7197672724723816,
+   "H": 1.2598142623901367
+  },
+  "parts": 6,
+  "body": 1
+ },
+ {
+  "i": 50,
+  "id": "bBbozwADWnS",
+  "type": "motorcycle",
+  "title": "Motorcycle",
+  "dims": {
+   "L": 2,
+   "W": 1.035269021987915,
+   "H": 1.157629370689392
+  },
+  "parts": 2,
+  "body": 0
+ },
+ {
+  "i": 51,
+  "id": "1Iu6FBvPRWo",
+  "type": "auto_rickshaw",
+  "title": "Tucky",
+  "dims": {
+   "L": 2.700000047683716,
+   "W": 1.85479736328125,
+   "H": 2.3579721450805664
+  },
+  "parts": 10,
+  "body": 4
+ }
+]

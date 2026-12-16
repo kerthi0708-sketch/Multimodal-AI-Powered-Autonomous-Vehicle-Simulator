@@ -1,0 +1,1472 @@
+[
+ {
+  "i": 0,
+  "type": "sedan",
+  "title": "CAR Model",
+  "id": "5zUWP5UsLg-",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.0930063724517822,
+   "H": 1.0687958002090454
+  },
+  "coco": {
+   "recall": 0.95,
+   "n": 20,
+   "precision": 0.826,
+   "classes": {
+    "car": 19
+   }
+  },
+  "best": {
+   "recall": 0.35,
+   "n": 20,
+   "precision": 0.682,
+   "classes": {
+    "auto_rickshaw": 3,
+    "car": 2,
+    "tempo": 2
+   }
+  }
+ },
+ {
+  "i": 1,
+  "type": "sedan",
+  "title": "Dodge Charger",
+  "id": "4b80hRVxqvv",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 1.755568265914917,
+   "H": 1.2133041620254517
+  },
+  "coco": {
+   "recall": 0.957,
+   "n": 23,
+   "precision": 0.917,
+   "classes": {
+    "car": 21,
+    "truck": 1
+   }
+  },
+  "best": {
+   "recall": 0.609,
+   "n": 23,
+   "precision": 0.81,
+   "classes": {
+    "car": 14
+   }
+  }
+ },
+ {
+  "i": 2,
+  "type": "sedan",
+  "title": "Car",
+  "id": "unqqkULtRU",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.202998161315918,
+   "H": 1.5403540134429932
+  },
+  "coco": {
+   "recall": 1.0,
+   "n": 18,
+   "precision": 1.0,
+   "classes": {
+    "car": 17,
+    "truck": 1
+   }
+  },
+  "best": {
+   "recall": 0.778,
+   "n": 18,
+   "precision": 0.833,
+   "classes": {
+    "car": 11,
+    "auto_rickshaw": 2,
+    "tempo": 1
+   }
+  }
+ },
+ {
+  "i": 3,
+  "type": "sedan",
+  "title": "Car",
+  "id": "Cz6yDaUcM9",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 1.9055417776107788,
+   "H": 1.2404946088790894
+  },
+  "coco": {
+   "recall": 0.882,
+   "n": 17,
+   "precision": 0.833,
+   "classes": {
+    "car": 15
+   }
+  },
+  "best": {
+   "recall": 0.882,
+   "n": 17,
+   "precision": 0.941,
+   "classes": {
+    "car": 14,
+    "tempo": 1
+   }
+  }
+ },
+ {
+  "i": 4,
+  "type": "sedan",
+  "title": "Car",
+  "id": "HQ0hvRM2XR",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.045562744140625,
+   "H": 1.3916956186294556
+  },
+  "coco": {
+   "recall": 0.867,
+   "n": 15,
+   "precision": 0.812,
+   "classes": {
+    "car": 12,
+    "truck": 1
+   }
+  },
+  "best": {
+   "recall": 0.6,
+   "n": 15,
+   "precision": 0.714,
+   "classes": {
+    "car": 8,
+    "tempo": 1
+   }
+  }
+ },
+ {
+  "i": 5,
+  "type": "sedan",
+  "title": "Car",
+  "id": "75h3mi6uHuC",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.2723262310028076,
+   "H": 1.6143168210983276
+  },
+  "coco": {
+   "recall": 0.739,
+   "n": 23,
+   "precision": 1.0,
+   "classes": {
+    "car": 17
+   }
+  },
+  "best": {
+   "recall": 0.826,
+   "n": 23,
+   "precision": 0.952,
+   "classes": {
+    "car": 19
+   }
+  }
+ },
+ {
+  "i": 6,
+  "type": "hatchback",
+  "title": "Car Hatchback",
+  "id": "BG0KAhmGDt",
+  "dims": {
+   "L": 3.8499999046325684,
+   "W": 2.00105881690979,
+   "H": 1.7613078355789185
+  },
+  "coco": {
+   "recall": 1.0,
+   "n": 18,
+   "precision": 0.818,
+   "classes": {
+    "car": 12,
+    "truck": 5,
+    "bus": 1
+   }
+  },
+  "best": {
+   "recall": 0.833,
+   "n": 18,
+   "precision": 0.941,
+   "classes": {
+    "car": 13,
+    "tempo": 2
+   }
+  }
+ },
+ {
+  "i": 7,
+  "type": "hatchback",
+  "title": "Red Car",
+  "id": "7h-gfgCLPVO",
+  "dims": {
+   "L": 3.8499999046325684,
+   "W": 2.780029296875,
+   "H": 2.486616611480713
+  },
+  "coco": {
+   "recall": 0.895,
+   "n": 19,
+   "precision": 0.85,
+   "classes": {
+    "truck": 16,
+    "bus": 1
+   }
+  },
+  "best": {
+   "recall": 0.211,
+   "n": 19,
+   "precision": 0.714,
+   "classes": {
+    "truck": 3,
+    "tempo": 1
+   }
+  }
+ },
+ {
+  "i": 8,
+  "type": "hatchback",
+  "title": "Car",
+  "id": "e9mZ3KfkO6l",
+  "dims": {
+   "L": 3.8499999046325684,
+   "W": 2.084897041320801,
+   "H": 1.587257981300354
+  },
+  "coco": {
+   "recall": 0.944,
+   "n": 18,
+   "precision": 0.944,
+   "classes": {
+    "car": 16,
+    "truck": 1
+   }
+  },
+  "best": {
+   "recall": 0.389,
+   "n": 18,
+   "precision": 0.75,
+   "classes": {
+    "auto_rickshaw": 3,
+    "motorcycle": 2,
+    "tempo": 2
+   }
+  }
+ },
+ {
+  "i": 9,
+  "type": "suv",
+  "title": "Range Rover",
+  "id": "8zk4o6nALW",
+  "dims": {
+   "L": 4.599999904632568,
+   "W": 1.7865242958068848,
+   "H": 2.0667946338653564
+  },
+  "coco": {
+   "recall": 0.952,
+   "n": 21,
+   "precision": 0.833,
+   "classes": {
+    "car": 11,
+    "truck": 9
+   }
+  },
+  "best": {
+   "recall": 0.762,
+   "n": 21,
+   "precision": 0.643,
+   "classes": {
+    "auto_rickshaw": 5,
+    "tempo": 5,
+    "car": 4
+   }
+  }
+ },
+ {
+  "i": 10,
+  "type": "suv",
+  "title": "SUV",
+  "id": "xsMtZhBkxL",
+  "dims": {
+   "L": 4.599999904632568,
+   "W": 2.3070240020751953,
+   "H": 1.6696439981460571
+  },
+  "coco": {
+   "recall": 0.95,
+   "n": 20,
+   "precision": 0.792,
+   "classes": {
+    "car": 16,
+    "truck": 3
+   }
+  },
+  "best": {
+   "recall": 0.75,
+   "n": 20,
+   "precision": 0.762,
+   "classes": {
+    "car": 13,
+    "auto_rickshaw": 1,
+    "tempo": 1
+   }
+  }
+ },
+ {
+  "i": 11,
+  "type": "suv",
+  "title": "Jeep",
+  "id": "AcSdGGrgYP",
+  "dims": {
+   "L": 4.599999904632568,
+   "W": 2.0589845180511475,
+   "H": 2.3522326946258545
+  },
+  "coco": {
+   "recall": 0.81,
+   "n": 21,
+   "precision": 0.773,
+   "classes": {
+    "truck": 17
+   }
+  },
+  "best": {
+   "recall": 0.286,
+   "n": 21,
+   "precision": 0.6,
+   "classes": {
+    "truck": 3,
+    "tempo": 2,
+    "auto_rickshaw": 1
+   }
+  }
+ },
+ {
+  "i": 12,
+  "type": "taxi",
+  "title": "Taxi",
+  "id": "cgbyoqkeKFC",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.5558178424835205,
+   "H": 2.751258134841919
+  },
+  "coco": {
+   "recall": 0.905,
+   "n": 21,
+   "precision": 0.679,
+   "classes": {
+    "truck": 17,
+    "car": 2
+   }
+  },
+  "best": {
+   "recall": 0.143,
+   "n": 21,
+   "precision": 0.889,
+   "classes": {
+    "tempo": 2,
+    "truck": 1
+   }
+  }
+ },
+ {
+  "i": 13,
+  "type": "taxi",
+  "title": "Taxi",
+  "id": "x43lOScTpN",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 1.9055415391921997,
+   "H": 1.3816536664962769
+  },
+  "coco": {
+   "recall": 0.952,
+   "n": 21,
+   "precision": 0.909,
+   "classes": {
+    "car": 20
+   }
+  },
+  "best": {
+   "recall": 0.667,
+   "n": 21,
+   "precision": 0.789,
+   "classes": {
+    "car": 11,
+    "auto_rickshaw": 2,
+    "tempo": 1
+   }
+  }
+ },
+ {
+  "i": 14,
+  "type": "taxi",
+  "title": "Taxi",
+  "id": "0E4xSZb9kgj",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 3.213280439376831,
+   "H": 3.25980806350708
+  },
+  "coco": {
+   "recall": 0.762,
+   "n": 21,
+   "precision": 0.773,
+   "classes": {
+    "truck": 16
+   }
+  },
+  "best": {
+   "recall": 0.095,
+   "n": 21,
+   "precision": 1.0,
+   "classes": {
+    "truck": 2
+   }
+  }
+ },
+ {
+  "i": 15,
+  "type": "truck",
+  "title": "Taxi Vehicle",
+  "id": "5MkVP7YFca",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 4.026545524597168,
+   "H": 4.426888465881348
+  },
+  "coco": {
+   "recall": 0.812,
+   "n": 16,
+   "precision": 0.722,
+   "classes": {
+    "truck": 11,
+    "bus": 1,
+    "car": 1
+   }
+  },
+  "best": {
+   "recall": 0.688,
+   "n": 16,
+   "precision": 0.65,
+   "classes": {
+    "truck": 7,
+    "tempo": 4
+   }
+  }
+ },
+ {
+  "i": 16,
+  "type": "truck",
+  "title": "Truck",
+  "id": "fbDxapxkwY9",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 4.170604705810547,
+   "H": 2.85052752494812
+  },
+  "coco": {
+   "recall": 0.944,
+   "n": 18,
+   "precision": 0.739,
+   "classes": {
+    "truck": 9,
+    "car": 8
+   }
+  },
+  "best": {
+   "recall": 0.722,
+   "n": 18,
+   "precision": 0.824,
+   "classes": {
+    "truck": 11,
+    "tempo": 2
+   }
+  }
+ },
+ {
+  "i": 17,
+  "type": "truck",
+  "title": "Pickup Truck",
+  "id": "qn4grQgHm8",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 3.2135961055755615,
+   "H": 2.5690786838531494
+  },
+  "coco": {
+   "recall": 1.0,
+   "n": 19,
+   "precision": 0.76,
+   "classes": {
+    "truck": 14,
+    "car": 5
+   }
+  },
+  "best": {
+   "recall": 0.526,
+   "n": 19,
+   "precision": 0.812,
+   "classes": {
+    "truck": 8,
+    "tempo": 2
+   }
+  }
+ },
+ {
+  "i": 18,
+  "type": "truck",
+  "title": "Toyota Hilux 97",
+  "id": "8-0nFArehjd",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 2.9664292335510254,
+   "H": 2.6471807956695557
+  },
+  "coco": {
+   "recall": 0.947,
+   "n": 19,
+   "precision": 0.857,
+   "classes": {
+    "truck": 16,
+    "car": 1,
+    "bus": 1
+   }
+  },
+  "best": {
+   "recall": 0.421,
+   "n": 19,
+   "precision": 0.667,
+   "classes": {
+    "truck": 5,
+    "tempo": 2,
+    "car": 1
+   }
+  }
+ },
+ {
+  "i": 19,
+  "type": "bus",
+  "title": "Bus",
+  "id": "6DwWBry79EW",
+  "dims": {
+   "L": 11,
+   "W": 8.248779296875,
+   "H": 2.8871030807495117
+  },
+  "coco": {
+   "recall": 0.105,
+   "n": 19,
+   "precision": 0.583,
+   "classes": {
+    "bus": 2
+   }
+  },
+  "best": {
+   "recall": 0.0,
+   "n": 19,
+   "precision": null,
+   "classes": {}
+  }
+ },
+ {
+  "i": 20,
+  "type": "bus",
+  "title": "Bus",
+  "id": "9Rj7a89ypPQ",
+  "dims": {
+   "L": 11,
+   "W": 8.62784194946289,
+   "H": 4.402632236480713
+  },
+  "coco": {
+   "recall": 0.615,
+   "n": 13,
+   "precision": 0.727,
+   "classes": {
+    "bus": 7,
+    "truck": 1
+   }
+  },
+  "best": {
+   "recall": 0.462,
+   "n": 13,
+   "precision": 1.0,
+   "classes": {
+    "truck": 5,
+    "auto_rickshaw": 1
+   }
+  }
+ },
+ {
+  "i": 21,
+  "type": "bus",
+  "title": "Montreal Bus",
+  "id": "fFCCghvRImG",
+  "dims": {
+   "L": 11,
+   "W": 10.643341064453125,
+   "H": 3.5029795169830322
+  },
+  "coco": {
+   "recall": 0.733,
+   "n": 15,
+   "precision": 0.917,
+   "classes": {
+    "bus": 11
+   }
+  },
+  "best": {
+   "recall": 0.067,
+   "n": 15,
+   "precision": 1.0,
+   "classes": {
+    "truck": 1
+   }
+  }
+ },
+ {
+  "i": 22,
+  "type": "bus",
+  "title": "Bus",
+  "id": "4CPpvEmrMoF",
+  "dims": {
+   "L": 11,
+   "W": 3.497161865234375,
+   "H": 3.40958833694458
+  },
+  "coco": {
+   "recall": 0.824,
+   "n": 17,
+   "precision": 0.933,
+   "classes": {
+    "bus": 10,
+    "truck": 4
+   }
+  },
+  "best": {
+   "recall": 0.176,
+   "n": 17,
+   "precision": 1.0,
+   "classes": {
+    "tempo": 2,
+    "truck": 1
+   }
+  }
+ },
+ {
+  "i": 23,
+  "type": "motorcycle",
+  "title": "Scooter",
+  "id": "eHdEFPwUfCt",
+  "dims": {
+   "L": 2,
+   "W": 0.7058386206626892,
+   "H": 1.380672574043274
+  },
+  "coco": {
+   "recall": 0.043,
+   "n": 23,
+   "precision": 1.0,
+   "classes": {
+    "car": 1
+   }
+  },
+  "best": {
+   "recall": 0.043,
+   "n": 23,
+   "precision": 0.625,
+   "classes": {
+    "tempo": 1
+   }
+  }
+ },
+ {
+  "i": 24,
+  "type": "motorcycle",
+  "title": "Scooter",
+  "id": "9RqkkBOPNtd",
+  "dims": {
+   "L": 2,
+   "W": 0.8811550140380859,
+   "H": 1.4028561115264893
+  },
+  "coco": {
+   "recall": 0.261,
+   "n": 23,
+   "precision": 0.875,
+   "classes": {
+    "motorcycle": 3,
+    "car": 3
+   }
+  },
+  "best": {
+   "recall": 0.217,
+   "n": 23,
+   "precision": 0.733,
+   "classes": {
+    "motorcycle": 5
+   }
+  }
+ },
+ {
+  "i": 25,
+  "type": "motorcycle",
+  "title": "Scooter",
+  "id": "fPLXByG4Vx5",
+  "dims": {
+   "L": 2,
+   "W": 0.8051710724830627,
+   "H": 1.6985421180725098
+  },
+  "coco": {
+   "recall": 0.045,
+   "n": 22,
+   "precision": 0.4,
+   "classes": {
+    "car": 1
+   }
+  },
+  "best": {
+   "recall": 0.0,
+   "n": 22,
+   "precision": 0.5,
+   "classes": {}
+  }
+ },
+ {
+  "i": 26,
+  "type": "motorcycle",
+  "title": "Scooter",
+  "id": "3vLV1QtLFP",
+  "dims": {
+   "L": 2,
+   "W": 0.9276404976844788,
+   "H": 1.265076756477356
+  },
+  "coco": {
+   "recall": 0.048,
+   "n": 21,
+   "precision": 1.0,
+   "classes": {
+    "motorcycle": 1
+   }
+  },
+  "best": {
+   "recall": 0.238,
+   "n": 21,
+   "precision": 1.0,
+   "classes": {
+    "motorcycle": 5
+   }
+  }
+ },
+ {
+  "i": 27,
+  "type": "auto_rickshaw",
+  "title": "Tricycle",
+  "id": "6jsXF2JOqfp",
+  "dims": {
+   "L": 2.700000047683716,
+   "W": 1.4968557357788086,
+   "H": 1.6907060146331787
+  },
+  "coco": {
+   "recall": 0.333,
+   "n": 21,
+   "precision": 1.0,
+   "classes": {
+    "motorcycle": 3,
+    "car": 3,
+    "bicycle": 1
+   }
+  },
+  "best": {
+   "recall": 0.143,
+   "n": 21,
+   "precision": 0.7,
+   "classes": {
+    "motorcycle": 3
+   }
+  }
+ },
+ {
+  "i": 28,
+  "type": "auto_rickshaw",
+  "title": "Tricycle",
+  "id": "dKcQfM_1RJw",
+  "dims": {
+   "L": 2.700000047683716,
+   "W": 1.887466549873352,
+   "H": 2.250117063522339
+  },
+  "coco": {
+   "recall": 0.4,
+   "n": 20,
+   "precision": 0.818,
+   "classes": {
+    "motorcycle": 4,
+    "truck": 4
+   }
+  },
+  "best": {
+   "recall": 0.0,
+   "n": 20,
+   "precision": 0.556,
+   "classes": {}
+  }
+ },
+ {
+  "i": 29,
+  "type": "sedan",
+  "title": "Car",
+  "id": "8Zit7wVngW",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 3.148299217224121,
+   "H": 8.234013557434082
+  },
+  "coco": {
+   "recall": 0.0,
+   "n": 23,
+   "precision": 0.0,
+   "classes": {}
+  },
+  "best": {
+   "recall": 0.0,
+   "n": 23,
+   "precision": null,
+   "classes": {}
+  }
+ },
+ {
+  "i": 30,
+  "type": "sedan",
+  "title": "Car",
+  "id": "eRu2kPYOCa7",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.2128121852874756,
+   "H": 2.394315004348755
+  },
+  "coco": {
+   "recall": 1.0,
+   "n": 20,
+   "precision": 0.714,
+   "classes": {
+    "truck": 12,
+    "car": 6,
+    "bus": 2
+   }
+  },
+  "best": {
+   "recall": 0.75,
+   "n": 20,
+   "precision": 0.895,
+   "classes": {
+    "tempo": 12,
+    "auto_rickshaw": 2,
+    "truck": 1
+   }
+  }
+ },
+ {
+  "i": 31,
+  "type": "sedan",
+  "title": "Car",
+  "id": "csi46jKTLGH",
+  "dims": {
+   "L": 4.449999809265137,
+   "W": 2.5558106899261475,
+   "H": 2.4075114727020264
+  },
+  "coco": {
+   "recall": 0.524,
+   "n": 21,
+   "precision": 0.684,
+   "classes": {
+    "truck": 11
+   }
+  },
+  "best": {
+   "recall": 0.095,
+   "n": 21,
+   "precision": 0.857,
+   "classes": {
+    "car": 2
+   }
+  }
+ },
+ {
+  "i": 32,
+  "type": "hatchback",
+  "title": "Sports Hatchback",
+  "id": "DobtD8JyoW",
+  "dims": {
+   "L": 3.8499999046325684,
+   "W": 1.801127552986145,
+   "H": 1.2843983173370361
+  },
+  "coco": {
+   "recall": 1.0,
+   "n": 21,
+   "precision": 0.955,
+   "classes": {
+    "car": 21
+   }
+  },
+  "best": {
+   "recall": 0.762,
+   "n": 21,
+   "precision": 0.944,
+   "classes": {
+    "car": 16
+   }
+  }
+ },
+ {
+  "i": 33,
+  "type": "truck",
+  "title": "Mitsubishi L200",
+  "id": "4qjS9tFhsJg",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 2.7910168170928955,
+   "H": 2.616302728652954
+  },
+  "coco": {
+   "recall": 0.8,
+   "n": 15,
+   "precision": 0.75,
+   "classes": {
+    "truck": 9,
+    "car": 3
+   }
+  },
+  "best": {
+   "recall": 0.733,
+   "n": 15,
+   "precision": 0.688,
+   "classes": {
+    "car": 5,
+    "truck": 4,
+    "tempo": 2
+   }
+  }
+ },
+ {
+  "i": 34,
+  "type": "suv",
+  "title": "Terrano",
+  "id": "fWGNi96ckzn",
+  "dims": {
+   "L": 4.599999904632568,
+   "W": 1.8865457773208618,
+   "H": 1.5854543447494507
+  },
+  "coco": {
+   "recall": 0.875,
+   "n": 16,
+   "precision": 0.583,
+   "classes": {
+    "car": 7,
+    "truck": 6,
+    "bus": 1
+   }
+  },
+  "best": {
+   "recall": 0.125,
+   "n": 16,
+   "precision": 0.667,
+   "classes": {
+    "tempo": 1,
+    "car": 1
+   }
+  }
+ },
+ {
+  "i": 35,
+  "type": "truck",
+  "title": "Truck",
+  "id": "36sY8cTSgKL",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 3.285393476486206,
+   "H": 3.2428224086761475
+  },
+  "coco": {
+   "recall": 0.882,
+   "n": 17,
+   "precision": 0.882,
+   "classes": {
+    "truck": 13,
+    "car": 2
+   }
+  },
+  "best": {
+   "recall": 0.647,
+   "n": 17,
+   "precision": 0.8,
+   "classes": {
+    "truck": 10,
+    "tempo": 1
+   }
+  }
+ },
+ {
+  "i": 36,
+  "type": "suv",
+  "title": "Jeep",
+  "id": "4gOfX6DR4yG",
+  "dims": {
+   "L": 4.599999904632568,
+   "W": 4.347253799438477,
+   "H": 2.399179458618164
+  },
+  "coco": {
+   "recall": 0.045,
+   "n": 22,
+   "precision": 0.696,
+   "classes": {
+    "truck": 1
+   }
+  },
+  "best": {
+   "recall": 0.182,
+   "n": 22,
+   "precision": 1.0,
+   "classes": {
+    "auto_rickshaw": 3,
+    "truck": 1
+   }
+  }
+ },
+ {
+  "i": 37,
+  "type": "truck",
+  "title": "Old Truck",
+  "id": "bkSACPrC0Ej",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 3.2994213104248047,
+   "H": 4.324185371398926
+  },
+  "coco": {
+   "recall": 1.0,
+   "n": 17,
+   "precision": 0.773,
+   "classes": {
+    "truck": 14,
+    "bus": 3
+   }
+  },
+  "best": {
+   "recall": 0.588,
+   "n": 17,
+   "precision": 1.0,
+   "classes": {
+    "truck": 9,
+    "tempo": 1
+   }
+  }
+ },
+ {
+  "i": 38,
+  "type": "suv",
+  "title": "Mom's Wrangler",
+  "id": "dWwNyqBmMvU",
+  "dims": {
+   "L": 4.599999904632568,
+   "W": 2.1120405197143555,
+   "H": 1.6426986455917358
+  },
+  "coco": {
+   "recall": 0.722,
+   "n": 18,
+   "precision": 0.778,
+   "classes": {
+    "truck": 9,
+    "car": 4
+   }
+  },
+  "best": {
+   "recall": 0.167,
+   "n": 18,
+   "precision": 0.889,
+   "classes": {
+    "truck": 2,
+    "tempo": 1
+   }
+  }
+ },
+ {
+  "i": 39,
+  "type": "truck",
+  "title": "Truck",
+  "id": "fv2QPJ3DJOY",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 4.8306779861450195,
+   "H": 4.149970054626465
+  },
+  "coco": {
+   "recall": 0.588,
+   "n": 17,
+   "precision": 0.769,
+   "classes": {
+    "truck": 8,
+    "bus": 2
+   }
+  },
+  "best": {
+   "recall": 0.294,
+   "n": 17,
+   "precision": 1.0,
+   "classes": {
+    "truck": 5
+   }
+  }
+ },
+ {
+  "i": 40,
+  "type": "truck",
+  "title": "Truck",
+  "id": "cXw6oiFtZ8",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 3.711651086807251,
+   "H": 3.9509661197662354
+  },
+  "coco": {
+   "recall": 0.905,
+   "n": 21,
+   "precision": 0.826,
+   "classes": {
+    "truck": 13,
+    "bus": 6
+   }
+  },
+  "best": {
+   "recall": 0.619,
+   "n": 21,
+   "precision": 0.867,
+   "classes": {
+    "truck": 12,
+    "tempo": 1
+   }
+  }
+ },
+ {
+  "i": 41,
+  "type": "truck",
+  "title": "Truck",
+  "id": "41Rsh7ds1om",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 3.7722363471984863,
+   "H": 3.5996315479278564
+  },
+  "coco": {
+   "recall": 0.882,
+   "n": 17,
+   "precision": 0.882,
+   "classes": {
+    "truck": 13,
+    "bus": 2
+   }
+  },
+  "best": {
+   "recall": 0.353,
+   "n": 17,
+   "precision": 0.75,
+   "classes": {
+    "truck": 4,
+    "tempo": 2
+   }
+  }
+ },
+ {
+  "i": 42,
+  "type": "bus",
+  "title": "SCHOOL BUS",
+  "id": "2_1dZHNPJqJ",
+  "dims": {
+   "L": 11,
+   "W": 9.168381690979004,
+   "H": 19.047550201416016
+  },
+  "coco": {
+   "recall": 0.05,
+   "n": 20,
+   "precision": 1.0,
+   "classes": {
+    "bus": 1
+   }
+  },
+  "best": {
+   "recall": 0.0,
+   "n": 20,
+   "precision": null,
+   "classes": {}
+  }
+ },
+ {
+  "i": 43,
+  "type": "truck",
+  "title": "Cargo Truck",
+  "id": "Fy3WI3uXNQ",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 1.8070207834243774,
+   "H": 2.610590696334839
+  },
+  "coco": {
+   "recall": 0.737,
+   "n": 19,
+   "precision": 0.789,
+   "classes": {
+    "truck": 14
+   }
+  },
+  "best": {
+   "recall": 0.368,
+   "n": 19,
+   "precision": 0.909,
+   "classes": {
+    "truck": 5,
+    "tempo": 2
+   }
+  }
+ },
+ {
+  "i": 44,
+  "type": "truck",
+  "title": "Truck",
+  "id": "edJLxRGWFzS",
+  "dims": {
+   "L": 7.199999809265137,
+   "W": 2.9853110313415527,
+   "H": 3.4985928535461426
+  },
+  "coco": {
+   "recall": 0.8,
+   "n": 20,
+   "precision": 0.842,
+   "classes": {
+    "truck": 10,
+    "bus": 6
+   }
+  },
+  "best": {
+   "recall": 0.2,
+   "n": 20,
+   "precision": 0.875,
+   "classes": {
+    "truck": 4
+   }
+  }
+ },
+ {
+  "i": 45,
+  "type": "motorcycle",
+  "title": "Motorcycle",
+  "id": "dse64pqMKAR",
+  "dims": {
+   "L": 2,
+   "W": 0.6723436117172241,
+   "H": 1.0538849830627441
+  },
+  "coco": {
+   "recall": 0.273,
+   "n": 22,
+   "precision": 0.75,
+   "classes": {
+    "motorcycle": 4,
+    "car": 2
+   }
+  },
+  "best": {
+   "recall": 0.091,
+   "n": 22,
+   "precision": 0.722,
+   "classes": {
+    "motorcycle": 1,
+    "car": 1
+   }
+  }
+ },
+ {
+  "i": 46,
+  "type": "motorcycle",
+  "title": "Motorcycle",
+  "id": "5_MTCnqfUTr",
+  "dims": {
+   "L": 2,
+   "W": 0.9450442790985107,
+   "H": 1.3016000986099243
+  },
+  "coco": {
+   "recall": 0.316,
+   "n": 19,
+   "precision": 0.667,
+   "classes": {
+    "car": 4,
+    "motorcycle": 2
+   }
+  },
+  "best": {
+   "recall": 0.211,
+   "n": 19,
+   "precision": 0.778,
+   "classes": {
+    "motorcycle": 3,
+    "auto_rickshaw": 1
+   }
+  }
+ },
+ {
+  "i": 47,
+  "type": "motorcycle",
+  "title": "Vespa",
+  "id": "blGLclvvdEM",
+  "dims": {
+   "L": 2,
+   "W": 0.7529892325401306,
+   "H": 1.4597185850143433
+  },
+  "coco": {
+   "recall": 0.13,
+   "n": 23,
+   "precision": 0.571,
+   "classes": {
+    "car": 2,
+    "motorcycle": 1
+   }
+  },
+  "best": {
+   "recall": 0.043,
+   "n": 23,
+   "precision": 0.6,
+   "classes": {
+    "motorcycle": 1
+   }
+  }
+ },
+ {
+  "i": 48,
+  "type": "motorcycle",
+  "title": "Motorcycle",
+  "id": "cFvmALDjMKw",
+  "dims": {
+   "L": 2,
+   "W": 0.6306234002113342,
+   "H": 0.9487929344177246
+  },
+  "coco": {
+   "recall": 0.353,
+   "n": 17,
+   "precision": 0.545,
+   "classes": {
+    "motorcycle": 3,
+    "bicycle": 2,
+    "car": 1
+   }
+  },
+  "best": {
+   "recall": 0.059,
+   "n": 17,
+   "precision": 0.5,
+   "classes": {
+    "motorcycle": 1
+   }
+  }
+ },
+ {
+  "i": 49,
+  "type": "motorcycle",
+  "title": "Motorcycle",
+  "id": "0lBe-ApqJs4",
+  "dims": {
+   "L": 2,
+   "W": 0.7197672724723816,
+   "H": 1.2598142623901367
+  },
+  "coco": {
+   "recall": 0.522,
+   "n": 23,
+   "precision": 1.0,
+   "classes": {
+    "motorcycle": 10,
+    "car": 2
+   }
+  },
+  "best": {
+   "recall": 0.348,
+   "n": 23,
+   "precision": 0.8,
+   "classes": {
+    "motorcycle": 6,
+    "auto_rickshaw": 1,
+    "car": 1
+   }
+  }
+ },
+ {
+  "i": 50,
+  "type": "motorcycle",
+  "title": "Motorcycle",
+  "id": "bBbozwADWnS",
+  "dims": {
+   "L": 2,
+   "W": 1.035269021987915,
+   "H": 1.157629370689392
+  },
+  "coco": {
+   "recall": 0.095,
+   "n": 21,
+   "precision": 1.0,
+   "classes": {
+    "motorcycle": 2
+   }
+  },
+  "best": {
+   "recall": 0.048,
+   "n": 21,
+   "precision": 0.8,
+   "classes": {
+    "motorcycle": 1
+   }
+  }
+ },
+ {
+  "i": 51,
+  "type": "auto_rickshaw",
+  "title": "Tucky",
+  "id": "1Iu6FBvPRWo",
+  "dims": {
+   "L": 2.700000047683716,
+   "W": 1.85479736328125,
+   "H": 2.3579721450805664
+  },
+  "coco": {
+   "recall": 0.0,
+   "n": 18,
+   "precision": 0.0,
+   "classes": {}
+  },
+  "best": {
+   "recall": 0.0,
+   "n": 18,
+   "precision": null,
+   "classes": {}
+  }
+ }
+]

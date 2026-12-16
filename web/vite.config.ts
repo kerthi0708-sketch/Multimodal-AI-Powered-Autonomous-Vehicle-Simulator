@@ -11,5 +11,5 @@ export default defineConfig({
       "/ws": { target: "ws://127.0.0.1:8090", ws: true },
     },
   },
-  build: { outDir: "dist", sourcemap: false, rollupOptions: { input: { main: "index.html", three: "three.html" } } },
+  build: { outDir: "dist", sourcemap: false, target: "es2022", rollupOptions: { input: { main: "index.html", three: "three.html", lab: "lab.html" } } },
 });

@@ -1,0 +1,274 @@
+[
+ {
+  "id": "unqqkULtRU",
+  "type": "sedan",
+  "file": "sedan_unqqkULtRU.glb",
+  "dims": [
+   4.3,
+   1.76,
+   1.5
+  ],
+  "tint": true,
+  "rider": false,
+  "yaw": 0,
+  "title": "Car",
+  "author": "Quaternius",
+  "license": "CC0 1.0",
+  "source": "https://poly.pizza/m/unqqkULtRU"
+ },
+ {
+  "id": "Cz6yDaUcM9",
+  "type": "sedan",
+  "file": "sedan_Cz6yDaUcM9.glb",
+  "dims": [
+   4.5,
+   1.77,
+   1.45
+  ],
+  "tint": true,
+  "rider": false,
+  "yaw": 0,
+  "title": "Car",
+  "author": "Quaternius",
+  "license": "CC0 1.0",
+  "source": "https://poly.pizza/m/Cz6yDaUcM9"
+ },
+ {
+  "id": "x43lOScTpN",
+  "type": "sedan",
+  "file": "sedan_x43lOScTpN.glb",
+  "dims": [
+   4.45,
+   1.75,
+   1.5
+  ],
+  "tint": false,
+  "rider": false,
+  "yaw": 0,
+  "title": "Taxi",
+  "author": "Quaternius",
+  "license": "CC0 1.0",
+  "source": "https://poly.pizza/m/x43lOScTpN"
+ },
+ {
+  "id": "DobtD8JyoW",
+  "type": "hatchback",
+  "file": "hatchback_DobtD8JyoW.glb",
+  "dims": [
+   4.0,
+   1.75,
+   1.45
+  ],
+  "tint": true,
+  "rider": false,
+  "yaw": 0,
+  "title": "Sports Hatchback",
+  "author": "ReppenThe303",
+  "license": "CC-BY 3.0",
+  "source": "https://poly.pizza/m/DobtD8JyoW"
+ },
+ {
+  "id": "BG0KAhmGDt",
+  "type": "hatchback",
+  "file": "hatchback_BG0KAhmGDt.glb",
+  "dims": [
+   3.8,
+   1.68,
+   1.55
+  ],
+  "tint": true,
+  "rider": false,
+  "yaw": 0,
+  "title": "Car Hatchback",
+  "author": "Kay Lousberg",
+  "license": "CC0 1.0",
+  "source": "https://poly.pizza/m/BG0KAhmGDt"
+ },
+ {
+  "id": "xsMtZhBkxL",
+  "type": "suv",
+  "file": "suv_xsMtZhBkxL.glb",
+  "dims": [
+   4.6,
+   1.85,
+   1.75
+  ],
+  "tint": true,
+  "rider": false,
+  "yaw": 0,
+  "title": "SUV",
+  "author": "Quaternius",
+  "license": "CC0 1.0",
+  "source": "https://poly.pizza/m/xsMtZhBkxL"
+ },
+ {
+  "id": "8zk4o6nALW",
+  "type": "suv",
+  "file": "suv_8zk4o6nALW.glb",
+  "dims": [
+   4.7,
+   1.9,
+   1.85
+  ],
+  "tint": false,
+  "rider": false,
+  "yaw": 0,
+  "title": "Range Rover",
+  "author": "IvOfficial",
+  "license": "CC-BY 3.0",
+  "source": "https://poly.pizza/m/8zk4o6nALW"
+ },
+ {
+  "id": "8-0nFArehjd",
+  "type": "pickup",
+  "file": "pickup_8-0nFArehjd.glb",
+  "dims": [
+   5.2,
+   1.8,
+   1.8
+  ],
+  "tint": true,
+  "rider": false,
+  "yaw": 0,
+  "title": "Toyota Hilux 97",
+  "author": "Muhammad Reyhan",
+  "license": "CC-BY 3.0",
+  "source": "https://poly.pizza/m/8-0nFArehjd"
+ },
+ {
+  "id": "4qjS9tFhsJg",
+  "type": "pickup",
+  "file": "pickup_4qjS9tFhsJg.glb",
+  "dims": [
+   5.3,
+   1.8,
+   1.8
+  ],
+  "tint": true,
+  "rider": false,
+  "yaw": 0,
+  "title": "Mitsubishi L200",
+  "author": "Muhammad Reyhan",
+  "license": "CC-BY 3.0",
+  "source": "https://poly.pizza/m/4qjS9tFhsJg"
+ },
+ {
+  "id": "cXw6oiFtZ8",
+  "type": "truck",
+  "file": "truck_cXw6oiFtZ8.glb",
+  "dims": [
+   7.2,
+   2.4,
+   3.2
+  ],
+  "tint": true,
+  "rider": false,
+  "yaw": 0,
+  "title": "Truck",
+  "author": "Quaternius",
+  "license": "CC0 1.0",
+  "source": "https://poly.pizza/m/cXw6oiFtZ8"
+ },
+ {
+  "id": "41Rsh7ds1om",
+  "type": "truck",
+  "file": "truck_41Rsh7ds1om.glb",
+  "dims": [
+   6.8,
+   2.3,
+   3.0
+  ],
+  "tint": true,
+  "rider": false,
+  "yaw": 0,
+  "title": "Truck",
+  "author": "Poly by Google",
+  "license": "CC-BY 3.0",
+  "source": "https://poly.pizza/m/41Rsh7ds1om"
+ },
+ {
+  "id": "Fy3WI3uXNQ",
+  "type": "truck",
+  "file": "truck_Fy3WI3uXNQ.glb",
+  "dims": [
+   9.5,
+   2.5,
+   3.4
+  ],
+  "tint": true,
+  "rider": false,
+  "yaw": 0,
+  "title": "Cargo Truck",
+  "author": "J-Toastie",
+  "license": "CC-BY 3.0",
+  "source": "https://poly.pizza/m/Fy3WI3uXNQ"
+ },
+ {
+  "id": "4CPpvEmrMoF",
+  "type": "bus",
+  "file": "bus_4CPpvEmrMoF.glb",
+  "dims": [
+   11.0,
+   2.55,
+   3.2
+  ],
+  "tint": true,
+  "rider": false,
+  "yaw": 0,
+  "title": "Bus",
+  "author": "Poly by Google",
+  "license": "CC-BY 3.0",
+  "source": "https://poly.pizza/m/4CPpvEmrMoF"
+ },
+ {
+  "id": "0lBe-ApqJs4",
+  "type": "motorcycle",
+  "file": "motorcycle_0lBe-ApqJs4.glb",
+  "dims": [
+   2.0,
+   0.75,
+   1.15
+  ],
+  "tint": true,
+  "rider": true,
+  "yaw": 0,
+  "title": "Motorcycle",
+  "author": "jeremy",
+  "license": "CC-BY 3.0",
+  "source": "https://poly.pizza/m/0lBe-ApqJs4"
+ },
+ {
+  "id": "dse64pqMKAR",
+  "type": "motorcycle",
+  "file": "motorcycle_dse64pqMKAR.glb",
+  "dims": [
+   2.05,
+   0.75,
+   1.1
+  ],
+  "tint": true,
+  "rider": true,
+  "yaw": 0,
+  "title": "Motorcycle",
+  "author": "Poly by Google",
+  "license": "CC-BY 3.0",
+  "source": "https://poly.pizza/m/dse64pqMKAR"
+ },
+ {
+  "id": "blGLclvvdEM",
+  "type": "motorcycle",
+  "file": "motorcycle_blGLclvvdEM.glb",
+  "dims": [
+   1.8,
+   0.7,
+   1.15
+  ],
+  "tint": true,
+  "rider": true,
+  "yaw": 0,
+  "title": "Vespa",
+  "author": "Jasmine Roberts",
+  "license": "CC-BY 3.0",
+  "source": "https://poly.pizza/m/blGLclvvdEM"
+ }
+]

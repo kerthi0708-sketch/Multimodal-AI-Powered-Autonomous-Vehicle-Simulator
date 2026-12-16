@@ -13,3 +13,6 @@ web/dist/
 *.log
 !reports/phase4_dense_traffic_diagnosis.log
 reports/threejs_feasibility/
+web/public/assets/vehicle_candidates/
+reports/vehicle_assets/frames/
+reports/vehicle_assets/showroom/
