@@ -1,0 +1,39 @@
+{
+  "driving": {
+    "fps": 59.98800239952016,
+    "frameCpuMs": 3.699999999254942,
+    "drawCalls": 128,
+    "triangles": 749348,
+    "aiRenderMs": 1.199999999254942,
+    "aiReadbackMs": 18.5,
+    "aiJpegMs": 20,
+    "jpegKB": 107.1396484375,
+    "lidarMs": 3.900000002235174,
+    "heapMB": 24.316186904907227,
+    "quality": "med",
+    "speedKmh": 45.65661194075141,
+    "trafficCount": 110,
+    "style": "real",
+    "gpuTextures": 26,
+    "gpuGeometries": 86
+  },
+  "chase": {
+    "fps": 59.99803285138209,
+    "frameCpuMs": 3.400000002235174,
+    "drawCalls": 135,
+    "triangles": 857566,
+    "aiRenderMs": 1,
+    "aiReadbackMs": 17.600000001490116,
+    "aiJpegMs": 19.099999997764826,
+    "jpegKB": 104.3115234375,
+    "lidarMs": 4,
+    "heapMB": 25.933359146118164,
+    "quality": "med",
+    "speedKmh": 62.87246215780454,
+    "trafficCount": 110,
+    "style": "real",
+    "gpuTextures": 26,
+    "gpuGeometries": 90
+  },
+  "console_errors": []
+}

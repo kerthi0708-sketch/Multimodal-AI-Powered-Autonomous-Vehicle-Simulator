@@ -231,6 +231,11 @@ if WEB_DIST_DIR.exists():
     @app.get("/")
     def index():
         return FileResponse(WEB_DIST_DIR / "index.html")
+
+    @app.get("/three.html")
+    def three_prototype():
+        """Three.js street prototype (T0, branch threejs-adapter)."""
+        return FileResponse(WEB_DIST_DIR / "three.html")
 else:
     @app.get("/")
     def index_missing():
