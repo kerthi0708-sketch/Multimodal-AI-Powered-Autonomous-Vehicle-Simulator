@@ -1,0 +1,35 @@
+[
+  {
+    "scenario": "static_obstacles",
+    "config": {
+      "map": "SCSCS",
+      "seed": 3,
+      "traffic_density": 0.05,
+      "accident_prob": 1.0
+    },
+    "end_reason": "max_ticks",
+    "arrive_dest": false,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 1500,
+    "sim_time_s": 60.0,
+    "mean_lateral_error_m": 0.0,
+    "max_lateral_error_m": 0.0,
+    "avg_speed_kmh": 5.07,
+    "max_speed_kmh": 39.22,
+    "min_lead_range_m": 2.5,
+    "aeb_activations": 68,
+    "decision_states_pct": {
+      "DEGRADED": 2.3,
+      "CRUISE": 79.1,
+      "AEB": 18.0,
+      "FOLLOW": 0.6
+    },
+    "alert_ticks": {
+      "AEB_ACTIVE": 1162
+    },
+    "perception_age_ms_median": 120.0,
+    "wall_time_s": 54.2,
+    "passed": true
+  }
+]

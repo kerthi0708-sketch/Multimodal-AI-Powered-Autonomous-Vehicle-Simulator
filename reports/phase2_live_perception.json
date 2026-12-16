@@ -1,0 +1,16 @@
+{
+  "autopilot": {
+    "frames_with_results": 241,
+    "median_age_frames": 1.0,
+    "frames_with_detections_pct": 100.0,
+    "tracked_objects_total": 842,
+    "perception_fps_median": 25.0
+  },
+  "manual": {
+    "frames_with_results": 250,
+    "median_age_frames": 1.0,
+    "frames_with_detections_pct": 100.0,
+    "tracked_objects_total": 1132,
+    "perception_fps_median": 24.9
+  }
+}

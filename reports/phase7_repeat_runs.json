@@ -1,0 +1,281 @@
+[
+  {
+    "scenario": "pedestrian_crossing",
+    "config": {
+      "map": "SSS",
+      "seed": 4,
+      "traffic_density": 0.0,
+      "events": [
+        {
+          "kind": "pedestrian_crossing",
+          "at_m": 120,
+          "trigger_m": 60,
+          "speed_mps": 1.4
+        }
+      ]
+    },
+    "end_reason": "arrived",
+    "arrive_dest": true,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 671,
+    "sim_time_s": 33.72,
+    "mean_lateral_error_m": 0.0,
+    "max_lateral_error_m": 0.0,
+    "avg_speed_kmh": 26.83,
+    "max_speed_kmh": 40.0,
+    "min_lead_range_m": 15.39,
+    "aeb_activations": 0,
+    "decision_states_pct": {
+      "DEGRADED": 3.9,
+      "MINIMAL_RISK_STOP": 0.3,
+      "CRUISE": 69.9,
+      "FOLLOW": 26.0
+    },
+    "alert_ticks": {
+      "OBSTACLE_AHEAD": 75,
+      "FORWARD_VEHICLE": 22,
+      "PEDESTRIAN": 40
+    },
+    "decision_reasons": {
+      "perception_degraded": 26,
+      "perception_lost": 2,
+      "set_speed": 468,
+      "vru_near_path": 147,
+      "lead_vru": 27
+    },
+    "min_speed_after_5s_kmh": 10.31,
+    "perception_age_ms_median": 80.0,
+    "wall_time_s": 80.8,
+    "passed": true
+  },
+  {
+    "scenario": "pedestrian_crossing",
+    "config": {
+      "map": "SSS",
+      "seed": 4,
+      "traffic_density": 0.0,
+      "events": [
+        {
+          "kind": "pedestrian_crossing",
+          "at_m": 120,
+          "trigger_m": 60,
+          "speed_mps": 1.4
+        }
+      ]
+    },
+    "end_reason": "arrived",
+    "arrive_dest": true,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 803,
+    "sim_time_s": 32.88,
+    "mean_lateral_error_m": 0.0,
+    "max_lateral_error_m": 0.0,
+    "avg_speed_kmh": 28.2,
+    "max_speed_kmh": 40.0,
+    "min_lead_range_m": 15.22,
+    "aeb_activations": 0,
+    "decision_states_pct": {
+      "CRUISE": 78.7,
+      "FOLLOW": 21.3
+    },
+    "alert_ticks": {
+      "OBSTACLE_AHEAD": 71,
+      "FORWARD_VEHICLE": 38,
+      "PEDESTRIAN": 66
+    },
+    "decision_reasons": {
+      "set_speed": 631,
+      "vru_near_path": 143,
+      "lead_vru": 28
+    },
+    "min_speed_after_5s_kmh": 9.36,
+    "perception_age_ms_median": 40.0,
+    "wall_time_s": 50.8,
+    "passed": true
+  },
+  {
+    "scenario": "pedestrian_crossing",
+    "config": {
+      "map": "SSS",
+      "seed": 4,
+      "traffic_density": 0.0,
+      "events": [
+        {
+          "kind": "pedestrian_crossing",
+          "at_m": 120,
+          "trigger_m": 60,
+          "speed_mps": 1.4
+        }
+      ]
+    },
+    "end_reason": "arrived",
+    "arrive_dest": true,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 619,
+    "sim_time_s": 32.94,
+    "mean_lateral_error_m": 0.0,
+    "max_lateral_error_m": 0.0,
+    "avg_speed_kmh": 26.89,
+    "max_speed_kmh": 40.0,
+    "min_lead_range_m": 15.38,
+    "aeb_activations": 0,
+    "decision_states_pct": {
+      "CRUISE": 75.7,
+      "FOLLOW": 24.1,
+      "DEGRADED": 0.2
+    },
+    "alert_ticks": {
+      "FORWARD_VEHICLE": 50,
+      "OBSTACLE_AHEAD": 64,
+      "PEDESTRIAN": 51
+    },
+    "decision_reasons": {
+      "set_speed": 468,
+      "vru_near_path": 125,
+      "lead_vru": 25
+    },
+    "min_speed_after_5s_kmh": 9.25,
+    "perception_age_ms_median": 100.0,
+    "wall_time_s": 49.6,
+    "passed": true
+  },
+  {
+    "scenario": "pedestrian_crossing",
+    "config": {
+      "map": "SSS",
+      "seed": 4,
+      "traffic_density": 0.0,
+      "events": [
+        {
+          "kind": "pedestrian_crossing",
+          "at_m": 120,
+          "trigger_m": 60,
+          "speed_mps": 1.4
+        }
+      ]
+    },
+    "end_reason": "arrived",
+    "arrive_dest": true,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 763,
+    "sim_time_s": 32.84,
+    "mean_lateral_error_m": 0.0,
+    "max_lateral_error_m": 0.0,
+    "avg_speed_kmh": 28.92,
+    "max_speed_kmh": 40.0,
+    "min_lead_range_m": 15.72,
+    "aeb_activations": 0,
+    "decision_states_pct": {
+      "CRUISE": 78.7,
+      "FOLLOW": 21.3
+    },
+    "alert_ticks": {
+      "OBSTACLE_AHEAD": 70,
+      "FORWARD_VEHICLE": 37,
+      "PEDESTRIAN": 35
+    },
+    "decision_reasons": {
+      "set_speed": 600,
+      "vru_near_path": 137,
+      "lead_vru": 25
+    },
+    "min_speed_after_5s_kmh": 10.67,
+    "perception_age_ms_median": 80.0,
+    "wall_time_s": 67.6,
+    "passed": true
+  },
+  {
+    "scenario": "pedestrian_crossing",
+    "config": {
+      "map": "SSS",
+      "seed": 4,
+      "traffic_density": 0.0,
+      "events": [
+        {
+          "kind": "pedestrian_crossing",
+          "at_m": 120,
+          "trigger_m": 60,
+          "speed_mps": 1.4
+        }
+      ]
+    },
+    "end_reason": "arrived",
+    "arrive_dest": true,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 733,
+    "sim_time_s": 32.88,
+    "mean_lateral_error_m": 0.0,
+    "max_lateral_error_m": 0.0,
+    "avg_speed_kmh": 28.46,
+    "max_speed_kmh": 40.0,
+    "min_lead_range_m": 15.28,
+    "aeb_activations": 0,
+    "decision_states_pct": {
+      "CRUISE": 81.1,
+      "FOLLOW": 18.9
+    },
+    "alert_ticks": {
+      "FORWARD_VEHICLE": 42,
+      "OBSTACLE_AHEAD": 51,
+      "PEDESTRIAN": 38
+    },
+    "decision_reasons": {
+      "set_speed": 594,
+      "vru_near_path": 115,
+      "lidar_safety_net": 1,
+      "lead_vru": 22
+    },
+    "min_speed_after_5s_kmh": 9.56,
+    "perception_age_ms_median": 80.0,
+    "wall_time_s": 48.5,
+    "passed": true
+  },
+  {
+    "scenario": "dense_traffic",
+    "config": {
+      "map": "SCrCX",
+      "seed": 7,
+      "traffic_density": 0.3
+    },
+    "end_reason": "max_ticks",
+    "arrive_dest": false,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 1575,
+    "sim_time_s": 120.08,
+    "mean_lateral_error_m": 0.05,
+    "max_lateral_error_m": 0.1619,
+    "avg_speed_kmh": 8.39,
+    "max_speed_kmh": 35.48,
+    "min_lead_range_m": 3.98,
+    "aeb_activations": 0,
+    "decision_states_pct": {
+      "CRUISE": 12.9,
+      "FOLLOW": 74.7,
+      "DEGRADED": 0.1,
+      "STOP_HOLD": 12.4
+    },
+    "alert_ticks": {
+      "FORWARD_VEHICLE": 1501,
+      "OBSTACLE_AHEAD": 97
+    },
+    "decision_reasons": {
+      "set_speed": 203,
+      "vru_near_path": 94,
+      "lidar_safety_net": 327,
+      "lead": 882,
+      "lead_vru": 39,
+      "cut_in": 20,
+      "yield_vru": 9
+    },
+    "min_speed_after_5s_kmh": 0.0,
+    "perception_age_ms_median": 160.0,
+    "wall_time_s": 205.6,
+    "passed": false
+  }
+]

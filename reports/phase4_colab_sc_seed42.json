@@ -1,0 +1,32 @@
+[
+  {
+    "scenario": "colab_sc_seed42",
+    "config": {
+      "map": "SC",
+      "seed": 42,
+      "traffic_density": 0.2
+    },
+    "end_reason": "arrived",
+    "arrive_dest": true,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 891,
+    "sim_time_s": 35.64,
+    "mean_lateral_error_m": 0.0426,
+    "max_lateral_error_m": 0.3618,
+    "avg_speed_kmh": 17.34,
+    "max_speed_kmh": 20.0,
+    "min_lead_range_m": 31.95,
+    "aeb_activations": 0,
+    "decision_states_pct": {
+      "DEGRADED": 1.6,
+      "CRUISE": 98.4
+    },
+    "alert_ticks": {
+      "FORWARD_VEHICLE": 128
+    },
+    "perception_age_ms_median": 120.0,
+    "wall_time_s": 42.9,
+    "passed": true
+  }
+]

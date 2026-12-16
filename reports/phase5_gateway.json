@@ -1,0 +1,40 @@
+{
+  "autopilot_stream": {
+    "states": 322,
+    "frames": 321,
+    "paired_pct": 100.0,
+    "fps": 21.65,
+    "state_to_client_ms_median": 14.4,
+    "state_to_client_ms_p95": 21.0,
+    "jpeg_kb_median": 62.0,
+    "perception_fps": 19.6,
+    "sim_fps": 23.7,
+    "detections_last": 1
+  },
+  "chase_view_pip": true,
+  "health": {
+    "status": "running",
+    "session": {
+      "preset": "free_drive",
+      "title": "Free Drive",
+      "sim": {
+        "map": "SCrCX",
+        "seed": 7,
+        "traffic_density": 0.12,
+        "chase_camera": true
+      },
+      "decision": {
+        "set_speed_kmh": 40,
+        "speed_limit_kmh": 50
+      },
+      "device": "auto",
+      "perception": true,
+      "start_mode": "autopilot",
+      "autopilot_engine": "auto"
+    },
+    "error": null,
+    "clients": 0,
+    "frames_sent": 537,
+    "encode_ms": 4.3
+  }
+}

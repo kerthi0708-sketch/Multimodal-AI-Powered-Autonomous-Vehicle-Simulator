@@ -1,0 +1,91 @@
+{
+  "frames": 1500,
+  "scenarios": [
+    [
+      "SCrCX",
+      7,
+      0.3
+    ],
+    [
+      "SCSCS",
+      11,
+      0.3
+    ],
+    [
+      "SXSCS",
+      5,
+      0.3
+    ]
+  ],
+  "range_error_m": {
+    "lidar": {
+      "n": 1774,
+      "mae": 1.746,
+      "p90": 3.922
+    },
+    "fused": {
+      "n": 1375,
+      "mae": 0.19,
+      "p90": 0.302
+    },
+    "camera": {
+      "n": 100,
+      "mae": 3.145,
+      "p90": 5.97
+    }
+  },
+  "lateral_error_m": {
+    "lidar": {
+      "n": 1774,
+      "mae": 0.687,
+      "p90": 1.506
+    },
+    "fused": {
+      "n": 1375,
+      "mae": 0.577,
+      "p90": 1.079
+    },
+    "camera": {
+      "n": 100,
+      "mae": 0.573,
+      "p90": 0.902
+    }
+  },
+  "lane_assignment_accuracy": {
+    "lidar": 0.867,
+    "fused": 0.979,
+    "camera": 0.93
+  },
+  "ego_lane_hazard_coverage_50m": {
+    "camera": {
+      "rate": 0.718,
+      "n": 1150
+    },
+    "fused_system": {
+      "rate": 0.897,
+      "n": 1150
+    },
+    "camera_fov_only": {
+      "rate": 0.718,
+      "n": 1150
+    },
+    "fused_fov_only": {
+      "rate": 0.897,
+      "n": 1150
+    }
+  },
+  "lead_vehicle": {
+    "gt_lead_frames": 1019,
+    "detected_rate": 0.807,
+    "range_error": {
+      "n": 822,
+      "mae": 0.123,
+      "p90": 0.163
+    }
+  },
+  "relative_speed_error_mps": {
+    "n": 3008,
+    "mae": 1.603,
+    "p90": 4.773
+  }
+}

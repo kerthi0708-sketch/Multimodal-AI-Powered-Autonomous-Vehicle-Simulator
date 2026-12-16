@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+recordings/
+web/node_modules/
+web/dist/
+reports/*.trace.csv
+models/*.pt
+legacy/**/*.pt
+reports/phase6_ui/
+web/dist/
+*.log

@@ -1,0 +1,175 @@
+[
+  {
+    "scenario": "colab_sc_seed42",
+    "config": {
+      "map": "SC",
+      "seed": 42,
+      "traffic_density": 0.2
+    },
+    "end_reason": "arrived",
+    "arrive_dest": true,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 846,
+    "sim_time_s": 35.66,
+    "mean_lateral_error_m": 0.0449,
+    "max_lateral_error_m": 0.3639,
+    "avg_speed_kmh": 17.46,
+    "max_speed_kmh": 20.0,
+    "min_lead_range_m": 43.85,
+    "aeb_activations": 0,
+    "decision_states_pct": {
+      "DEGRADED": 1.8,
+      "CRUISE": 98.2
+    },
+    "alert_ticks": {},
+    "decision_reasons": {
+      "set_speed": 729,
+      "curve": 116
+    },
+    "min_speed_after_5s_kmh": 13.92,
+    "perception_age_ms_median": 80.0,
+    "wall_time_s": 55.5,
+    "passed": true
+  },
+  {
+    "scenario": "sc_seed42_40kmh",
+    "config": {
+      "map": "SC",
+      "seed": 42,
+      "traffic_density": 0.2
+    },
+    "end_reason": "arrived",
+    "arrive_dest": true,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 516,
+    "sim_time_s": 23.78,
+    "mean_lateral_error_m": 0.0462,
+    "max_lateral_error_m": 0.3601,
+    "avg_speed_kmh": 25.76,
+    "max_speed_kmh": 39.22,
+    "min_lead_range_m": 21.17,
+    "aeb_activations": 0,
+    "decision_states_pct": {
+      "CRUISE": 85.4,
+      "FOLLOW": 14.6
+    },
+    "alert_ticks": {
+      "FORWARD_VEHICLE": 220,
+      "OBSTACLE_AHEAD": 23
+    },
+    "decision_reasons": {
+      "set_speed": 334,
+      "vru_near_path": 35,
+      "lidar_safety_net": 17,
+      "lead": 23,
+      "curve": 106
+    },
+    "min_speed_after_5s_kmh": 21.33,
+    "perception_age_ms_median": 80.0,
+    "wall_time_s": 36.2,
+    "passed": true
+  },
+  {
+    "scenario": "stopped_vehicle",
+    "config": {
+      "map": "SSS",
+      "seed": 4,
+      "traffic_density": 0.0,
+      "events": [
+        {
+          "kind": "stopped_vehicle",
+          "at_m": 110,
+          "lane": 0
+        }
+      ]
+    },
+    "end_reason": "max_ticks",
+    "arrive_dest": false,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 879,
+    "sim_time_s": 36.04,
+    "mean_lateral_error_m": 0.0,
+    "max_lateral_error_m": 0.0,
+    "avg_speed_kmh": 10.07,
+    "max_speed_kmh": 48.22,
+    "min_lead_range_m": 8.06,
+    "aeb_activations": 2,
+    "decision_states_pct": {
+      "CRUISE": 30.6,
+      "AEB": 0.3,
+      "FOLLOW": 23.5,
+      "STOP_HOLD": 45.6
+    },
+    "alert_ticks": {
+      "AEB_ACTIVE": 33,
+      "COLLISION_RISK": 67,
+      "FORWARD_VEHICLE": 613,
+      "OBSTACLE_AHEAD": 210
+    },
+    "decision_reasons": {
+      "set_speed": 271,
+      "lead": 303,
+      "lidar_safety_net": 250,
+      "lead_vru": 54
+    },
+    "min_speed_after_5s_kmh": 0.02,
+    "perception_age_ms_median": 40.0,
+    "wall_time_s": 47.7,
+    "passed": true
+  },
+  {
+    "scenario": "cut_in",
+    "config": {
+      "map": "SSS",
+      "seed": 4,
+      "traffic_density": 0.0,
+      "events": [
+        {
+          "kind": "cut_in",
+          "at_m": 45,
+          "lane": 1,
+          "speed_kmh": 20,
+          "trigger_gap_m": 18
+        }
+      ]
+    },
+    "end_reason": "arrived",
+    "arrive_dest": true,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 1068,
+    "sim_time_s": 44.56,
+    "mean_lateral_error_m": 0.0,
+    "max_lateral_error_m": 0.0,
+    "avg_speed_kmh": 20.91,
+    "max_speed_kmh": 42.96,
+    "min_lead_range_m": 8.92,
+    "aeb_activations": 1,
+    "decision_states_pct": {
+      "STOP_HOLD": 0.2,
+      "CRUISE": 29.6,
+      "FOLLOW": 68.9,
+      "AEB": 1.3
+    },
+    "alert_ticks": {
+      "AEB_ACTIVE": 29,
+      "FORWARD_VEHICLE": 736,
+      "OBSTACLE_AHEAD": 105
+    },
+    "decision_reasons": {
+      "lead_vru": 18,
+      "set_speed": 316,
+      "vru_near_path": 5,
+      "cut_in": 16,
+      "lead": 478,
+      "lidar_safety_net": 234
+    },
+    "min_speed_after_5s_kmh": 0.02,
+    "perception_age_ms_median": 40.0,
+    "wall_time_s": 55.0,
+    "passed": true
+  }
+]

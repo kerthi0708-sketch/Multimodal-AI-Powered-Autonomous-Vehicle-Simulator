@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/input.ts","./src/main.tsx","./src/protocol.ts","./src/store.ts","./src/drive/drivescreen.tsx","./src/drive/viewport.tsx","./src/hud/cluster.tsx","./src/hud/minimap.tsx","./src/hud/status.tsx","./src/screens/overlays.tsx","./src/screens/startscreen.tsx"],"version":"5.9.3"}

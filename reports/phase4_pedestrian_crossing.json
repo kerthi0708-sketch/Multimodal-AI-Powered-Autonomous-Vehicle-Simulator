@@ -1,0 +1,52 @@
+[
+  {
+    "scenario": "pedestrian_crossing",
+    "config": {
+      "map": "SSS",
+      "seed": 4,
+      "traffic_density": 0.0,
+      "events": [
+        {
+          "kind": "pedestrian_crossing",
+          "at_m": 120,
+          "trigger_m": 60,
+          "speed_mps": 1.4
+        }
+      ]
+    },
+    "end_reason": "arrived",
+    "arrive_dest": true,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 811,
+    "sim_time_s": 33.1,
+    "mean_lateral_error_m": 0.0,
+    "max_lateral_error_m": 0.0,
+    "avg_speed_kmh": 28.11,
+    "max_speed_kmh": 40.0,
+    "min_lead_range_m": 14.49,
+    "aeb_activations": 0,
+    "decision_states_pct": {
+      "DEGRADED": 1.1,
+      "CRUISE": 78.9,
+      "FOLLOW": 20.0
+    },
+    "alert_ticks": {
+      "FORWARD_VEHICLE": 76,
+      "OBSTACLE_AHEAD": 66,
+      "PEDESTRIAN": 59
+    },
+    "decision_reasons": {
+      "perception_degraded": 9,
+      "set_speed": 639,
+      "vru_near_path": 121,
+      "lead": 4,
+      "lidar_safety_net": 2,
+      "lead_vru": 35
+    },
+    "min_speed_after_5s_kmh": 6.23,
+    "perception_age_ms_median": 40.0,
+    "wall_time_s": 45.4,
+    "passed": false
+  }
+]

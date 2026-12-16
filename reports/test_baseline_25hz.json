@@ -1,0 +1,68 @@
+{
+  "result": {
+    "arrive_dest": true,
+    "crash": false,
+    "out_of_road": false,
+    "steps": 891,
+    "mean_lateral_error_m": 0.0426,
+    "max_lateral_error_m": 0.3618,
+    "avg_speed_kmh": 17.338,
+    "min_front_lidar_m": 34.429,
+    "aeb_activations": 0,
+    "aeb_steps": 0,
+    "route_completion": 0.9717,
+    "sim_time_s": 35.64,
+    "wall_time_s": 3.58
+  },
+  "lidar_orientation": {
+    "hits_checked": 1599,
+    "on_vehicle_ccw_hypothesis": 1599,
+    "on_vehicle_cw_hypothesis": 368,
+    "ray0_forward_ccw_verified": true
+  },
+  "config": {
+    "env": {
+      "map": "SC",
+      "start_seed": 42,
+      "num_scenarios": 1,
+      "traffic_density": 0.2,
+      "horizon": 2000,
+      "vehicle_config": {
+        "lidar": {
+          "num_lasers": 240,
+          "distance": 50,
+          "num_others": 0
+        }
+      },
+      "use_render": false
+    },
+    "decision_repeat": 2,
+    "physics_step_s": 0.02,
+    "control_dt_s": 0.04,
+    "params": {
+      "max_speed_kmh": 20.0,
+      "curve_speed_kmh": 15.0,
+      "min_gap_m": 8.0,
+      "time_headway_s": 1.5,
+      "steering_gain": 1.5,
+      "lookahead_min_m": 4.0,
+      "lookahead_time_s": 1.2,
+      "steer_prev_weight": 0.5,
+      "throttle_prev_weight": 0.7,
+      "speed_gain": 0.06,
+      "throttle_min": -0.6,
+      "throttle_max": 0.35,
+      "aeb_base_m": 5.0,
+      "aeb_time_s": 0.5,
+      "aeb_decel_term": 8.0,
+      "front_sector_left": 11,
+      "front_sector_right": 10,
+      "lidar_range_m": 50.0,
+      "reference_dt": 0.1
+    }
+  },
+  "versions": {
+    "metadrive": "0.4.3",
+    "python": "3.11.9"
+  }
+}

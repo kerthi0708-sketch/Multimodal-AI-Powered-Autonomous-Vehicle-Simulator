@@ -1,0 +1,44 @@
+[project]
+name = "avsim"
+version = "0.1.0"
+description = "Game-like AI autonomous driving simulator (MetaDrive + YOLO26s + ByteTrack). Virtual simulation prototype only."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+# Versions verified on Quadro P4000 / driver 516.94 / Windows 11 (see docs/ARCHITECTURE_PROPOSAL.md §4).
+dependencies = [
+    "torch==2.7.1",
+    "torchvision==0.22.1",
+    "ultralytics==8.4.239",
+    "lap==0.5.14",
+    "metadrive-simulator==0.4.3",
+    "numpy==2.4.6",
+    "opencv-python==5.1.0.95",
+    "fastapi==0.128.1",
+    "uvicorn[standard]==0.40.0",
+    "pydantic>=2.10,<3",
+    "pyyaml>=6.0",
+    "imageio-ffmpeg==0.6.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3", "httpx>=0.28", "playwright>=1.49"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu118" }
+torchvision = { index = "pytorch-cu118" }
+
+[[tool.uv.index]]
+name = "pytorch-cu118"
+url = "https://download.pytorch.org/whl/cu118"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "gpu: requires a CUDA GPU",
+    "sim: runs the MetaDrive simulator (slow)",
+]
+addopts = "-ra"

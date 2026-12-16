@@ -1,0 +1,122 @@
+{
+  "ok": true,
+  "checks": {
+    "python_3_11": {
+      "ok": true,
+      "version": "3.11.9",
+      "executable": "C:\\Users\\Admin\\Desktop\\SK\\AutonomousVehicle\\.venv\\Scripts\\python.exe"
+    },
+    "pinned_versions": {
+      "ok": true,
+      "installed": {
+        "torch": "2.7.1+cu118",
+        "torchvision": "0.22.1+cu118",
+        "ultralytics": "8.4.239",
+        "lap": "0.5.14",
+        "metadrive-simulator": "0.4.3",
+        "panda3d": "1.10.13",
+        "numpy": "2.4.6",
+        "opencv-python": "5.1.0.95",
+        "fastapi": "0.128.1",
+        "uvicorn": "0.40.0"
+      },
+      "expected": {
+        "torch": "2.7.1+cu118",
+        "torchvision": "0.22.1+cu118",
+        "ultralytics": "8.4.239",
+        "lap": "0.5.14",
+        "metadrive-simulator": "0.4.3",
+        "panda3d": "1.10.13",
+        "numpy": "2.4.6",
+        "opencv-python": "5.1.0.95",
+        "fastapi": "0.128.1",
+        "uvicorn": "0.40.0"
+      }
+    },
+    "torch_cuda": {
+      "ok": true,
+      "torch": "2.7.1+cu118",
+      "cuda_build": "11.8",
+      "device": "Quadro P4000",
+      "capability": [
+        6,
+        1
+      ],
+      "arch_list": [
+        "sm_37",
+        "sm_50",
+        "sm_60",
+        "sm_61",
+        "sm_70",
+        "sm_75",
+        "sm_80",
+        "sm_86",
+        "sm_90",
+        "compute_37"
+      ]
+    },
+    "gpu_arch_supported_by_torch_build": {
+      "ok": true,
+      "arch": "sm_61"
+    },
+    "cuda_fp16_matmul": {
+      "ok": true
+    },
+    "model_hash": {
+      "ok": true,
+      "md5": "db2a178c3df9102a235efd87a4736f40",
+      "expected": "db2a178c3df9102a235efd87a4736f40"
+    },
+    "model_classes": {
+      "ok": true,
+      "classes": {
+        "0": "car",
+        "1": "motorcycle",
+        "2": "pedestrian",
+        "3": "auto_rickshaw",
+        "4": "truck",
+        "5": "bicycle",
+        "6": "tempo",
+        "7": "animal",
+        "8": "traffic_signal",
+        "9": "traffic_sign"
+      }
+    },
+    "metadrive_offscreen_render": {
+      "ok": true,
+      "shape": [
+        540,
+        960,
+        3
+      ],
+      "pixel_std": 22.86
+    },
+    "opengl_on_nvidia": {
+      "ok": true,
+      "renderer": "Quadro P4000/PCIe/SSE2",
+      "vendor": "NVIDIA Corporation",
+      "gl": "4.6.0 NVIDIA 516.94"
+    },
+    "camera_fov": {
+      "ok": true,
+      "fov_deg": [
+        60.0,
+        35.9833984375
+      ]
+    }
+  },
+  "hardware": {
+    "gpu": {
+      "name": "Quadro P4000",
+      "driver": "516.94",
+      "memory_total": "8192 MiB",
+      "memory_used": "3316 MiB",
+      "compute_cap": "6.1"
+    },
+    "cpu": "Intel64 Family 6 Model 85 Stepping 4, GenuineIntel",
+    "logical_cpus": 8,
+    "physical_cpus": 4,
+    "ram_gb": 15.7,
+    "os": "Windows-10-10.0.26300-SP0"
+  }
+}

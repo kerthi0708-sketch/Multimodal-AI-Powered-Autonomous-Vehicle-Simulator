@@ -1,0 +1,29 @@
+{
+  "file": "best.pt",
+  "md5": "db2a178c3df9102a235efd87a4736f40",
+  "size_bytes": 20323973,
+  "architecture": "YOLO26s",
+  "framework": "ultralytics 8.4.239",
+  "base_weights": "yolo26s.pt",
+  "dataset": "IndianRoads_Clean (IDD-style real road imagery)",
+  "image_size": 640,
+  "classes": {
+    "0": "car", "1": "motorcycle", "2": "pedestrian", "3": "auto_rickshaw", "4": "truck",
+    "5": "bicycle", "6": "tempo", "7": "animal", "8": "traffic_signal", "9": "traffic_sign"
+  },
+  "training": {
+    "epochs_planned": 50,
+    "epochs_run": 31,
+    "early_stopping_patience": 15,
+    "best_epoch": 16,
+    "val_mAP50_best_epoch": 0.634,
+    "val_mAP50_95_best_epoch": 0.262,
+    "source": "legacy/training_run/results.csv"
+  },
+  "provenance": "Copied unchanged from C:/Users/Admin/Downloads/best.pt (identical to AutonomousVehicle_Perception_V1.zip models/best.pt and YOLO26_Full_Training_Backup.zip weights/best.pt).",
+  "known_limitations": [
+    "Trained on real photographs; on MetaDrive synthetic renders vehicles are localised well but classes are often wrong (e.g. sedans labelled auto_rickshaw/tempo). Driving decisions therefore use functional categories (avsim/perception/class_map.py).",
+    "No classes for traffic cones/barriers; LiDAR covers these as unclassified obstacles."
+  ],
+  "retraining": "Not retrained in this project (per approved scope)."
+}

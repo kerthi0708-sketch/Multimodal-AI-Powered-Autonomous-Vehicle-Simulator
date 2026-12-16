@@ -1,0 +1,55 @@
+{
+  "config": {
+    "duration_s": 25.0,
+    "device": "CPU FP32",
+    "imgsz": 480,
+    "resolution": [
+      960,
+      540
+    ],
+    "chase_camera": false,
+    "paced_realtime": true,
+    "map": "SC",
+    "seed": 42,
+    "traffic_density": 0.2,
+    "control_hz": 25.0,
+    "render_threading": "Cull/Draw",
+    "shadows": false,
+    "worker_cpu_threads": 2,
+    "perception_max_hz": null
+  },
+  "simulation": {
+    "steps": 310,
+    "sim_fps": 12.33,
+    "real_time_factor": 0.493,
+    "physics_ms_median": 57.1,
+    "render_readback_ms_median": 5.2,
+    "episodes_finished": 0,
+    "arrivals": 0,
+    "collisions": 0,
+    "mean_lateral_error_m": 0.0,
+    "max_lateral_error_m": 0.0
+  },
+  "perception": {
+    "results": 215,
+    "perception_fps": 8.55,
+    "frames_skipped_by_worker": 94,
+    "inference_ms_median": 90.6,
+    "inference_ms_p95": 235.3,
+    "end_to_end_ms_median": 126.3,
+    "end_to_end_ms_p95": 286.9,
+    "mean_detections_per_frame": 0.85
+  },
+  "resources": {
+    "gpu_memory_used_total_mb": 2776.0,
+    "system_cpu_percent": 98.6,
+    "sim_process_cpu_percent": 6.9,
+    "perception_process_cpu_percent": 45.7,
+    "sim_process_rss_mb": 2680,
+    "perception_process_rss_mb": 538
+  },
+  "machine": {
+    "python": "3.11.9",
+    "cpu_count": 8
+  }
+}

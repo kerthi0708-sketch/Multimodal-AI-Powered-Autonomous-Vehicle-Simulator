@@ -1,0 +1,105 @@
+{
+  "frames_evaluated": 900,
+  "scenarios": [
+    [
+      "SCrCX",
+      7,
+      0.3
+    ],
+    [
+      "SCSCS",
+      11,
+      0.3
+    ],
+    [
+      "SXSCS",
+      5,
+      0.3
+    ]
+  ],
+  "conf_threshold": 0.15,
+  "criteria": {
+    "match_iou": 0.5,
+    "eligible": "visible>=50%, truncated<=50%, height>=12px, <=60 m",
+    "precision_iou": 0.3
+  },
+  "recall": {
+    "all": {
+      "recall": 0.416,
+      "matched": 902,
+      "eligible": 2169
+    },
+    "dist_15_30": {
+      "recall": 0.545,
+      "matched": 260,
+      "eligible": 477
+    },
+    "dist_30_60": {
+      "recall": 0.379,
+      "matched": 642,
+      "eligible": 1692
+    },
+    "type_LVehicle": {
+      "recall": 0.268,
+      "matched": 329,
+      "eligible": 1229
+    },
+    "type_MVehicle": {
+      "recall": 0.731,
+      "matched": 185,
+      "eligible": 253
+    },
+    "type_SVehicle": {
+      "recall": 0.65,
+      "matched": 345,
+      "eligible": 531
+    },
+    "type_XLVehicle": {
+      "recall": 0.276,
+      "matched": 43,
+      "eligible": 156
+    }
+  },
+  "precision": 0.95,
+  "detections": 2012,
+  "mean_iou_matched": 0.655,
+  "confidence_median_tp": 0.406,
+  "confidence_median_fp": 0.392,
+  "raw_class_distribution_of_matched_vehicles": {
+    "auto_rickshaw": 384,
+    "tempo": 287,
+    "car": 177,
+    "motorcycle": 28,
+    "truck": 23,
+    "pedestrian": 3
+  },
+  "raw_class_by_metadrive_type": {
+    "SVehicle": {
+      "auto_rickshaw": 306,
+      "motorcycle": 28,
+      "tempo": 4,
+      "car": 4,
+      "pedestrian": 3
+    },
+    "LVehicle": {
+      "tempo": 231,
+      "auto_rickshaw": 75,
+      "truck": 23
+    },
+    "MVehicle": {
+      "car": 173,
+      "tempo": 9,
+      "auto_rickshaw": 3
+    },
+    "XLVehicle": {
+      "tempo": 43
+    }
+  },
+  "category_accuracy_vehicle": 0.966,
+  "tracking": {
+    "gt_objects_tracked": 16,
+    "mean_id_switches_per_object": 0.875,
+    "objects_without_switch_pct": 43.8
+  },
+  "note": "Categories used by the decision engine: VEHICLE covers car/truck/auto_rickshaw/tempo."
+}

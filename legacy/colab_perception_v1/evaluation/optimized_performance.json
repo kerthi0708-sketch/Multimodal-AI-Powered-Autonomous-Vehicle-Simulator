@@ -1,0 +1,12 @@
+{
+    "model": "YOLO26s",
+    "tracker": "ByteTrack",
+    "gpu": "Tesla T4",
+    "precision": "FP16",
+    "image_size": 640,
+    "frames_processed": 517,
+    "pipeline_fps": 14.95,
+    "average_latency_ms": 42.43,
+    "p95_latency_ms": 86.69,
+    "detection_observations": 5130
+}
