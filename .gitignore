@@ -11,3 +11,4 @@ legacy/**/*.pt
 reports/phase6_ui/
 web/dist/
 *.log
+!reports/phase4_dense_traffic_diagnosis.log

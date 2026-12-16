@@ -1,0 +1,17 @@
+RUN 0 end None t 120.1
+RUN 1 end None t 120.1
+RUN 2 end collision t 23.8
+   (22.94, 17.9, 'set_speed', 0.0, 'GT nearest', (np.float64(5.0), np.float64(-3.2), 6.3), [('L34', 'lidar', 'ADJACENT_RIGHT', 2.72, -2.85, 1.26, False)])
+   (23.02, 18.3, 'set_speed', 0.0, 'GT nearest', (np.float64(4.7), np.float64(-3.1), 6.6), [('L34', 'lidar', 'ADJACENT_RIGHT', 2.43, -2.75, 1.39, False)])
+   (23.1, 18.7, 'set_speed', 0.0, 'GT nearest', (np.float64(4.5), np.float64(-3.0), 7.0), [('L34', 'lidar', 'ADJACENT_RIGHT', 2.15, -2.67, 1.51, False)])
+   (23.18, 19.1, 'set_speed', 0.0, 'GT nearest', (np.float64(4.2), np.float64(-3.0), 7.4), [('L34', 'lidar', 'ADJACENT_RIGHT', 1.86, -2.55, 1.65, False)])
+   (23.26, 19.4, 'vru_near_path', 0.0, 'GT nearest', (np.float64(3.9), np.float64(-2.9), 7.8), [('L34', 'lidar', 'ADJACENT_RIGHT', 1.56, -2.43, 1.8, False)])
+   (23.34, 19.7, 'set_speed', 0.0, 'GT nearest', (np.float64(3.6), np.float64(-2.8), 8.2), [('L34', 'lidar', 'ADJACENT_RIGHT', 1.28, -2.3, 1.97, False)])
+   (23.42, 20.1, 'set_speed', 0.0, 'GT nearest', (np.float64(3.3), np.float64(-2.7), 8.6), [('L34', 'lidar', 'ADJACENT_RIGHT', 1.2, -2.18, 2.41, True)])
+   (23.5, 20.4, 'set_speed', 0.0, 'GT nearest', (np.float64(3.0), np.float64(-2.6), 9.0), [('L34', 'lidar', 'ADJACENT_RIGHT', 1.14, -2.07, 2.99, True)])
+   (23.58, 20.8, 'set_speed', 0.0, 'GT nearest', (np.float64(2.8), np.float64(-2.5), 9.4), [('L34', 'lidar', 'ADJACENT_RIGHT', 1.09, -1.96, 3.61, True)])
+   (23.66, 21.2, 'set_speed', 0.0, 'GT nearest', (np.float64(2.5), np.float64(-2.4), 9.8), [('L34', 'lidar', 'ADJACENT_RIGHT', 1.06, -1.83, 4.21, True)])
+   (23.74, 17.4, 'lead', 1.0, 'GT nearest', (np.float64(2.2), np.float64(-2.2), 10.3), [('L34', 'lidar', 'IN_PATH', 1.0, -1.7, 4.68, False)])
+   (23.82, 12.2, 'lead', 1.0, 'GT nearest', (np.float64(2.0), np.float64(-2.2), 11.4), [('L34', 'lidar', 'IN_PATH', 0.94, -1.56, 4.99, False)])
+RUN 3 end None t 120.1
+RUN 4 end None t 120.0
