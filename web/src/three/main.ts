@@ -10,6 +10,7 @@ import { Traffic, pickType, PAINTS } from "./traffic";
 import { GlbFleet } from "./fleet";
 import { EgoDynamics, type Action } from "./dynamics";
 import { AICamera, Lidar, EGO_LAYER, idColor, decodeId, AI_W, AI_H } from "./sensors";
+import { Mirrors, drawCluster, drawCentre, type DashState } from "./cockpit";
 
 // ---------------- quality presets ----------------
 const Q = new URLSearchParams(location.search);
@@ -22,6 +23,7 @@ renderer.setPixelRatio(PRESET.pr);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.85;
 renderer.shadowMap.enabled = PRESET.shadow > 0; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;   // shadow map rendered once per frame, reused by the AI camera and mirrors
 document.body.prepend(renderer.domElement);
 
 export const scene = new THREE.Scene();
@@ -56,6 +58,7 @@ export const traffic = new Traffic(fleet, PRESET.traffic);
 export const car = buildCar(0x9e1b1b);
 car.g.traverse((o) => o.layers.set(EGO_LAYER));
 scene.add(car.g);
+const mirrors = new Mirrors(car);   // after the layer pass: mirror cameras see layer 0 (world + traffic)
 export const ego = new EgoDynamics();
 const START = lanes.find((l) => l.axis === 0 && l.road === 0 && l.dir === 1 && l.idx === 1)!;
 function spawn(lane: Lane, s: number) {
@@ -120,7 +123,7 @@ const aiCtx = aiCanvas.getContext("2d")!, radar = (document.getElementById("rada
 const msgEl = document.getElementById("msg")!;
 function msg(t: string) { msgEl.textContent = t; msgEl.style.display = t ? "block" : "none"; }
 export const perf = { frames: 0, t0: performance.now(), fps: 0, frameMs: [] as number[], ai: [] as number[], read: [] as number[],
-  enc: [] as number[], lidar: [] as number[], jpegKB: 0, calls: 0, tris: 0 };
+  enc: [] as number[], lidar: [] as number[], mirror: [] as number[], jpegKB: 0, calls: 0, tris: 0 };
 const med = (a: number[]) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 function drawRadar() {
   radar.clearRect(0, 0, 200, 200); radar.fillStyle = "#3dd6f5";
@@ -153,8 +156,11 @@ async function aiTick(now: number) {
 
 // ---------------- main loop ----------------
 export let simT = 0;
-let last = performance.now(), lastLidar = 0, lastDash = 0, crashed = false;
-export const control: { source: (dt: number) => Action } = { source: manualAction };
+let last = performance.now(), lastLidar = 0, lastDash = 0, crashed = false, odo = 0;
+export const control: { source: (dt: number) => Action; mode: () => "MANUAL" | "AUTOPILOT"; accSetKmh: number | null;
+  alert: string | null; alertLevel: 0 | 1 | 2; aiStatus: string } =
+  { source: manualAction, mode: () => (control.source === manualAction ? "MANUAL" : "AUTOPILOT"), accSetKmh: null, alert: null, alertLevel: 0, aiStatus: "AI camera 20 Hz · LiDAR 720 rays" };
+let lastAction: Action = { steer: 0, throttleBrake: 0 };
 function frame(now: number) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -163,7 +169,8 @@ function frame(now: number) {
     simT += dt;
     traffic.step(dt, simT, { x: ego.x, z: ego.z, L: ego.L });
     if (!crashed) {
-      const hit = ego.step(dt, control.source(dt), traffic.boxes());
+      lastAction = control.source(dt);
+      const hit = ego.step(dt, lastAction, traffic.boxes()); odo += ego.v * dt;
       if (hit && hit.kind === "vehicle" && hit.speed > 0.5) { crashed = true; msg("COLLISION"); setTimeout(() => { crashed = false; msg(""); }, 2500); }
     }
     world.paintSignals(simT);
@@ -173,14 +180,23 @@ function frame(now: number) {
   for (const w of car.wheels) { if (w.steer) w.steer.rotation.y = ego.steer; w.spin.rotation.z = -ego.wheelSpin; }
   car.wheel.rotation.x = -(ego.steer / ego.maxSteer) * 2.4;
   car.hands.visible = view === "fpv";
-  if (now - lastDash > 200) { lastDash = now; car.dash(ego.v * 3.6, ego.v > 0.2 ? "D" : "P"); }
+  if (now - lastDash > 200) {
+    lastDash = now;
+    const ds: DashState = { kmh: ego.v * 3.6, gear: ego.v > 0.2 || lastAction.throttleBrake > 0 ? "D" : "P", mode: control.mode(), accSetKmh: control.accSetKmh,
+      throttle: Math.max(0, lastAction.throttleBrake), brake: Math.max(0, -lastAction.throttleBrake), alert: crashed ? "COLLISION" : control.alert,
+      alertLevel: crashed ? 2 : control.alertLevel, odoKm: 1240 + odo / 1000, steerDeg: ego.steer * 57.3, aiStatus: control.aiStatus };
+    drawCluster(car.cluster.canvas, ds); car.cluster.tex.needsUpdate = true;
+    drawCentre(car.centre.canvas, ego, ds); car.centre.tex.needsUpdate = true;
+  }
   sunLight.position.set(ego.x + sun.x * 120, sun.y * 120, ego.z + sun.z * 120); sunLight.target.position.set(ego.x, 0, ego.z);
   setCam(dt);
   if (freeCam) { cam.position.copy(freeCam.p); cam.lookAt(freeCam.t); if (cam.fov !== 50) { cam.fov = 50; cam.near = 0.2; cam.updateProjectionMatrix(); } }
   traffic.sync(freeCam ? freeCam.t : cam.position);
   if (!capturing) {
+    renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, cam);
     perf.calls = renderer.info.render.calls; perf.tris = renderer.info.render.triangles;
+    if (view === "fpv" && !freeCam) { mirrors.update(renderer, scene); perf.mirror.push(mirrors.lastMs); if (perf.mirror.length > 200) perf.mirror.splice(0, 100); }
     void aiTick(now);
     if (now - lastLidar > 50) { lastLidar = now; lidar.scan(ego.x, ego.z, ego.h, traffic.boxes()); perf.lidar.push(lidar.lastMs); drawRadar(); if (perf.lidar.length > 200) perf.lidar.splice(0, 100); }
   }
@@ -194,7 +210,7 @@ function frame(now: number) {
       `AV Sim · Three.js street (quality: ${QUALITY})`,
       `FPS ${perf.fps.toFixed(0)}   frame CPU ${med(perf.frameMs).toFixed(1)} ms   draw calls ${perf.calls}   tris ${(perf.tris / 1000).toFixed(0)}k`,
       `AI camera 960x540 @20Hz: render ${med(perf.ai).toFixed(1)} ms · readback ${med(perf.read).toFixed(1)} ms · JPEG ${med(perf.enc).toFixed(1)} ms (${perf.jpegKB.toFixed(0)} KB)`,
-      `LiDAR 720 rays @20Hz: ${med(perf.lidar).toFixed(2)} ms   JS heap ${mem ? (mem.usedJSHeapSize / 2 ** 20).toFixed(0) + " MB" : "n/a"}`,
+      `LiDAR 720 rays @20Hz: ${med(perf.lidar).toFixed(2)} ms   mirrors ${med(perf.mirror).toFixed(1)} ms/frame   JS heap ${mem ? (mem.usedJSHeapSize / 2 ** 20).toFixed(0) + " MB" : "n/a"}`,
       `speed ${(ego.v * 3.6).toFixed(0)} km/h   steer ${(ego.steer * 57.3).toFixed(1)} deg   lane ${lane ? lane.id : "-"}   traffic ${traffic.cars.length}`,
       `W/S/A/D drive · Space brake · C camera · Backspace restart · P pause`,
     ].join("\n");
@@ -292,7 +308,7 @@ async function captureFrame(seed: number) {
   const { placed, signalTime } = stage(seed);
   car.g.updateMatrixWorld(true); aiCam.mount(car.g);
   sunLight.position.set(ego.x + sun.x * 120, sun.y * 120, ego.z + sun.z * 120); sunLight.target.position.set(ego.x, 0, ego.z); sunLight.target.updateMatrixWorld();
-  aiCam.render(scene);
+  renderer.shadowMap.needsUpdate = true; aiCam.render(scene);
   const blob = await aiCam.jpeg(await aiCam.read(), 0.92);
   const jpeg = await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.readAsDataURL(blob); });
   const boxes = idPass();
@@ -317,7 +333,7 @@ export function stats() {
   const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
   return { fps: perf.fps, frameCpuMs: med(perf.frameMs), drawCalls: perf.calls, triangles: perf.tris,
     aiRenderMs: med(perf.ai), aiReadbackMs: med(perf.read), aiJpegMs: med(perf.enc), jpegKB: perf.jpegKB,
-    lidarMs: med(perf.lidar), heapMB: mem ? mem.usedJSHeapSize / 2 ** 20 : null, quality: QUALITY,
+    lidarMs: med(perf.lidar), mirrorMs: med(perf.mirror), heapMB: mem ? mem.usedJSHeapSize / 2 ** 20 : null, quality: QUALITY,
     speedKmh: ego.v * 3.6, trafficCount: traffic.cars.length, gpuTextures: renderer.info.memory.textures,
     gpuGeometries: renderer.info.memory.geometries };
 }
@@ -344,5 +360,6 @@ function showroom(first: number, n: number, angle = 0.6) {
 }
 
 declare global { interface Window { __avsim: unknown } }
-window.__avsim = { captureFrame, stats, resetTraffic, keys, showroom, modelCount: () => fleet.models.length, setView: (v: "fpv" | "chase") => { view = v; },
+window.__avsim = { captureFrame, stats, resetTraffic, keys, showroom, modelCount: () => fleet.models.length,
+  freeView: (p: number[] | null, tg?: number[]) => { freeCam = p ? { p: new THREE.Vector3(p[0], p[1], p[2]), t: new THREE.Vector3(tg![0], tg![1], tg![2]) } : null; }, setView: (v: "fpv" | "chase") => { view = v; },
   teleport: (laneId: string, s: number) => { const l = lanes.find((x) => x.id === laneId); if (l) spawn(l, s); }, lanes: () => lanes.map((l) => l.id) };

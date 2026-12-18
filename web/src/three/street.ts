@@ -1,7 +1,7 @@
 // Urban street world (keep-left, Indian conventions). Units: metres. World: x east, z south, y up.
 // Heading h: forward = (cos h, 0, -sin h). Left of travel = (fz, -fx) in (x, z).
 import * as THREE from "three";
-import { Batch, M, canvasTex, col, rnd } from "./kit";
+import { Batch, M, canvasTex, col, rnd, SHOP_COLS, SHOP_ROWS, type FacadeKind } from "./kit";
 
 export const ROADS = [-120, 0, 120];  // road centre lines (both axes)
 export const EXT = 240;               // world half-extent
@@ -90,94 +90,166 @@ function quadXZ(b: Batch, key: string, color: number, x0: number, z0: number, x1
   if (uvScale) { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / uvScale, p.getZ(i) / uvScale); }
   b.add(key, g, color);
 }
-function box(b: Batch, key: string, color: number, cx: number, y0: number, cz: number, sx: number, sy: number, sz: number, ry = 0) {
-  b.add(key, new THREE.BoxGeometry(sx, sy, sz), color, cx, y0 + sy / 2, cz, 0, ry, 0);
+/** Axis-aligned box whose UVs are world metres / tile (no stretched textures on long kerbs and footpaths). */
+function boxM(b: Batch, key: string, color: number, cx: number, y0: number, cz: number, sx: number, sy: number, sz: number, tile = 4) {
+  const g = new THREE.BoxGeometry(sx, sy, sz), p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const wx = p.getX(i) + cx, wy = p.getY(i) + y0 + sy / 2, wz = p.getZ(i) + cz;
+    if (Math.abs(n.getY(i)) > 0.5) uv.setXY(i, wx / tile, wz / tile);
+    else if (Math.abs(n.getX(i)) > 0.5) uv.setXY(i, wz / tile, wy / tile);
+    else uv.setXY(i, wx / tile, wy / tile);
+  }
+  b.add(key, g, color, cx, y0 + sy / 2, cz);
+}
+const BOX = new THREE.BoxGeometry(1, 1, 1), CYL = new THREE.CylinderGeometry(1, 1, 1, 12);
+/** Local frame (building / furniture): put() places unit shapes in frame coordinates. */
+class Frame {
+  m = new THREE.Matrix4(); private l = new THREE.Matrix4(); private o = new THREE.Matrix4();
+  private q = new THREE.Quaternion(); private e = new THREE.Euler(); private v = new THREE.Vector3(); private s = new THREE.Vector3();
+  constructor(public b: Batch, x: number, z: number, ry: number) { this.m.makeRotationY(ry).setPosition(x, 0, z); }
+  put(key: string, geo: THREE.BufferGeometry, color: number, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0) {
+    this.l.compose(this.v.set(x, y, z), this.q.setFromEuler(this.e.set(rx, ry, 0)), this.s.set(sx, sy, sz));
+    this.b.addMatrix(key, geo, color, this.o.multiplyMatrices(this.m, this.l)); return this;
+  }
+  box(key: string, color: number, x: number, y0: number, z: number, sx: number, sy: number, sz: number, rx = 0) { return this.put(key, BOX, color, x, y0 + sy / 2, z, sx, sy, sz, rx); }
 }
 
 export interface World { group: THREE.Group; signalLamps: THREE.InstancedMesh; signalHeads: THREE.InstancedMesh;
   paintSignals: (t: number) => void; scenery: THREE.Object3D[] }
+
+function spansAlong(): number[][] {           // road stretches between intersection boxes (stop line to stop line)
+  const spans: number[][] = []; let a = -EXT;
+  for (const x of ROADS) { spans.push([a, x - STOP]); a = x + STOP; }
+  spans.push([a, EXT]); return spans;
+}
 
 export function buildWorld(scene: THREE.Scene): World {
   buildLanes();
   signals.length = 0; colliders.length = 0;
   const group = new THREE.Group(); scene.add(group);
   const b = new Batch();
-  // ground (grass/soil beyond the city), pavements fill blocks
-  quadXZ(b, "paving", 0xffffff, -EXT - 60, -EXT - 60, EXT + 60, EXT + 60, -0.02, 4);
-  // asphalt strips + intersections (UV in world metres)
+  quadXZ(b, "paving", 0xd6d2ca, -EXT - 60, -EXT - 60, EXT + 60, EXT + 60, -0.02, 4);
   for (const c of ROADS) {
-    quadXZ(b, "asphalt", 0xffffff, -EXT, c - HALF, EXT, c + HALF, 0.0, 12);
-    quadXZ(b, "asphalt", 0xffffff, c - HALF, -EXT, c + HALF, EXT, 0.001, 12);
+    quadXZ(b, "asphalt", 0xffffff, -EXT, c - HALF, EXT, c + HALF, 0.0, 9);
+    quadXZ(b, "asphalt", 0xffffff, c - HALF, -EXT, c + HALF, EXT, 0.001, 9);
+    for (const x of ROADS) quadXZ(b, "asphalt", 0xd2d2d2, x - HALF, c - HALF, x + HALF, c + HALF, 0.002, 9);   // junction box: older, lighter surface
   }
-  // markings
-  const W = 0xe9e9e4, Y = 0xe2b21c, mk = 0.012, lw = 0.12;
+  // ---- markings (worn paint, UVs in metres) ----
+  const W = 0xe9e9e4, Y = 0xe2b21c, mk = 0.012, lw = 0.12, MUV = 1.6;
   for (const axis of [0, 1]) for (const c of ROADS) {
     const seg = (a0: number, a1: number, off: number, color: number, w = lw) => {
-      if (axis === 0) quadXZ(b, "mark", color, a0, c + off - w / 2, a1, c + off + w / 2, mk);
-      else quadXZ(b, "mark", color, c + off - w / 2, a0, c + off + w / 2, a1, mk);
+      if (axis === 0) quadXZ(b, "mark", color, a0, c + off - w / 2, a1, c + off + w / 2, mk, MUV);
+      else quadXZ(b, "mark", color, c + off - w / 2, a0, c + off + w / 2, a1, mk, MUV);
     };
-    const spans: number[][] = [];
-    let a = -EXT;
-    for (const x of ROADS) { spans.push([a, x - STOP]); a = x + STOP; }
-    spans.push([a, EXT]);
-    for (const [a0, a1] of spans) {
-      seg(a0, a1, -0.18, Y); seg(a0, a1, 0.18, Y);                  // double centre line
-      seg(a0, a1, -(HALF - 0.35), W, 0.15); seg(a0, a1, HALF - 0.35, W, 0.15); // edge lines
-      for (let d = a0 + 1; d < a1 - 3; d += 9) { seg(d, d + 3, -3.5, W); seg(d, d + 3, 3.5, W); } // lane dashes
+    for (const [a0, a1] of spansAlong()) {
+      seg(a0, a1, -0.18, Y); seg(a0, a1, 0.18, Y);
+      seg(a0, a1, -(HALF - 0.35), W, 0.15); seg(a0, a1, HALF - 0.35, W, 0.15);
+      for (let d = a0 + 1; d < a1 - 3; d += 9) { seg(d, d + 3, -3.5, W); seg(d, d + 3, 3.5, W); }
     }
-    // stop lines + zebra crossings at each intersection approach
     for (const x of ROADS) for (const sgn of [1, -1]) {
       const sl = x - sgn * STOP;
-      // stop line across the lanes travelling towards the intersection (keep left: their side is the approach's left)
       const sideOff = axis === 0 ? (sgn > 0 ? -1 : 1) : (sgn > 0 ? 1 : -1);
-      if (axis === 0) quadXZ(b, "mark", W, sl - 0.25, c + (sideOff < 0 ? -HALF + 0.3 : 0.3), sl + 0.25, c + (sideOff < 0 ? -0.3 : HALF - 0.3), mk);
-      else quadXZ(b, "mark", W, c + (sideOff < 0 ? -HALF + 0.3 : 0.3), sl - 0.25, c + (sideOff < 0 ? -0.3 : HALF - 0.3), sl + 0.25, mk);
+      if (axis === 0) quadXZ(b, "mark", W, sl - 0.25, c + (sideOff < 0 ? -HALF + 0.3 : 0.3), sl + 0.25, c + (sideOff < 0 ? -0.3 : HALF - 0.3), mk, MUV);
+      else quadXZ(b, "mark", W, c + (sideOff < 0 ? -HALF + 0.3 : 0.3), sl - 0.25, c + (sideOff < 0 ? -0.3 : HALF - 0.3), sl + 0.25, mk, MUV);
       for (let k = -HALF + 0.6; k < HALF - 0.5; k += 1.0) {
         const z0 = x - sgn * ZEBRA1, z1 = x - sgn * ZEBRA0;
-        if (axis === 0) quadXZ(b, "mark", W, Math.min(z0, z1), c + k, Math.max(z0, z1), c + k + 0.5, mk);
-        else quadXZ(b, "mark", W, c + k, Math.min(z0, z1), c + k + 0.5, Math.max(z0, z1), mk);
+        if (axis === 0) quadXZ(b, "mark", W, Math.min(z0, z1), c + k, Math.max(z0, z1), c + k + 0.5, mk, MUV);
+        else quadXZ(b, "mark", W, c + k, Math.min(z0, z1), c + k + 0.5, Math.max(z0, z1), mk, MUV);
       }
     }
   }
-  // sidewalks with kerbs along every road edge (skipping intersection mouths)
+  // straight-ahead lane arrows, tyre-wear paths, oil drips at stop lines, manhole covers
+  const arrow = new THREE.Shape([[0, -0.09], [3.4, -0.09], [3.4, -0.32], [4.8, 0], [3.4, 0.32], [3.4, 0.09], [0, 0.09]].map(([u, v]) => new THREE.Vector2(u, v)));
+  const arrowG = new THREE.ShapeGeometry(arrow); arrowG.rotateX(-Math.PI / 2);
+  const man = new THREE.CircleGeometry(0.34, 20); man.rotateX(-Math.PI / 2);
+  for (const l of lanes) {
+    for (const st of stopLines(l)) {
+      if (st.s < 30 || st.s > l.length - 5) continue;
+      const p = lanePoint(l, st.s - 16); b.add("mark", arrowG, W, p.x, mk, p.y, 0, l.heading, 0);
+      const o = lanePoint(l, st.s - 2.5 - rnd() * 3); quadXZ(b, "stain", 0xffffff, o.x - 1.1, o.y - 1.1, o.x + 1.1, o.y + 1.1, 0.006);
+    }
+    for (let s = 2; s < l.length - 30; s += 22 + rnd() * 30) {
+      const len = 14 + rnd() * 26, p0 = lanePoint(l, s), mid = s + len / 2;
+      if (inIntersection(p0.x, p0.y, 4) || inIntersection(lanePoint(l, s + len).x, lanePoint(l, s + len).y, 4)) continue;
+      for (const off of [-0.78, 0.78]) {
+        const q = lanePoint(l, mid, off);
+        if (l.axis === 0) quadXZ(b, "wear", 0xffffff, q.x - len / 2, q.y - 0.35, q.x + len / 2, q.y + 0.35, 0.004);
+        else quadXZ(b, "wear", 0xffffff, q.x - 0.35, q.y - len / 2, q.x + 0.35, q.y + len / 2, 0.004);
+      }
+      if (rnd() < 0.25) { const q = lanePoint(l, mid, (rnd() - 0.5) * 1.2); b.add("metal", man, 0x56585c, q.x, 0.007, q.y); }
+    }
+  }
+  // ---- footpaths: paver blocks, kerbs painted black/yellow near junctions, corner squares, bollards ----
   for (const axis of [0, 1]) for (const c of ROADS) for (const sgn of [1, -1]) {
     let a = -EXT - 60;
     const ends = [...ROADS.map((x) => [x - HALF - WALK, x + HALF + WALK]), [EXT + 60, EXT + 60]];
     for (const [e0, e1] of ends) {
       const a0 = a, a1 = e0;
       if (a1 > a0 + 0.5) {
-        const o0 = c + sgn * HALF, o1 = c + sgn * (HALF + WALK);
-        const lo = Math.min(o0, o1), hi = Math.max(o0, o1), mid = (a0 + a1) / 2, len = a1 - a0;
-        if (axis === 0) { box(b, "paving", 0xffffff, mid, 0, (lo + hi) / 2, len, KERB_H, hi - lo); box(b, "paint", 0xb9b6ae, mid, 0, o0 + sgn * 0.1, len, KERB_H + 0.01, 0.22); }
-        else { box(b, "paving", 0xffffff, (lo + hi) / 2, 0, mid, hi - lo, KERB_H, len); box(b, "paint", 0xb9b6ae, o0 + sgn * 0.1, 0, mid, 0.22, KERB_H + 0.01, len); }
+        const o0 = c + sgn * HALF, o1 = c + sgn * (HALF + WALK), lo = Math.min(o0, o1), hi = Math.max(o0, o1);
+        const put = (key: string, col: number, s0: number, s1: number, l0: number, l1: number, h: number) => {
+          const m = (s0 + s1) / 2, len = s1 - s0;
+          if (axis === 0) boxM(b, key, col, m, 0, (l0 + l1) / 2, len, h, l1 - l0); else boxM(b, key, col, (l0 + l1) / 2, 0, m, l1 - l0, h, len);
+        };
+        put("paving", 0xffffff, a0, a1, lo + (sgn > 0 ? 0.22 : 0), hi - (sgn < 0 ? 0.22 : 0), KERB_H);
+        const k0 = Math.min(o0, o0 + sgn * 0.22), k1 = Math.max(o0, o0 + sgn * 0.22);
+        const nearA = a0 > -EXT - 59, stripe = 16;
+        let s = a0;
+        const stripeTo = (until: number) => { let k = 0; while (s < until - 0.01) { const e = Math.min(until, s + 1); put("plaster", k++ % 2 ? 0xd9ad1f : 0x1c1c1e, s, e, k0, k1, KERB_H + 0.02); s = e; } };
+        if (nearA) stripeTo(Math.min(a1, a0 + stripe));
+        const plainEnd = Math.max(s, a1 - stripe);
+        if (plainEnd > s) { put("plaster", 0xb5b2aa, s, plainEnd, k0, k1, KERB_H + 0.02); s = plainEnd; }
+        stripeTo(a1);
       }
       a = e1;
     }
   }
-  // street lights + trees along sidewalks
-  const poleG = new THREE.CylinderGeometry(0.08, 0.12, 8, 10), armG = new THREE.BoxGeometry(2.2, 0.08, 0.1), lampG = new THREE.BoxGeometry(0.6, 0.12, 0.3);
-  for (const axis of [0, 1]) for (const c of ROADS) for (const sgn of [1, -1]) for (let a = -EXT + 15; a < EXT; a += 32) {
-    if (ROADS.some((x) => Math.abs(a - x) < HALF + WALK + 4)) continue;
-    const o = c + sgn * (HALF + 0.6), ry = axis === 0 ? (sgn > 0 ? Math.PI / 2 : -Math.PI / 2) : (sgn > 0 ? Math.PI : 0);
-    const [px, pz] = axis === 0 ? [a, o] : [o, a];
-    b.add("metal", poleG, 0x5a5e64, px, 4 + KERB_H, pz);
-    const ax = axis === 0 ? px : px - sgn * 1.0, az = axis === 0 ? pz - sgn * 1.0 : pz;
-    b.add("metal", armG, 0x5a5e64, ax, 8, az, 0, ry + Math.PI / 2, 0);
-    b.add("glow", lampG, 0xfff1d0, axis === 0 ? px : px - sgn * 2.0, 7.92, axis === 0 ? pz - sgn * 2.0 : pz, 0, ry, 0);
-    colliders.push({ cx: px, cz: pz, hx: 0.15, hz: 0.15, h: 8 });
-    // tree between lights
-    const ta = a + 16; if (ROADS.some((x) => Math.abs(ta - x) < HALF + WALK + 5) || ta > EXT) continue;
-    const to = c + sgn * (HALF + WALK - 1.0), [tx, tz] = axis === 0 ? [ta, to] : [to, ta];
-    tree(b, tx, tz); colliders.push({ cx: tx, cz: tz, hx: 0.25, hz: 0.25, h: 3 });
+  const bollard = new THREE.CylinderGeometry(0.09, 0.11, 0.9, 10);
+  for (const x of ROADS) for (const z of ROADS) for (const sx of [1, -1]) for (const sz of [1, -1]) {
+    boxM(b, "paving", 0xffffff, x + sx * (HALF + WALK / 2), 0, z + sz * (HALF + WALK / 2), WALK, KERB_H, WALK);
+    for (const [ox, oz] of [[HALF + 0.35, HALF + WALK - 0.6], [HALF + WALK - 0.6, HALF + 0.35]]) {
+      const bx = x + sx * ox, bz = z + sz * oz;
+      b.add("paint", bollard, 0x1c1c1e, bx, KERB_H + 0.45, bz); b.add("paint", new THREE.CylinderGeometry(0.095, 0.095, 0.16, 10), 0xd9ad1f, bx, KERB_H + 0.62, bz);
+      colliders.push({ cx: bx, cz: bz, hx: 0.11, hz: 0.11, h: 0.9 });
+    }
   }
-  // buildings around each block
+  // ---- street lights, trees (with tree pits), bus shelters ----
+  const poleG = new THREE.CylinderGeometry(0.07, 0.13, 8, 10), armG = new THREE.CylinderGeometry(0.045, 0.045, 2.2, 8), lampG = new THREE.BoxGeometry(0.7, 0.12, 0.3);
+  for (const axis of [0, 1]) for (const c of ROADS) for (const sgn of [1, -1]) {
+    for (let a = -EXT + 15; a < EXT; a += 32) {
+      if (ROADS.some((x) => Math.abs(a - x) < HALF + WALK + 4)) continue;
+      const o = c + sgn * (HALF + 0.6), ry = axis === 0 ? (sgn > 0 ? Math.PI / 2 : -Math.PI / 2) : (sgn > 0 ? Math.PI : 0);
+      const [px, pz] = axis === 0 ? [a, o] : [o, a];
+      b.add("metal", poleG, 0x6a6e74, px, 4 + KERB_H, pz);
+      const ax = axis === 0 ? px : px - sgn * 1.0, az = axis === 0 ? pz - sgn * 1.0 : pz;
+      b.add("metal", armG, 0x6a6e74, ax, 8, az, 0, ry + Math.PI / 2, Math.PI / 2);
+      b.add("metal", lampG, 0x3a3d42, axis === 0 ? px : px - sgn * 2.0, 8.0, axis === 0 ? pz - sgn * 2.0 : pz, 0, ry, 0);
+      b.add("glow", new THREE.PlaneGeometry(0.6, 0.22).rotateX(Math.PI / 2), 0xfff1d0, axis === 0 ? px : px - sgn * 2.0, 7.93, axis === 0 ? pz - sgn * 2.0 : pz, 0, ry, 0);
+      colliders.push({ cx: px, cz: pz, hx: 0.15, hz: 0.15, h: 8 });
+      const ta = a + 16; if (ROADS.some((x) => Math.abs(ta - x) < HALF + WALK + 5) || ta > EXT) continue;
+      const to = c + sgn * (HALF + WALK - 1.0), [tx, tz] = axis === 0 ? [ta, to] : [to, ta];
+      tree(b, tx, tz); colliders.push({ cx: tx, cz: tz, hx: 0.25, hz: 0.25, h: 3 });
+    }
+    // one bus shelter per block side, against the building line, facing the road
+    for (let k = 0; k < ROADS.length + 1; k++) {
+      const lo = k === 0 ? -EXT : ROADS[k - 1] + HALF + WALK, hi = k === ROADS.length ? EXT : ROADS[k] - HALF - WALK;
+      if (hi - lo < 60 || rnd() < 0.35) continue;
+      const a = lo + (hi - lo) * (0.3 + rnd() * 0.4), o = c + sgn * (HALF + WALK - 0.95);
+      const [x, z] = axis === 0 ? [a, o] : [o, a];
+      const face = axis === 0 ? (sgn > 0 ? Math.PI : 0) : (sgn > 0 ? -Math.PI / 2 : Math.PI / 2);
+      busShelter(b, x, z, face);
+      colliders.push({ cx: x, cz: z, hx: axis === 0 ? 2.1 : 0.9, hz: axis === 0 ? 0.9 : 2.1, h: 2.6 });
+    }
+  }
+  // ---- buildings ----
   const edges = [-EXT, ...ROADS, EXT];
   for (let i = 0; i < edges.length - 1; i++) for (let j = 0; j < edges.length - 1; j++) {
-    const x0 = edges[i] + (i === 0 ? 8 : HALF + WALK + 1.5), x1 = edges[i + 1] - (i === edges.length - 2 ? 8 : HALF + WALK + 1.5);
-    const z0 = edges[j] + (j === 0 ? 8 : HALF + WALK + 1.5), z1 = edges[j + 1] - (j === edges.length - 2 ? 8 : HALF + WALK + 1.5);
+    const x0 = edges[i] + (i === 0 ? 8 : HALF + WALK + 1.2), x1 = edges[i + 1] - (i === edges.length - 2 ? 8 : HALF + WALK + 1.2);
+    const z0 = edges[j] + (j === 0 ? 8 : HALF + WALK + 1.2), z1 = edges[j + 1] - (j === edges.length - 2 ? 8 : HALF + WALK + 1.2);
     block(b, x0, z0, x1, z1);
   }
-  b.build(group, M, ["mark", "asphalt", "paving", "glow", "leaf"]);
+  b.build(group, M, ["mark", "asphalt", "paving", "glow", "wear", "stain"]);
+  group.children.forEach((o) => { const me = o as THREE.Mesh; if (me.material === M.wear || me.material === M.stain) { me.castShadow = me.receiveShadow = false; me.renderOrder = 1; } });
 
   // traffic signals: heads as instanced meshes (lamps recoloured per phase)
   for (let i = 0; i < ROADS.length; i++) for (let j = 0; j < ROADS.length; j++) for (const axis of [0, 1] as const) for (const dir of [1, -1] as const) {
@@ -229,63 +301,103 @@ export function buildWorld(scene: THREE.Scene): World {
   return { group, signalLamps, signalHeads, paintSignals, scenery: [group] };
 }
 
+// ---------------- scenery ----------------
+const CARD = new THREE.PlaneGeometry(1, 1);
 function tree(b: Batch, x: number, z: number) {
-  const h = 4.2 + rnd() * 2.2;
-  b.add("paint", new THREE.CylinderGeometry(0.12, 0.18, h * 0.55, 8), 0x5b4532, x, KERB_H + h * 0.275, z);
-  const cards = new THREE.PlaneGeometry(1, 1);
-  for (let k = 0; k < 4; k++) {
-    const s = 2.6 + rnd() * 1.4;
-    b.add("leaf", cards, 0xffffff, x, KERB_H + h * 0.72, z, 0, (k * Math.PI) / 4, 0, s, s * 0.9, s);
-    b.add("leaf", cards, 0xffffff, x, KERB_H + h * 0.72 + 0.4, z, -Math.PI / 2, 0, (k * Math.PI) / 4, s * 0.9, s * 0.9, 1);
+  const h = 5 + rnd() * 3, tint = [0xffffff, 0xeef5dd, 0xdfeac8, 0xf4f0d6][Math.floor(rnd() * 4)];
+  quadXZ(b, "paint", 0x3f3226, x - 0.6, z - 0.6, x + 0.6, z + 0.6, KERB_H + 0.006);                 // tree pit
+  b.add("bark", new THREE.CylinderGeometry(0.13, 0.2, h * 0.55, 8), 0xffffff, x, KERB_H + h * 0.275, z);
+  for (const s of [-1, 1]) b.add("bark", new THREE.CylinderGeometry(0.04, 0.08, h * 0.3, 6), 0xffffff, x + s * 0.18, KERB_H + h * 0.66, z, 0, rnd() * 3, -s * 0.38);
+  const n = 4 + Math.floor(rnd() * 3);
+  for (let k = 0; k < n; k++) {
+    const a = rnd() * 6.28, r = k === 0 ? 0 : 0.7 + rnd() * 0.9, cy = KERB_H + h * (k === 0 ? 0.86 : 0.58 + rnd() * 0.25);
+    const s = (k === 0 ? 2.8 : 2.0) + rnd() * 1.2, cx = x + Math.cos(a) * r, cz = z + Math.sin(a) * r, r0 = rnd() * 3;
+    for (let q = 0; q < 3; q++) b.add("leaf", CARD, tint, cx, cy, cz, 0, r0 + (q * Math.PI) / 3, 0, s, s * 0.85, 1);
+    b.add("leaf", CARD, tint, cx, cy + 0.15, cz, -Math.PI / 2 + (rnd() - 0.5) * 0.5, 0, r0, s * 0.9, s * 0.9, 1);
   }
 }
+function busShelter(b: Batch, x: number, z: number, face: number) {
+  const f = new Frame(b, x, z, face);                // local +z faces the road
+  f.box("metal", 0x9aa1a8, 0, 2.55, 0, 4.2, 0.08, 1.9, -0.06);
+  f.box("glass", 0x9fb6c3, 0, KERB_H + 0.3, -0.85, 4.0, 1.9, 0.04);
+  for (const sx of [-2, 2]) for (const sz of [-0.85, 0.75]) f.put("metal", CYL, 0x6d737a, sx, KERB_H + 1.2, sz, 0.05, 2.4, 0.05);
+  f.box("metal", 0x7a5a3c, 0, KERB_H + 0.42, -0.55, 3.2, 0.06, 0.42);
+  f.box("paint", 0x1f4f8b, -2.0, 2.0, 0.78, 0.06, 0.5, 0.7);
+}
 
-const FACADES = ["office", "brick", "flat", "shop"];
-const AWNING = [0xb3261e, 0x1f5f8b, 0x2f6e3f, 0xc98a1a, 0x6b2f6b];
-function building(b: Batch, cx: number, cz: number, w: number, d: number, front: number) {
-  const floors = 3 + Math.floor(rnd() * (rnd() < 0.25 ? 12 : 6)), h = floors * 3.4;
-  const kind = FACADES[Math.floor(rnd() * FACADES.length)];
-  const g = new THREE.BoxGeometry(w, h, d);
-  // UVs in metres so windows keep real size (3.2 m bays, 3.4 m floors; texture tile = 4 bays x 4 floors)
-  const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+const AWNING = [0xb3261e, 0x1f5f8b, 0x2f6e3f, 0xc98a1a, 0x6b2f6b, 0x0f7f8a];
+const PLASTER = [0xf3efe6, 0xf1e3b8, 0xf0d0b8, 0xd9e4ea, 0xe8e6df, 0xdccbb0, 0xc9dcc4, 0xe8c7a0, 0xd9a066, 0xe9d6e6, 0xbcd3e0];
+const STYLE_W: [FacadeKind, number][] = [["apartment", 0.3], ["plaster", 0.17], ["flat", 0.12], ["brick", 0.08], ["arched", 0.08], ["office", 0.13], ["ribbon", 0.12]];
+const GF = 4.2, FL = 3.4;
+function pickStyle(): FacadeKind { let r = rnd(); for (const [k, w] of STYLE_W) { if ((r -= w) < 0) return k; } return "flat"; }
+
+/** One building. (cx, cz) centre of the plot; F frontage width, D depth; ang rotates local +z onto the street side. */
+function building(b: Batch, cx: number, cz: number, F: number, D: number, ang: number) {
+  const style = pickStyle(), plasterLike = style === "apartment" || style === "plaster" || style === "flat" || style === "arched";
+  const tall = rnd() < (style === "office" || style === "ribbon" ? 0.45 : 0.1);
+  let up = tall ? 6 + Math.floor(rnd() * 10) : 1 + Math.floor(rnd() * 4);
+  if (style === "office" || style === "ribbon") up = Math.max(up, 3);
+  const H = GF + up * FL, tint = plasterLike ? PLASTER[Math.floor(rnd() * PLASTER.length)] : [0xffffff, 0xf0f0f0, 0xe6e9ee][Math.floor(rnd() * 3)];
+  const setback = D > 14 && rnd() < 0.15 ? 4 : 0, Db = D - setback, zf = D / 2 - setback, zc = zf - Db / 2;
+  const f = new Frame(b, cx, cz, ang);
+  // main volume, facade UVs in metres, floors aligned above the ground floor
+  const g = new THREE.BoxGeometry(F, H, Db), p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) {
-    const nx = Math.abs(n.getX(i)), ny = Math.abs(n.getY(i));
-    const u = nx > 0.5 ? p.getZ(i) : p.getX(i);
-    uv.setXY(i, ny > 0.5 ? 0 : u / 12.8, (p.getY(i) + h / 2) / 13.6);
+    const ny = Math.abs(n.getY(i)), u = Math.abs(n.getX(i)) > 0.5 ? p.getZ(i) : p.getX(i);
+    uv.setXY(i, ny > 0.5 ? 0 : u / 12.8, ny > 0.5 ? 0 : (p.getY(i) + H / 2 - GF) / 13.6);
   }
-  const tint = [0xffffff, 0xf2e6d6, 0xe3ecf2, 0xf4efe6, 0xe8e0d0][Math.floor(rnd() * 5)];
-  b.add(kind, g, tint, cx, h / 2, cz);
-  b.add("paint", new THREE.BoxGeometry(w + 0.3, 0.5, d + 0.3), 0x8d8a84, cx, h + 0.25, cz); // parapet
-  colliders.push({ cx, cz, hx: w / 2, hz: d / 2, h });
-  // shopfront awning on the street side
-  const ax = Math.cos(front), az = -Math.sin(front);
-  const along = Math.abs(ax) > 0.5 ? d : w;
-  b.add("paint", new THREE.BoxGeometry(Math.abs(ax) > 0.5 ? 1.6 : along * 0.9, 0.12, Math.abs(ax) > 0.5 ? along * 0.9 : 1.6),
-    AWNING[Math.floor(rnd() * AWNING.length)], cx + ax * (Math.abs(ax) > 0.5 ? w / 2 + 0.8 : 0), 3.6, cz + az * (Math.abs(az) > 0.5 ? d / 2 + 0.8 : 0), 0, 0, Math.abs(ax) > 0.5 ? -0.25 * Math.sign(ax) : 0);
+  f.put("f_" + style, g, tint, 0, H / 2, zc);
+  // ground floor shop units (atlas cells), sunshade or fabric awning
+  const nShop = Math.max(1, Math.round(F / 5.2)), uw = F / nShop;
+  for (let k = 0; k < nShop; k++) {
+    let cell = Math.floor(rnd() * SHOP_COLS * SHOP_ROWS); if (style === "office") cell = 2 + 3 * Math.floor(rnd() * 6);
+    const pg = new THREE.PlaneGeometry(uw - 0.14, GF - 0.3), pu = pg.attributes.uv;
+    const c0 = (cell % SHOP_COLS) / SHOP_COLS, r0 = 1 - (Math.floor(cell / SHOP_COLS) + 1) / SHOP_ROWS;
+    for (let i = 0; i < pu.count; i++) pu.setXY(i, c0 + pu.getX(i) / SHOP_COLS, r0 + pu.getY(i) / SHOP_ROWS);
+    f.put("shopfront", pg, 0xffffff, -F / 2 + uw * (k + 0.5), (GF - 0.3) / 2 + 0.05, zf + 0.03);
+  }
+  if (rnd() < 0.6) f.box("plaster", 0xcfcac0, 0, GF - 0.16, zf + 0.55, F, 0.14, 1.1);
+  else f.box("paint", AWNING[Math.floor(rnd() * AWNING.length)], 0, GF - 0.45, zf + 0.7, F * 0.96, 0.05, 1.5, 0.32);
+  // upper floors: slab ledges + balconies on apartments
+  if (style === "apartment" || style === "plaster") for (let k = 1; k < up; k++) f.box("plaster", tint, 0, GF + k * FL - 0.06, zf + 0.15, F + 0.1, 0.12, 0.3);
+  if (style === "apartment") {
+    const start = rnd() < 0.5 ? 0 : 1;
+    for (let m = -8; m < 8; m++) {
+      const bx = 3.2 * (m + 0.5); if (Math.abs(bx) > F / 2 - 1.6 || ((m + 16) % 2) !== start) continue;
+      for (let k = 1; k < up; k++) {
+        const y = GF + (k - 1) * FL;
+        f.box("plaster", tint, bx, y, zf + 0.5, 2.8, 0.14, 1.0);
+        f.box("plaster", tint, bx, y + 0.14, zf + 0.97, 2.8, 0.95, 0.07);
+        for (const s of [-1, 1]) f.box("plaster", tint, bx + s * 1.37, y + 0.14, zf + 0.5, 0.07, 0.95, 1.0);
+      }
+    }
+  }
+  // roof: parapet cap, water tanks, stair room / plant
+  f.box("plaster", 0xb9b5ad, 0, H, zc, F + 0.25, 0.5, Db + 0.25);
+  const tanks = plasterLike ? Math.floor(rnd() * 3) : 0;
+  for (let k = 0; k < tanks; k++) f.put("paint", CYL, 0x1d1e20, (rnd() - 0.5) * (F - 3), H + 1.2, zc + (rnd() - 0.5) * (Db - 3), 0.6, 1.3, 0.6);
+  if (rnd() < 0.6) f.box("plaster", tint, (rnd() - 0.5) * (F - 4), H + 0.5, zc + (rnd() - 0.5) * (Db - 5), 2.6, 2.5, 3.0);
+  if (!plasterLike) for (let k = 0; k < 2; k++) f.box("metal", 0x8b9096, (rnd() - 0.5) * (F - 4), H + 0.5, zc + (rnd() - 0.5) * (Db - 4), 2.2, 1.4, 1.4);
+  // compound wall with gate when the building is set back
+  if (setback) { const gw = 3.5, side = (F - gw) / 2; for (const s of [-1, 1]) f.box("plaster", tint, s * (gw / 2 + side / 2), 0, D / 2 - 0.12, side, 1.6, 0.22); }
+  const rot = Math.abs(Math.sin(ang)) > 0.5;
+  colliders.push({ cx, cz, hx: (rot ? D : F) / 2, hz: (rot ? F : D) / 2, h: H });
 }
 function block(b: Batch, x0: number, z0: number, x1: number, z1: number) {
   if (x1 - x0 < 10 || z1 - z0 < 10) return;
-  const depth = () => 11 + rnd() * 8;
-  // north and south frontages
-  for (const [zf, face] of [[z0, Math.PI / 2], [z1, -Math.PI / 2]] as [number, number][]) {
-    let x = x0;
-    while (x < x1 - 8) {
-      const w = Math.min(10 + rnd() * 16, x1 - x), d = depth();
-      building(b, x + w / 2, zf === z0 ? z0 + d / 2 : z1 - d / 2, w - 0.4, d, face);
-      x += w;
+  const depth = () => 12 + rnd() * 8;
+  const row = (from: number, to: number, place: (a: number, w: number, d: number) => void) => {
+    let a = from;
+    while (a < to - 8) {
+      if (rnd() < 0.12) { a += 2 + rnd() * 3; continue; }              // side lane / gap between plots
+      const w = Math.min(8 + rnd() * 14, to - a), d = depth(); place(a, w, d); a += w;
     }
-  }
-  // west and east frontages (between the corner buildings)
-  for (const [xf, face] of [[x0, Math.PI], [x1, 0]] as [number, number][]) {
-    let z = z0 + 20;
-    while (z < z1 - 28) {
-      const w = Math.min(10 + rnd() * 14, z1 - 20 - z), d = depth();
-      building(b, xf === x0 ? x0 + d / 2 : x1 - d / 2, z + w / 2, d, w - 0.4, face);
-      z += w;
-    }
-  }
-  // inner courtyard greenery
-  quadXZ(b, "grass", 0xffffff, x0 + 20, z0 + 20, x1 - 20, z1 - 20, 0.02, 6);
+  };
+  row(x0, x1, (a, w, d) => building(b, a + w / 2, z0 + d / 2, w - 0.3, d, Math.PI));          // north side faces -z
+  row(x0, x1, (a, w, d) => building(b, a + w / 2, z1 - d / 2, w - 0.3, d, 0));                // south side faces +z
+  row(z0 + 21, z1 - 21, (a, w, d) => building(b, x0 + d / 2, a + w / 2, w - 0.3, d, -Math.PI / 2));
+  row(z0 + 21, z1 - 21, (a, w, d) => building(b, x1 - d / 2, a + w / 2, w - 0.3, d, Math.PI / 2));
+  quadXZ(b, "grass", 0xffffff, x0 + 21, z0 + 21, x1 - 21, z1 - 21, 0.02, 6);
 }
 
 export function skyTexture() {

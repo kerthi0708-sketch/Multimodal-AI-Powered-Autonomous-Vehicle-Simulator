@@ -3,7 +3,7 @@
 // Changes: generic number plate (no branding), no seated figure, three r187 API.
 // Local axes: +x forward, +y up, +z the driver's (right-hand) side; India is right-hand drive.
 import * as THREE from "three";
-import { Batch, canvasTex, col } from "./kit";
+import { Batch, canvasTex, col, grainTexture } from "./kit";
 
 export const WB = 2.64, WR = 0.335;
 const AX = [1.32, -1.32], DX0 = -0.3, DX1 = 0.74;
@@ -119,8 +119,12 @@ export function carParts() {
 export interface PlayerCar {
   g: THREE.Group; tilt: THREE.Group; wheel: THREE.Group; hands: THREE.Group;
   wheels: { steer: THREE.Group | null; spin: THREE.Group }[];
-  dash: (kmh: number, gear: string) => void; setDoor: (v: number) => void;
+  setDoor: (v: number) => void;
   head: THREE.MeshBasicMaterial; tail: THREE.MeshBasicMaterial; interior: THREE.Object3D[];
+  /** canvases for the instrument cluster (1024x342) and centre display (640x400), redrawn by cockpit.ts */
+  cluster: { canvas: HTMLCanvasElement; tex: THREE.CanvasTexture }; centre: { canvas: HTMLCanvasElement; tex: THREE.CanvasTexture };
+  /** mirror glass meshes (interior rear-view, left wing, right wing on the door); cockpit.ts assigns render-target maps */
+  mirrors: { rear: THREE.Mesh; left: THREE.Mesh; right: THREE.Mesh };
 }
 
 export function buildCar(paintHex = 0xf28a12): PlayerCar {
@@ -132,7 +136,10 @@ export function buildCar(paintHex = 0xf28a12): PlayerCar {
   const glass = new THREE.MeshPhysicalMaterial({ color: col(0x3e5160), roughness: 0.02, metalness: 0, transparent: true,
     opacity: 0.46, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.5 });
   const shield = glass.clone(); shield.opacity = 0.1;
-  const vc = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
+  const grain = grainTexture(false); grain.repeat.set(3, 3);
+  const fab = grainTexture(true); fab.repeat.set(4, 4);
+  const vc = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, map: grain });
+  const fabric = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: fab });
   const chrome = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0.9 });
   const mesh = (ge: THREE.BufferGeometry, m: THREE.Material, p: THREE.Object3D = tilt, sh = true) => {
     const q = new THREE.Mesh(ge, m); q.castShadow = sh; q.receiveShadow = true; p.add(q); return q;
@@ -162,23 +169,30 @@ export function buildCar(paintHex = 0xf28a12): PlayerCar {
   b.add("p", new THREE.BoxGeometry(0.008, 0.62, 0.012), 0x0b0c10, DX0, 0.56, -0.888); b.add("p", new THREE.BoxGeometry(0.008, 0.62, 0.012), 0x0b0c10, DX1, 0.56, -0.886);
   const seat = new THREE.SphereGeometry(1, 18, 12);
   [0.37, -0.37].forEach((z) => {
-    b.add("p", seat, 0x35364a, -0.3, 0.5, z, 0, 0, 0, 0.3, 0.13, 0.27); b.add("p", seat, 0x35364a, -0.62, 0.84, z, 0, 0, 0.2, 0.12, 0.36, 0.26);
-    b.add("p", seat, 0x35364a, -0.72, 1.2, z, 0, 0, 0.15, 0.07, 0.1, 0.14);
+    b.add("s", seat, 0x3a3b40, -0.3, 0.5, z, 0, 0, 0, 0.3, 0.13, 0.27); b.add("s", seat, 0x3a3b40, -0.62, 0.84, z, 0, 0, 0.2, 0.12, 0.36, 0.26);
+    b.add("s", seat, 0x3a3b40, -0.72, 1.2, z, 0, 0, 0.15, 0.07, 0.1, 0.14);
+    b.add("s", seat, 0x55565c, -0.6, 0.86, z, 0, 0, 0.2, 0.123, 0.26, 0.16);
   });
-  b.add("p", new THREE.BoxGeometry(0.5, 0.2, 1.3), 0x35364a, -1.15, 0.46, 0); b.add("p", new THREE.BoxGeometry(0.16, 0.55, 1.3), 0x35364a, -1.45, 0.76, 0, 0, 0, 0.2);
+  b.add("s", new THREE.BoxGeometry(0.5, 0.2, 1.3), 0x3a3b40, -1.15, 0.46, 0); b.add("s", new THREE.BoxGeometry(0.16, 0.55, 1.3), 0x3a3b40, -1.45, 0.76, 0, 0, 0, 0.2);
   b.add("p", new THREE.BoxGeometry(2, 0.6, 0.03), 0x2a2b34, -0.3, 0.62, -0.8);
   // dashboard
   b.add("p", new THREE.CylinderGeometry(0.13, 0.13, 1.52, 20), 0x1c1d24, 0.73, 0.83, 0, Math.PI / 2, 0, 0, 1.5, 1, 0.72);
   b.add("p", new THREE.BoxGeometry(0.42, 0.03, 1.5), 0x1c1d24, 0.86, 0.915, 0); b.add("p", new THREE.BoxGeometry(0.2, 0.26, 1.5), 0x24252e, 0.74, 0.66, 0);
-  b.add("p", new THREE.BoxGeometry(0.012, 0.035, 1.46), 0x3dd6f5, 0.56, 0.78, 0);
-  b.add("p", new THREE.BoxGeometry(0.14, 0.1, 0.4), 0x15161b, 0.64, 0.945, 0.37, 0, 0, -0.15); b.add("p", new THREE.BoxGeometry(0.03, 0.22, 0.36), 0x0b0c10, 0.585, 0.93, -0.02, 0, 0, -0.2);
+  b.add("c", new THREE.BoxGeometry(0.01, 0.012, 1.4), 0x9aa1aa, 0.565, 0.79, 0);
+  for (const z of [-0.16, 0.12]) { b.add("p", new THREE.BoxGeometry(0.03, 0.06, 0.13), 0x0b0c10, 0.6, 0.83, z); for (let k = 0; k < 4; k++) b.add("c", new THREE.BoxGeometry(0.006, 0.004, 0.12), 0x6d737a, 0.584, 0.808 + k * 0.014, z); }
+  b.add("p", new THREE.BoxGeometry(0.02, 0.025, 0.05), 0x5a1010, 0.596, 0.75, -0.02);
+  b.add("p", new THREE.BoxGeometry(0.14, 0.1, 0.4), 0x15161b, 0.645, 0.975, 0.37, 0, 0, -0.15); b.add("p", new THREE.BoxGeometry(0.03, 0.22, 0.36), 0x0b0c10, 0.585, 0.93, -0.02, 0, 0, -0.2);
   b.add("p", new THREE.BoxGeometry(0.75, 0.16, 0.2), 0x1c1d24, 0.25, 0.42, 0); b.add("c", new THREE.CylinderGeometry(0.012, 0.012, 0.14, 8), 0xd5d8de, 0.22, 0.56, 0);
   b.add("p", new THREE.SphereGeometry(0.03, 14, 10), 0x15161b, 0.22, 0.64, 0);
   [-0.6, 0.66].forEach((z) => { b.add("c", new THREE.TorusGeometry(0.045, 0.008, 8, 20), 0xc9ced6, 0.555, 0.85, z, 0, Math.PI / 2); b.add("p", new THREE.BoxGeometry(0.01, 0.05, 0.07), 0x0b0c10, 0.55, 0.85, z); });
-  b.add("p", new THREE.BoxGeometry(0.03, 0.075, 0.26), 0x15161b, 0.34, 1.36, 0, 0, 0.12); b.add("c", new THREE.BoxGeometry(0.005, 0.058, 0.235), 0xdce6ee, 0.322, 1.36, 0, 0, 0.12);
+  b.add("p", new THREE.BoxGeometry(0.03, 0.075, 0.26), 0x15161b, 0.34, 1.36, 0, 0, 0.3, 0.12);
   rod(b, "p", 0x15161b, [0.36, 1.36, 0], [0.33, 1.46, 0], 0.012);
   b.add("p", new THREE.SphereGeometry(1, 16, 12), 0x15161b, 0.76, 1.0, -0.95, 0, 0, 0, 0.09, 0.075, 0.12);
-  interior.push(mesh(Batch.geo(b.b.p), vc)); interior.push(mesh(Batch.geo(b.b.c), chrome, tilt, false));
+  interior.push(mesh(Batch.geo(b.b.p), vc)); interior.push(mesh(Batch.geo(b.b.c), chrome, tilt, false)); interior.push(mesh(Batch.geo(b.b.s), fabric));
+  const mglass = () => new THREE.MeshBasicMaterial({ color: 0x9aa3ab });
+  const rmG = new THREE.Group(); rmG.position.set(0.34, 1.36, 0); rmG.rotation.set(0, 0.3, 0.12); tilt.add(rmG);
+  const rear = mesh(new THREE.PlaneGeometry(0.235, 0.058), mglass(), rmG, false); rear.position.x = -0.0165; rear.rotation.y = -Math.PI / 2;
+  const left = mesh(new THREE.CircleGeometry(1, 28), mglass(), tilt, false); left.position.set(0.668, 1.0, -0.95); left.rotation.y = -Math.PI / 2; left.scale.set(0.105, 0.064, 1);
 
   // door, hinged at its front edge
   const door = new THREE.Group(); door.position.set(DX1, 0, 0.86); tilt.add(door);
@@ -188,8 +202,8 @@ export function buildCar(paintHex = 0xf28a12): PlayerCar {
   db.add("p", new THREE.BoxGeometry(0.98, 0.66, 0.04), 0x2a2b34, -0.52, 0.6, -0.07); db.add("p", new THREE.BoxGeometry(0.5, 0.06, 0.09), 0x35364a, -0.5, 0.72, -0.12);
   db.add("c", new THREE.BoxGeometry(0.2, 0.028, 0.03), 0xd5d8de, -0.9, 0.8, 0.022);
   db.add("p", new THREE.SphereGeometry(1, 16, 12), 0x15161b, 0.02, 1.0, 0.1, 0, 0, 0, 0.09, 0.075, 0.12);
-  db.add("c", new THREE.CircleGeometry(0.065, 20), 0xdce6ee, -0.076, 1.0, 0.1, 0, -Math.PI / 2, 0, 1.3, 0.85, 1);
   mesh(Batch.geo(db.b.p), vc, door); mesh(Batch.geo(db.b.c), chrome, door, false);
+  const right = mesh(new THREE.CircleGeometry(1, 28), mglass(), door, false); right.position.set(-0.072, 1.0, 0.1); right.rotation.y = -Math.PI / 2; right.scale.set(0.105, 0.064, 1);
   const setDoor = (v: number) => { door.rotation.y = -v * 1.15; };
 
   // lights
@@ -211,36 +225,31 @@ export function buildCar(paintHex = 0xf28a12): PlayerCar {
   });
 
   // steering wheel with hands
-  const col0 = new THREE.Group(); col0.position.set(0.43, 0.9, 0.37); col0.rotation.z = 0.42; tilt.add(col0);
+  const col0 = new THREE.Group(); col0.position.set(0.43, 0.875, 0.37); col0.rotation.z = 0.42; tilt.add(col0);
   const sw = new THREE.Group(); col0.add(sw);
-  const ring = mesh(new THREE.TorusGeometry(0.175, 0.016, 12, 48), std(0x17181d, { roughness: 0.5 }), sw, false); ring.rotation.y = Math.PI / 2;
-  [0, 2.35, -2.35].forEach((a) => { const m = mesh(new THREE.BoxGeometry(0.012, 0.17, 0.035), std(0x2a2b34), sw, false); m.position.set(0.01, -Math.cos(a) * 0.085, Math.sin(a) * 0.085); m.rotation.x = -a; });
-  const hub = mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 24), std(0x17181d), sw, false); hub.rotation.z = Math.PI / 2;
+  const leather = std(0x1b1b1e, { roughness: 0.55, map: grain });
+  const ring = mesh(new THREE.TorusGeometry(0.178, 0.0195, 14, 64), leather, sw, false); ring.rotation.y = Math.PI / 2;
+  [Math.PI / 2, -Math.PI / 2, Math.PI].forEach((a) => { const m = mesh(new THREE.BoxGeometry(0.018, 0.12, a === Math.PI ? 0.05 : 0.04), std(0x232428, { roughness: 0.5, metalness: 0.2 }), sw, false); m.position.set(0.012, -Math.cos(a) * 0.105, Math.sin(a) * 0.105); m.rotation.x = -a; });
+  const hub = mesh(new THREE.SphereGeometry(1, 24, 12), leather, sw, false); hub.scale.set(0.028, 0.068, 0.082); hub.position.x = 0.018;
+  for (const s of [-1, 1]) { const pad = mesh(new THREE.BoxGeometry(0.008, 0.03, 0.045), std(0x2e3036, { roughness: 0.4 }), sw, false); pad.position.set(0.002, 0.012, s * 0.11);
+    const led = mesh(new THREE.BoxGeometry(0.009, 0.004, 0.012), new THREE.MeshBasicMaterial({ color: 0x3dd6f5 }), sw, false); led.position.set(0.0, 0.02, s * 0.11); }
   const cl = mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.22, 12), std(0x17181d), col0, false); cl.rotation.z = Math.PI / 2; cl.position.x = 0.12;
   const hands = new THREE.Group(); sw.add(hands);
   [-1, 1].forEach((s) => {
-    const h = mesh(new THREE.CapsuleGeometry(0.026, 0.05, 6, 12), std(0xa9714b), hands, false); h.position.set(-0.012, 0.05, s * 0.17); h.rotation.x = s * 0.25;
+    const h = mesh(new THREE.CapsuleGeometry(0.026, 0.05, 6, 12), std(0x8a5a3e, { roughness: 0.7 }), hands, false); h.position.set(-0.012, 0.05, s * 0.17); h.rotation.x = s * 0.25;
     const arm = mesh(new THREE.CapsuleGeometry(0.036, 0.3, 6, 12), std(0x2f3640, { roughness: 0.85 }), hands, false); arm.position.set(-0.18, -0.04, s * 0.2); arm.rotation.z = Math.PI / 2 - 0.35;
   });
   interior.push(col0);
 
   // instrument screen, redrawn a few times a second
-  const ic = document.createElement("canvas"); ic.width = 384; ic.height = 128;
-  const it = new THREE.CanvasTexture(ic); it.colorSpace = THREE.SRGBColorSpace;
-  const im = mesh(new THREE.PlaneGeometry(0.3, 0.1), new THREE.MeshBasicMaterial({ map: it, toneMapped: false }), tilt, false);
-  im.position.set(0.565, 0.965, 0.37); im.rotation.order = "YXZ"; im.rotation.y = -Math.PI / 2; im.rotation.x = -0.15;
-  interior.push(im);
-  const dash = (kmh: number, gear: string) => {
-    const x = ic.getContext("2d")!;
-    x.fillStyle = "#07090d"; x.fillRect(0, 0, 384, 128); x.lineWidth = 11; x.lineCap = "round";
-    x.strokeStyle = "#1e2a33"; x.beginPath(); x.arc(80, 82, 52, 2.6, 6.8); x.stroke();
-    x.strokeStyle = "#3dd6f5"; x.beginPath(); x.arc(80, 82, 52, 2.6, 2.6 + 4.2 * Math.min(1, kmh / 120)); x.stroke();
-    x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "bold 62px Arial"; x.fillText(String(Math.round(kmh)), 206, 80);
-    x.font = "20px Arial"; x.fillStyle = "#9aa4b0"; x.fillText("km/h", 206, 110);
-    x.font = "bold 54px Arial"; x.fillStyle = "#3bd17a"; x.fillText(gear, 318, 84);
-    it.needsUpdate = true;
-  };
-  dash(0, "P");
+  const screen = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { canvas: c, tex: t }; };
+  const cluster = screen(1024, 342), centre = screen(640, 400);
+  const scrMat = (t: THREE.Texture) => new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.85, 0.85, 0.85) });
+  const im = mesh(new THREE.PlaneGeometry(0.3, 0.1), scrMat(cluster.tex), tilt, false);
+  im.position.set(0.575, 1.0, 0.37); im.rotation.order = "YXZ"; im.rotation.y = -Math.PI / 2; im.rotation.x = -0.15;
+  const cm = mesh(new THREE.PlaneGeometry(0.34, 0.2), scrMat(centre.tex), tilt, false);
+  cm.position.set(0.585 - 0.019 * 0.98, 0.93 + 0.019 * 0.2, -0.02); cm.rotation.order = "ZYX"; cm.rotation.set(0, -Math.PI / 2, -0.2);
+  interior.push(im, cm);
 
   // wheels
   const wheels: PlayerCar["wheels"] = [];
@@ -263,5 +272,5 @@ export function buildCar(paintHex = 0xf28a12): PlayerCar {
   am.rotation.x = -Math.PI / 2; am.position.y = 0.03; g.add(am);
   setDoor(0);
   g.traverse((o) => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).material === glass) o.renderOrder = 3; });
-  return { g, tilt, wheel: sw, hands, wheels, dash, setDoor, head, tail, interior };
+  return { g, tilt, wheel: sw, hands, wheels, setDoor, head, tail, interior, cluster, centre, mirrors: { rear, left, right } };
 }
