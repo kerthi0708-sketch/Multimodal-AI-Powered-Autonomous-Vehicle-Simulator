@@ -27,6 +27,7 @@ from avsim.control.baseline import BaselineController
 from avsim.control.decision import DecisionEngine, DecisionParams
 from avsim.control.signal_planner import SignalPlanner
 from avsim.control.turn_planner import TurnPlanner
+from avsim.control.recovery import RecoveryPlanner
 from avsim.control.supervisor import SafetySupervisor
 from avsim.fusion.camera_model import CameraModel
 from avsim.fusion.path import kinematic_rollout, planned_lane_path
@@ -42,7 +43,7 @@ from avsim.sim.threejs_map import EgoAgent, Navigation, ThreeMap
 MODELS = {"coco": MODEL_PATH.parent / "yolo26s_coco.pt", "best": MODEL_PATH}
 PACKET_KEYS = {"seq", "t", "pose", "lidar", "mode", "driver", "set_kmh", "cmd", "vehicle"}
 CMD_KEYS = {"turn", "stop"}                     # autopilot requests: junction turn ("left"/"right"/None), controlled stop
-VEHICLE_KEYS = {"ignition", "headlights", "camera", "indicator", "horn", "recording"}   # cockpit state (logging only)
+VEHICLE_KEYS = {"ignition", "headlights", "camera", "indicator", "horn", "recording", "gear"}   # cockpit state; gear P/R/N/D
 POSE_KEYS = {"x", "z", "h", "v", "steer"}
 DRIVER_KEYS = {"throttle", "brake", "steer", "steer_cmd", "tb_cmd", "indicator_left", "indicator_right"}
 # Road-relevant classes passed to fusion (all raw predictions are still returned for the AI camera view)
@@ -65,10 +66,12 @@ VEHICLE_COMMANDS = {
     "horn": {"args": {"duration_s": "number (optional, default 0.6)"}, "doc": "Sound the horn"},
     "headlights": {"args": {"on": "bool (optional, toggles)"}, "doc": "Headlights on/off"},
     "camera": {"args": {"view": "driver | chase | next (default next)"}, "doc": "Switch the camera view"},
+    "gear": {"args": {"position": "P | R | N | D"}, "doc": "Select the gear (manual mode, at standstill). R = reverse, with LiDAR rear-obstacle braking"},
     "record": {"args": {"on": "bool (optional, toggles)"}, "doc": "Start/stop the session recording (annotated AI-camera MP4 + telemetry + events)"},
     "status": {"args": {}, "doc": "Current vehicle and controller state"},
 }
 FRONT_M = 2.12                   # ego origin -> front bumper (car length 4.24 m)
+L_CAR, W_CAR = 4.24, 1.78
 
 
 def _r(v, n=2):
@@ -164,6 +167,8 @@ class ThreeJsAISession:
         self.supervisor = SafetySupervisor()
         self.signals = SignalPlanner()
         self.turn = TurnPlanner()
+        self.recovery = RecoveryPlanner(self.map, self.wheelbase, math.radians(self.max_steer_deg))
+        self._rec_seen = ("idle", "")
         self.prev_scene: dict | None = None
         self.ctrl_stop: float | None = None     # remaining distance of a commanded controlled stop (m)
         self.recorder = None
@@ -290,20 +295,38 @@ class ThreeJsAISession:
         if "set_kmh" in meta:
             self.decision.p.set_speed_kmh = float(np.clip(meta["set_kmh"], 10, self.decision.p.speed_limit_kmh))
 
+        veh = meta.get("vehicle") or {}
+        gear = str(veh.get("gear", "D"))
         loc = self.map.locate((x, -z), h, prefer=self.prev_lane)
         reply: dict = {"type": "ai", "seq": seq, "det_seq": det_seq, "perception_age_s": _r(age, 3),
                        "raw": det_objs, "lane_ok": loc is not None, "model": self.model_key}
+        ref_lane = loc[1] if loc is not None else self.prev_lane      # lane the lane follower would use
         if loc is None:
-            if self.prev_lane is None:
-                reply.update(action=None, alerts=[], objects=[], can_engage=False)
-                return self._finish(reply, t0, t1, t2)
-            seg = self.map.lane_seg[id(self.prev_lane)]
-            lane = self.prev_lane
+            if self.prev_lane is None:                                  # nowhere near a known lane: geometry only
+                near = self.map.nearest((x, -z))
+                if near is None:
+                    reply.update(action=None, alerts=[], objects=[], can_engage=False)
+                    return self._finish(reply, t0, t1, t2)
+                seg, lane = near
+            else:
+                seg = self.map.lane_seg[id(self.prev_lane)]
+                lane = self.prev_lane
         else:
             seg, lane, _, _ = loc
             self.prev_lane = lane
         autopilot = mode == "AUTOPILOT"
-        cmd = meta.get("cmd") or {}
+        # lane recovery: autopilot engaged outside a usable lane position (wrong lane / direction / large angle)
+        if not autopilot:
+            if self.recovery.state != "idle":
+                self.recovery.reset()
+        elif self.turn.route is None and (self.recovery.active or self.recovery.needed((x, -z), h, ref_lane)):
+            if not self.recovery.active:
+                self.recovery.state = "planning"
+        recovering = autopilot and self.recovery.active
+        reply["lane_ok"] = loc is not None and not recovering
+        cmd = dict(meta.get("cmd") or {})
+        if recovering:
+            cmd["turn"] = None                  # junction turns start only after the car is back in a lane
         # junction turn: request / lane-change gap on the map lane, then drive the temporary route lane
         s_lane = lane.local_coordinates((x, -z))[0]
         self.turn.request(cmd.get("turn"), self.map, seg, lane, s_lane, v, FRONT_M, autopilot)
@@ -351,21 +374,33 @@ class ThreeJsAISession:
                 stop = (max(d_end, 0.0), "road_end")
 
         dbg, action, manual_aeb = None, None, False
-        stop_d = self.baseline.stopping_distance(v)
-        if autopilot:
+        stop_d = self.baseline.stopping_distance(abs(v))
+        rear = self._rear_check(lidar, v, gear, (age or 0.0) + min(max(dt, 0.05), 0.5))
+        if recovering:
+            act, rst = self.recovery.step(t, x, -z, h, v, gear, lidar, scene["objects"], self.prev_lane)
+            action = {"steer": act["steer"], "throttleBrake": act["throttleBrake"], "gear": act["gear"]}
+            dbg = {"state": "RECOVERY", "reason": rst["reason"] or rst["state"], "target_kmh": 8.0, "aeb": False,
+                   "recovery": rst}
+            if rst["state"] == "done":
+                self.prev_lane = self.recovery.target
+                self.recovery.reset()
+        elif autopilot:
             if self.prev_mode != "AUTOPILOT":
                 self.decision.reset(steer=float(drv.get("steer_cmd", 0.0)), throttle=float(drv.get("tb_cmd", 0.0)))
             (steer, tb), dbg = self.decision.act(agent, lg, scene, path, lidar, age, dt, stop_constraint=stop)
-            action = {"steer": steer, "throttleBrake": tb}
+            action = {"steer": steer, "throttleBrake": tb, "gear": "D"}
         else:
             manual_aeb = self.supervisor.manual_aeb_needed(scene, v * 3.6, stop_d,
                                                            latency_s=(age or 0.0) + min(max(dt, 0.05), 0.5))
-        self.prev_mode = mode
+        self.prev_mode = "RECOVERY" if recovering else mode     # lane follower is reset when it takes over again
         stale = age is None or age > self.decision.p.stale_degraded_s
         alerts = self.supervisor.evaluate(t, _supervisor_view(scene), lg.state(), v * 3.6, dbg, stop_d,
                                           (bool(drv.get("indicator_left")), bool(drv.get("indicator_right"))),
                                           stale and self.stats["packets"] > 20, manual_aeb)
-        alerts = list(alerts) + self._signal_alerts(sig, v, autopilot)
+        alerts = list(alerts) + self._signal_alerts(sig, v, autopilot) + rear["alerts"]
+        rs = self.recovery.status()
+        if recovering and rs["state"] == "failed":
+            alerts.append({"code": "RECOVERY_FAILED", "level": "warning", "text": f"Holding: {rs['reason']}"})
         t5 = time.perf_counter()
 
         objs = []
@@ -375,6 +410,8 @@ class ThreeJsAISession:
                                                 "rel_vy", "speed_mps", "extent_m", "cut_in", "unconfirmed")})
         reply.update(
             action=action, manual_aeb=manual_aeb, can_engage=True,
+            recovery=self.recovery.status() if autopilot else {"active": False, "state": "idle", "reason": ""},
+            rear={k: rear[k] for k in ("clear_m", "brake", "warn")},
             objects=objs, lead_id=scene.get("lead_id"),
             alerts=[{k: a.get(k) for k in ("code", "level", "text", "range_m", "ttc_s")} for a in alerts],
             decision=dbg, signal={k: sig.get(k) for k in ("active", "state", "frame_state", "decision", "reason",
@@ -400,7 +437,11 @@ class ThreeJsAISession:
             if ts["state"] != "idle":
                 self.add_event(t, "info", "TURN_" + ts["state"].upper(),
                                f"{ts['direction'] or ''} turn {ts['state']}" + (f": {ts['reason']}" if ts["reason"] else ""))
-        veh = meta.get("vehicle") or {}
+        rk = (reply["recovery"]["state"], reply["recovery"]["reason"])
+        if rk != self._rec_seen and (recovering or rk[0] == "done" or dbg and dbg.get("state") == "RECOVERY"):
+            lvl = "warning" if rk[0] in ("failed", "waiting") else "info"
+            self.add_event(t, lvl, "RECOVERY_" + rk[0].upper(), f"Lane recovery {rk[0]}" + (f": {rk[1]}" if rk[1] else ""))
+        self._rec_seen = rk
         tb = float(drv.get("tb_cmd", 0.0))
         self.last_state = {
             "t": t, "mode": mode, "speed_kmh": round(v * 3.6, 1), "set_kmh": self.decision.p.set_speed_kmh,
@@ -442,6 +483,32 @@ class ThreeJsAISession:
         out = cloud.copy()
         out[hit[~self.map.on_road(pts)]] = 1.0
         return out
+
+    @staticmethod
+    def _rear_check(cloud: np.ndarray, v: float, gear: str, latency_s: float) -> dict:
+        """Rear obstacle detection from the 360-degree LiDAR: nearest return in the corridor behind the car
+        (half width W/2 + 0.35 m). While reversing, brake if it is inside the stopping distance (5 m/s^2) plus
+        the latency allowance and a 0.6 m margin."""
+        n = len(cloud)
+        hit = np.nonzero(cloud < 0.999)[0]
+        clear = 50.0
+        if len(hit):
+            a = hit * (2 * np.pi / n)
+            r = cloud[hit] * 50.0
+            px, py = r * np.cos(a), r * np.sin(a)
+            m = (px < -L_CAR / 2 + 0.1) & (np.abs(py) < W_CAR / 2 + 0.35)
+            if m.any():
+                clear = float((-px[m] - L_CAR / 2).min())
+        back = max(-v, 0.0)
+        need = back * back / (2 * 5.0) + 0.6 + back * min(latency_s, 0.6)
+        brake = gear == "R" and back > 0.15 and clear < need
+        warn = gear == "R" and clear < 3.0
+        alerts = []
+        if brake:
+            alerts.append({"code": "REAR_AEB", "level": "critical", "text": f"Obstacle behind {clear:.1f} m: braking"})
+        elif warn:
+            alerts.append({"code": "REAR_OBSTACLE", "level": "warning", "text": f"Obstacle behind {clear:.1f} m"})
+        return {"clear_m": _r(clear, 2), "brake": brake, "warn": warn, "alerts": alerts}
 
     def _finish(self, reply: dict, t0: float, t1: float, t2: float) -> dict:
         tm = reply.setdefault("timing_ms", {})

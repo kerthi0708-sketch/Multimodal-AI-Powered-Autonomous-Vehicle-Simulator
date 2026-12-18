@@ -4,33 +4,45 @@
 import { WB } from "./petalCar";
 import { colliders, onRoad } from "./street";
 
-export interface Action { steer: number; throttleBrake: number }
+export type Gear = "P" | "R" | "N" | "D";
+/** gear: requested gear (autopilot); the car only shifts at standstill (see shift()) */
+export interface Action { steer: number; throttleBrake: number; gear?: Gear }
 export interface Hit { kind: "vehicle" | "pedestrian" | "kerb" | "building"; speed: number; id?: number }
 
 export class EgoDynamics {
-  x = 0; z = 0; h = 0; v = 0; steer = 0;          // steer = road-wheel angle (rad)
+  x = 0; z = 0; h = 0; v = 0; steer = 0;          // steer = road-wheel angle (rad); v signed (< 0 in reverse)
+  gear: Gear = "D";
   acc = 0; latAcc = 0; pitch = 0; roll = 0; wheelSpin = 0;
   readonly maxSteer = 0.61;                        // 35 deg road-wheel angle
   readonly L = 4.24; readonly W = 1.78;
   odometer = 0;
 
-  reset(x: number, z: number, h: number) { this.x = x; this.z = z; this.h = h; this.v = 0; this.steer = 0; this.acc = 0; }
+  reset(x: number, z: number, h: number) { this.x = x; this.z = z; this.h = h; this.v = 0; this.steer = 0; this.acc = 0; this.gear = "D"; }
+
+  /** select a gear: only at (near) standstill, like an automatic gearbox with a brake interlock */
+  shift(g: Gear): boolean {
+    if (g === this.gear) return true;
+    if (Math.abs(this.v) > 0.3) return false;
+    this.gear = g; this.v = 0; this.acc = 0; return true;
+  }
 
   step(dt: number, a: Action, others: { x: number; z: number; h: number; hl: number; hw: number; id: number; kind?: "pedestrian" }[]): Hit | null {
     // steering actuator: first-order lag + rate limit (driver feel and autopilot share it)
     const target = Math.max(-1, Math.min(1, a.steer)) * this.maxSteer;
     const rate = 1.6; // rad/s road-wheel
     this.steer += Math.max(-rate * dt, Math.min(rate * dt, (target - this.steer) * Math.min(1, dt * 9)));
-    // longitudinal
+    // longitudinal: D drives forward, R backward (slower, lower ratio), N/P no drive (P also holds the car)
     const tb = Math.max(-1, Math.min(1, a.throttleBrake));
-    const vmax = 38;
-    const drive = tb > 0 ? tb * 3.4 * Math.max(0, 1 - Math.abs(this.v) / vmax) : 0;
-    const brake = tb < 0 ? -tb * 9.0 : 0;
+    const rev = this.gear === "R", driven = this.gear === "D" || rev;
+    const vmax = rev ? 3.6 : 38;                                          // reverse tops out near 13 km/h
+    const drive = tb > 0 && driven ? (rev ? -1 : 1) * tb * (rev ? 2.2 : 3.4) * Math.max(0, 1 - Math.abs(this.v) / vmax) : 0;
+    const brake = tb < 0 ? -tb * 9.0 : this.gear === "P" ? 9.0 : 0;
     const resist = 0.12 + 0.00045 * this.v * this.v;
     let acc = drive - Math.sign(this.v) * (brake + resist);
-    if (this.v <= 0.05 && tb <= 0) { acc = 0; this.v = 0; }
+    if (Math.abs(this.v) <= 0.05 && drive === 0) { acc = 0; this.v = 0; }
     this.acc += (acc - this.acc) * Math.min(1, dt * 10);
-    this.v = Math.max(0, this.v + this.acc * dt);
+    this.v += this.acc * dt;
+    this.v = rev ? Math.min(0, this.v) : Math.max(0, this.v);         // brakes stop the car, they never reverse it
     // lateral: kinematic bicycle limited by tyre grip (understeer beyond ~0.85 g)
     let curv = Math.tan(this.steer) / WB;
     const aLatMax = 8.3;
@@ -42,16 +54,17 @@ export class EgoDynamics {
     this.pitch += (-this.acc * 0.006 - this.pitch) * Math.min(1, dt * 6);
     this.roll += (this.latAcc * 0.012 - this.roll) * Math.min(1, dt * 6);
     this.wheelSpin += (this.v * dt) / 0.335;
+    const speed = Math.abs(this.v);
     // collisions: vehicles (oriented boxes), buildings/poles, kerbs (the car does not drive through them)
     for (const o of others) {
       if (obbOverlap(nx, nz, nh, this.L / 2, this.W / 2, o.x, o.z, o.h, o.hl, o.hw)) {
-        const hit: Hit = { kind: o.kind ?? "vehicle", speed: this.v, id: o.id };
+        const hit: Hit = { kind: o.kind ?? "vehicle", speed, id: o.id };
         this.v = 0; this.acc = 0; return hit;
       }
     }
     for (const c of colliders) {
       if (obbOverlap(nx, nz, nh, this.L / 2, this.W / 2, c.cx, c.cz, 0, c.hx, c.hz)) {
-        const hit: Hit = { kind: "building", speed: this.v }; this.v = 0; this.acc = 0; return hit;
+        const hit: Hit = { kind: "building", speed }; this.v = 0; this.acc = 0; return hit;
       }
     }
     const corners = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a1, b1]) => {
@@ -59,9 +72,9 @@ export class EgoDynamics {
       return [nx + fx * a1 * this.L / 2 + lx * b1 * this.W / 2, nz + fz * a1 * this.L / 2 + lz * b1 * this.W / 2];
     });
     if (corners.some(([cx, cz]) => !onRoad(cx, cz))) {
-      const hit: Hit = { kind: "kerb", speed: this.v }; this.v = 0; this.acc = 0; return hit;
+      const hit: Hit = { kind: "kerb", speed }; this.v = 0; this.acc = 0; return hit;
     }
-    this.x = nx; this.z = nz; this.h = nh; this.odometer += this.v * dt;
+    this.x = nx; this.z = nz; this.h = nh; this.odometer += speed * dt;
     return null;
   }
 }

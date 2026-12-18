@@ -7,6 +7,7 @@ import { create } from "zustand";
 export interface HudEvent { t: number; level: "info" | "warning" | "critical"; code: string; text: string }
 export interface HudSnapshot {
   mode: "MANUAL" | "AUTOPILOT"; ignition: boolean; speedKmh: number; setKmh: number; gear: string;
+  recovery: { active: boolean; state: string; reason: string; target_lane?: string | null } | null;
   headlights: boolean; indicator: null | "left" | "right"; horn: boolean; camera: string;
   recording: { active: boolean; id?: string; elapsed_s?: number }; controlledStop: boolean;
   turn: { state: string; direction: string | null; reason: string; yielding: boolean } | null; turnReq: string | null;
@@ -48,7 +49,8 @@ function Vehicle({ s }: { s: HudSnapshot }) {
         {arrow("left")}
         <div style={{ textAlign: "center" }}>
           <div style={{ font: "800 15px Inter, sans-serif", letterSpacing: ".08em", color: s.mode === "AUTOPILOT" ? C.cyan : C.text }}>{s.mode}</div>
-          <div style={{ font: "700 22px Inter, sans-serif" }}>{s.speedKmh.toFixed(0)} <span style={{ ...k, fontSize: 11 }}>km/h · {s.gear}</span></div>
+          <div style={{ font: "700 22px Inter, sans-serif" }}>{s.speedKmh.toFixed(0)} <span style={{ ...k, fontSize: 11 }}>km/h</span>
+            {" "}<b style={{ font: "800 16px Inter, sans-serif", color: s.gear === "R" ? C.amber : C.green }}>{s.gear}</b></div>
         </div>
         {arrow("right")}
       </div>
@@ -57,6 +59,8 @@ function Vehicle({ s }: { s: HudSnapshot }) {
       <div><span style={k}>Lights</span> {s.headlights ? "ON" : "off"}{"  "}<span style={k}>Horn</span> {s.horn ? <b style={{ color: C.amber }}>♪</b> : "-"}
         {"  "}{s.recording.active ? <b style={{ color: C.red }}>● REC {s.recording.elapsed_s?.toFixed(0) ?? 0}s</b> : <span style={k}>not recording</span>}</div>
       {s.controlledStop && <div style={{ color: C.amber, fontWeight: 700 }}>CONTROLLED STOP</div>}
+      {s.recovery?.active && <div style={{ color: s.recovery.state === "failed" ? C.red : C.amber, fontWeight: 700 }}>
+        LANE RECOVERY · {s.recovery.state}{s.recovery.reason ? ` · ${s.recovery.reason}` : ""}</div>}
       {ts && <div><span style={k}>Turn</span> <b>{ts.direction}</b> · {ts.state}{ts.yielding ? " · yielding" : ""}{ts.reason ? ` · ${ts.reason}` : ""}</div>}
       {!ts && s.turnReq && <div><span style={k}>Turn</span> {s.turnReq} requested</div>}
     </div>
@@ -78,6 +82,10 @@ function Controls({ s }: { s: HudSnapshot }) {
       <Btn label="Camera" name="camera" title="C: driver / chase camera" />
       <Btn label={s.recording.active ? "■ Stop rec" : "● Record"} name="record" active={s.recording.active} title="R: record annotated AI video + telemetry + events" />
       <Btn label="Status" name="status" title="Log the vehicle state" />
+      <div style={{ gridColumn: "1 / 4", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 4 }}>
+        {(["P", "R", "N", "D"] as const).map((g) => (
+          <Btn key={g} label={g} name="gear" args={{ position: g }} active={s.gear === g} title={`${{ P: "B", R: "V", N: "N", D: "F" }[g]}: gear ${g}`} />))}
+      </div>
     </div>
   );
 }

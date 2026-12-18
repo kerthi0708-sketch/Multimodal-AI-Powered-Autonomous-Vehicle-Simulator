@@ -15,7 +15,9 @@ export interface AIObject { id: string; source: string; category: string; class:
 export interface AIAlert { code: string; level: "critical" | "warning" | "info"; text: string }
 export interface AIReply {
   type: "ai"; seq: number; det_seq: number | null; perception_age_s: number | null; raw: { class: string; confidence: number; track_id: number | null; bbox: number[] }[];
-  lane_ok: boolean; can_engage: boolean; action: { steer: number; throttleBrake: number } | null; manual_aeb: boolean;
+  lane_ok: boolean; can_engage: boolean; action: { steer: number; throttleBrake: number; gear?: "P" | "R" | "N" | "D" } | null; manual_aeb: boolean;
+  recovery?: { active: boolean; state: string; reason: string; target_lane?: string | null };
+  rear?: { clear_m: number | null; brake: boolean; warn: boolean };
   objects: AIObject[]; lead_id: string | null; alerts: AIAlert[]; decision: Record<string, unknown> | null;
   signal: { active: boolean; state: string | null; frame_state?: string; decision: string; reason?: string; distance_m?: number; heads?: { bbox: number[]; state: string }[] } | null;
   lane: Record<string, unknown> | null; path: number[][]; set_kmh: number; model: string;

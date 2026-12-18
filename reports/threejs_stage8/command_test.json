@@ -1,0 +1,1105 @@
+{
+ "steps": [
+  {
+   "t": 27.0,
+   "check": "GET /commands lists the interface",
+   "pass": true,
+   "detail": "15 commands"
+  },
+  {
+   "t": 27.1,
+   "command": "status",
+   "args": {},
+   "http": 200,
+   "ok": true,
+   "message": "{\"ignition\":true,\"mode\":\"MANUAL\",\"speed_kmh\":0,\"gear\":\"D\",\"set_kmh\":40,\"camera\":\"driver\",\"recovery\":{\"active\":false,\"state\":\"idle\",\"reason\":\"\"},\"headlights\":false,\"indicator\":null,\"turn\":{\"state\":\"idle\",\"direction\":null,\"reason\":\"\",\"yielding\":false,\"junction\":null},\"turn_request\":null,\"controlled_stop\":false,\"recording\":false,\"ai_link\":\"ready\",\"alerts\":[]}",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "MANUAL",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 40,
+    "headlights": false,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 27.1,
+   "command": "ignition",
+   "args": {
+    "on": false
+   },
+   "http": 200,
+   "ok": true,
+   "message": "ignition off",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "MANUAL",
+    "speed_kmh": 0,
+    "ignition": false,
+    "set_kmh": 40,
+    "headlights": false,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "P"
+   }
+  },
+  {
+   "t": 27.2,
+   "command": "autopilot",
+   "args": {},
+   "http": 200,
+   "ok": false,
+   "message": "Autopilot unavailable: ignition off",
+   "expected_ok": false,
+   "pass": true,
+   "state": {
+    "mode": "MANUAL",
+    "speed_kmh": 0,
+    "ignition": false,
+    "set_kmh": 40,
+    "headlights": false,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "P"
+   }
+  },
+  {
+   "t": 27.2,
+   "command": "ignition",
+   "args": {
+    "on": true
+   },
+   "http": 200,
+   "ok": true,
+   "message": "ignition on",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "MANUAL",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 40,
+    "headlights": false,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "P"
+   }
+  },
+  {
+   "t": 27.2,
+   "command": "gear",
+   "args": {
+    "position": "R"
+   },
+   "http": 200,
+   "ok": true,
+   "message": "gear R",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "MANUAL",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 40,
+    "headlights": false,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "R"
+   }
+  },
+  {
+   "t": 27.3,
+   "command": "gear",
+   "args": {
+    "position": "N"
+   },
+   "http": 200,
+   "ok": true,
+   "message": "gear N",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "MANUAL",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 40,
+    "headlights": false,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "N"
+   }
+  },
+  {
+   "t": 27.3,
+   "command": "gear",
+   "args": {
+    "position": "D"
+   },
+   "http": 200,
+   "ok": true,
+   "message": "gear D",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "MANUAL",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 40,
+    "headlights": false,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 28.9,
+   "command": "autopilot",
+   "args": {},
+   "http": 200,
+   "ok": true,
+   "message": "autopilot engaged",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 40,
+    "headlights": false,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 28.9,
+   "command": "gear",
+   "args": {
+    "position": "R"
+   },
+   "http": 200,
+   "ok": false,
+   "message": "The autopilot selects the gear (disengage first)",
+   "expected_ok": false,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 40,
+    "headlights": false,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 29.0,
+   "command": "set_speed",
+   "args": {
+    "kmh": 30
+   },
+   "http": 200,
+   "ok": true,
+   "message": "set speed 30 km/h",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": false,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 29.0,
+   "command": "headlights",
+   "args": {
+    "on": true
+   },
+   "http": 200,
+   "ok": true,
+   "message": "headlights on",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 29.1,
+   "command": "horn",
+   "args": {
+    "duration_s": 0.5
+   },
+   "http": 200,
+   "ok": true,
+   "message": "horn 0.5 s",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 29.1,
+   "command": "camera",
+   "args": {
+    "view": "driver"
+   },
+   "http": 200,
+   "ok": true,
+   "message": "camera driver",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 29.2,
+   "command": "record",
+   "args": {
+    "on": true
+   },
+   "http": 200,
+   "ok": true,
+   "message": "recording started",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": true,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 43.0,
+   "check": "GET /state while driving",
+   "pass": true,
+   "detail": "{\"mode\": \"AUTOPILOT\", \"speed_kmh\": 24.0, \"set_kmh\": 30.0, \"lane\": {\"source\": \"simulator_map\", \"lane_index\": 0, \"lane_count\": 2, \"lateral_offset_m\": -0.0, \"lane_width_m\": 3.5, \"dist_left_boundary_m\": 1.75, \"dist_right_boundary_m\": 1.75, \"heading_error_rad\": 0.0, \"curvature\": 0.0, \"is_curve\": false, \"segment\": \"EW0+\", \"lane_id\": \"EW0+1\", \"s\": 97.97}, \"decision\": {\"state\": \"CRUISE\", \"reason\": \"set_speed\", \"target_kmh\": 30.0}}"
+  },
+  {
+   "t": 43.1,
+   "command": "ignition",
+   "args": {
+    "on": false
+   },
+   "http": 200,
+   "ok": false,
+   "message": "Ignition off refused while moving (stop first)",
+   "expected_ok": false,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 24.6,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": true,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 43.1,
+   "check": "ignition off refused while moving",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "t": 43.1,
+   "command": "stop",
+   "args": {},
+   "http": 200,
+   "ok": true,
+   "message": "controlled stop planned by the autopilot",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 24.8,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": true,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": true,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 52.2,
+   "command": "status",
+   "args": {},
+   "http": 200,
+   "ok": true,
+   "message": "{\"ignition\":true,\"mode\":\"AUTOPILOT\",\"speed_kmh\":0,\"gear\":\"D\",\"set_kmh\":30,\"camera\":\"driver\",\"recovery\":{\"active\":false,\"state\":\"idle\",\"reason\":\"\",\"target_lane\":null,\"segments\":0,\"segment\":0,\"k_steps\":0},\"headlights\":true,\"indicator\":null,\"turn\":{\"state\":\"idle\",\"direction\":null,\"reason\":\"\",\"yielding\":false,\"junction\":null},\"turn_request\":null,\"controlled_stop\":true,\"recording\":true,\"ai_link\":\"ready\",\"alerts\":[]}",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": true,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": true,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 52.2,
+   "check": "controlled stop reaches standstill",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "t": 52.3,
+   "command": "resume",
+   "args": {},
+   "http": 200,
+   "ok": true,
+   "message": "resumed",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 0,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": true,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 58.3,
+   "command": "status",
+   "args": {},
+   "http": 200,
+   "ok": true,
+   "message": "{\"ignition\":true,\"mode\":\"AUTOPILOT\",\"speed_kmh\":27.1,\"gear\":\"D\",\"set_kmh\":30,\"camera\":\"driver\",\"recovery\":{\"active\":false,\"state\":\"idle\",\"reason\":\"\",\"target_lane\":null,\"segments\":0,\"segment\":0,\"k_steps\":0},\"headlights\":true,\"indicator\":null,\"turn\":{\"state\":\"idle\",\"direction\":null,\"reason\":\"\",\"yielding\":false,\"junction\":null},\"turn_request\":null,\"controlled_stop\":false,\"recording\":true,\"ai_link\":\"ready\",\"alerts\":[]}",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 27.1,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "driver",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": true,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 58.3,
+   "check": "resume drives on",
+   "pass": true,
+   "detail": "27.1"
+  },
+  {
+   "t": 58.3,
+   "command": "turn_left",
+   "args": {},
+   "http": 200,
+   "ok": true,
+   "message": "left turn requested",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 27.2,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "driver",
+    "indicator": "left",
+    "controlled_stop": false,
+    "turn": {
+     "state": "idle",
+     "direction": null,
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": true,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 81.4,
+   "check": "turn_left via API completes or is safely rejected",
+   "pass": true,
+   "detail": "['left:approach', 'left:turning', 'left:done']"
+  },
+  {
+   "t": 81.4,
+   "command": "camera",
+   "args": {
+    "view": "chase"
+   },
+   "http": 200,
+   "ok": true,
+   "message": "camera chase",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "AUTOPILOT",
+    "speed_kmh": 27.6,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "chase",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "done",
+     "direction": "left",
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": true,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 81.5,
+   "command": "manual",
+   "args": {},
+   "http": 200,
+   "ok": true,
+   "message": "manual mode",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "MANUAL",
+    "speed_kmh": 27.7,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "chase",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "done",
+     "direction": "left",
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": true,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 81.6,
+   "command": "record",
+   "args": {
+    "on": false
+   },
+   "http": 200,
+   "ok": true,
+   "message": "recording stopped",
+   "expected_ok": true,
+   "pass": true,
+   "state": {
+    "mode": "MANUAL",
+    "speed_kmh": 27.8,
+    "ignition": true,
+    "set_kmh": 30,
+    "headlights": true,
+    "camera": "chase",
+    "indicator": null,
+    "controlled_stop": false,
+    "turn": {
+     "state": "done",
+     "direction": "left",
+     "reason": "",
+     "yielding": false,
+     "junction": null
+    },
+    "recording": false,
+    "gear": "D"
+   }
+  },
+  {
+   "t": 85.6,
+   "check": "GET /events returns the event log",
+   "pass": true,
+   "detail": "31 events, kinds=['AUTOPILOT', 'CMD_AUTOPILOT', 'CMD_CAMERA', 'CMD_GEAR', 'CMD_HEADLIGHTS', 'CMD_HORN', 'CMD_IGNITION', 'CMD_MANUAL', 'CMD_RECORD', 'CMD_RESUME', 'CMD_SET_SPEED', 'CMD_STOP', 'CMD_TURN_LEFT', 'MANUAL', 'PEDESTRIAN', 'PERCEPTION_DEGRADED', 'RECORDING_STARTED', 'RECORDING_STOPPED', 'SIGNAL_UNKNOWN', 'TURN_APPROACH', 'TURN_DONE', 'TURN_TURNING']"
+  },
+  {
+   "t": 85.7,
+   "check": "HUD event log populated",
+   "pass": true,
+   "detail": "30 entries"
+  },
+  {
+   "t": 87.3,
+   "check": "recording produced files",
+   "pass": true,
+   "detail": "{\"recordings\\\\20261218_161458_three\": [\"annotated.mp4\", \"events.csv\", \"manifest.json\", \"telemetry.jsonl\"]}"
+  }
+ ],
+ "perf_samples": [
+  {
+   "fps": 49.183553019870224,
+   "frameCpuMs": 17.300000000745058,
+   "aiRenderMs": 5.800000000745058,
+   "readMs": 22.5,
+   "jpegMs": 18.300000000745058,
+   "lidarMs": 4.399999998509884,
+   "heapMB": 77.33513450622559,
+   "peds": 48,
+   "cars": 110,
+   "yolo_fps": 6.8,
+   "inference_ms": 60.4,
+   "timing": {
+    "fusion": 2.1,
+    "decide": 2.1,
+    "decode": 4.6,
+    "wait_detections": 35.1,
+    "backend_total": 44.5
+   },
+   "rtt": 75,
+   "sent": 33,
+   "recv": 30,
+   "gpu": {
+    "util_pct": 33,
+    "mem_mb": 3485
+   }
+  },
+  {
+   "fps": 49.995000499949896,
+   "frameCpuMs": 17.399999998509884,
+   "aiRenderMs": 5.800000000745058,
+   "readMs": 22.5,
+   "jpegMs": 18.300000000745058,
+   "lidarMs": 4.300000000745058,
+   "heapMB": 73.71012783050537,
+   "peds": 48,
+   "cars": 110,
+   "yolo_fps": 16.2,
+   "inference_ms": 54.1,
+   "timing": {
+    "fusion": 10.7,
+    "decide": 1.3,
+    "decode": 4.7,
+    "wait_detections": 47.8,
+    "backend_total": 72.1
+   },
+   "rtt": 75,
+   "sent": 36,
+   "recv": 33,
+   "gpu": {
+    "util_pct": 34,
+    "mem_mb": 3487
+   }
+  },
+  {
+   "fps": 37.74315300493567,
+   "frameCpuMs": 18.399999998509884,
+   "aiRenderMs": 5.900000002235174,
+   "readMs": 22.600000001490116,
+   "jpegMs": 18.699999999254942,
+   "lidarMs": 4.399999998509884,
+   "heapMB": 80.58007526397705,
+   "peds": 48,
+   "cars": 110,
+   "yolo_fps": 7.6,
+   "inference_ms": 72.2,
+   "timing": {
+    "fusion": 4.6,
+    "decide": 1.1,
+    "decode": 5.5,
+    "wait_detections": 67.5,
+    "backend_total": 82.5
+   },
+   "rtt": 82.90000000223517,
+   "sent": 43,
+   "recv": 42,
+   "gpu": {
+    "util_pct": 30,
+    "mem_mb": 3512
+   }
+  },
+  {
+   "fps": 34.421715184893806,
+   "frameCpuMs": 18.900000002235174,
+   "aiRenderMs": 6,
+   "readMs": 22.600000001490116,
+   "jpegMs": 18.899999998509884,
+   "lidarMs": 4.399999998509884,
+   "heapMB": 75.8770399093628,
+   "peds": 48,
+   "cars": 110,
+   "yolo_fps": 6.3,
+   "inference_ms": 61,
+   "timing": {
+    "fusion": 2.8,
+    "decide": 1,
+    "decode": 3.5,
+    "wait_detections": 41.6,
+    "backend_total": 52.6
+   },
+   "rtt": 82.90000000223517,
+   "sent": 50,
+   "recv": 49,
+   "gpu": {
+    "util_pct": 35,
+    "mem_mb": 3608
+   }
+  },
+  {
+   "fps": 44.26519771788305,
+   "frameCpuMs": 18.900000002235174,
+   "aiRenderMs": 6.399999998509884,
+   "readMs": 25.199999999254942,
+   "jpegMs": 21.699999999254942,
+   "lidarMs": 4.800000000745058,
+   "heapMB": 75.97335052490234,
+   "peds": 48,
+   "cars": 110,
+   "yolo_fps": 7.3,
+   "inference_ms": 52.4,
+   "timing": {
+    "fusion": 3.7,
+    "decide": 1.2,
+    "decode": 3.6,
+    "wait_detections": 47.3,
+    "backend_total": 59.9
+   },
+   "rtt": 81.30000000074506,
+   "sent": 58,
+   "recv": 58,
+   "gpu": {
+    "util_pct": 46,
+    "mem_mb": 3654
+   }
+  },
+  {
+   "fps": 50.162289760991584,
+   "frameCpuMs": 19.299999997019768,
+   "aiRenderMs": 6.399999998509884,
+   "readMs": 25.800000000745058,
+   "jpegMs": 21.400000002235174,
+   "lidarMs": 5,
+   "heapMB": 88.43676376342773,
+   "peds": 48,
+   "cars": 110,
+   "yolo_fps": 7.7,
+   "inference_ms": 43.8,
+   "timing": {
+    "fusion": 4.2,
+    "decide": 0.9,
+    "decode": 4.1,
+    "wait_detections": 40.1,
+    "backend_total": 51.9
+   },
+   "rtt": 80.19999999925494,
+   "sent": 67,
+   "recv": 67,
+   "gpu": {
+    "util_pct": 53,
+    "mem_mb": 3650
+   }
+  },
+  {
+   "fps": 54.10190832185725,
+   "frameCpuMs": 18.5,
+   "aiRenderMs": 6.300000000745058,
+   "readMs": 24.900000002235174,
+   "jpegMs": 20.800000000745058,
+   "lidarMs": 4.899999998509884,
+   "heapMB": 97.72503280639648,
+   "peds": 48,
+   "cars": 110,
+   "yolo_fps": 8.9,
+   "inference_ms": 40.3,
+   "timing": {
+    "fusion": 3.4,
+    "decide": 1.3,
+    "decode": 4,
+    "wait_detections": 43.2,
+    "backend_total": 54.9
+   },
+   "rtt": 78.79999999701977,
+   "sent": 78,
+   "recv": 77,
+   "gpu": {
+    "util_pct": 63,
+    "mem_mb": 3674
+   }
+  },
+  {
+   "fps": 54.99450054994509,
+   "frameCpuMs": 14.399999998509884,
+   "aiRenderMs": 6.200000002980232,
+   "readMs": 24.300000000745058,
+   "jpegMs": 20.599999997764826,
+   "lidarMs": 5,
+   "heapMB": 90.65894508361816,
+   "peds": 48,
+   "cars": 110,
+   "yolo_fps": 9.2,
+   "inference_ms": 39.3,
+   "timing": {
+    "fusion": 4.5,
+    "decide": 1.3,
+    "decode": 5.3,
+    "wait_detections": 42.2,
+    "backend_total": 56
+   },
+   "rtt": 78.09999999776483,
+   "sent": 88,
+   "recv": 87,
+   "gpu": {
+    "util_pct": 60,
+    "mem_mb": 3634
+   }
+  },
+  {
+   "fps": 54.096586997147405,
+   "frameCpuMs": 14.5,
+   "aiRenderMs": 6.100000001490116,
+   "readMs": 24.300000000745058,
+   "jpegMs": 20.199999999254942,
+   "lidarMs": 5,
+   "heapMB": 98.7041187286377,
+   "peds": 48,
+   "cars": 110,
+   "yolo_fps": 8.6,
+   "inference_ms": 40.6,
+   "timing": {
+    "fusion": 4.3,
+    "decide": 1.3,
+    "decode": 4.2,
+    "wait_detections": 48.5,
+    "backend_total": 62
+   },
+   "rtt": 77.10000000149012,
+   "sent": 97,
+   "recv": 96,
+   "gpu": {
+    "util_pct": 52,
+    "mem_mb": 3618
+   }
+  },
+  {
+   "fps": 54.10190832185725,
+   "frameCpuMs": 14.399999998509884,
+   "aiRenderMs": 6,
+   "readMs": 24.100000001490116,
+   "jpegMs": 19.900000002235174,
+   "lidarMs": 5.099999997764826,
+   "heapMB": 85.17279052734375,
+   "peds": 48,
+   "cars": 110,
+   "yolo_fps": 8.7,
+   "inference_ms": 42.1,
+   "timing": {
+    "fusion": 5.6,
+    "decide": 1,
+    "decode": 3.2,
+    "wait_detections": 48.6,
+    "backend_total": 61.1
+   },
+   "rtt": 75.5,
+   "sent": 107,
+   "recv": 106,
+   "gpu": {
+    "util_pct": 45,
+    "mem_mb": 3602
+   }
+  },
+  {
+   "fps": 45.24441821579633,
+   "frameCpuMs": 15.900000002235174,
+   "aiRenderMs": 6,
+   "readMs": 24.399999998509884,
+   "jpegMs": 20.199999999254942,
+   "lidarMs": 5.100000001490116,
+   "heapMB": 86.62696647644043,
+   "peds": 48,
+   "cars": 110,
+   "yolo_fps": 7.6,
+   "inference_ms": 46.8,
+   "timing": {
+    "fusion": 4.7,
+    "decide": 1.3,
+    "decode": 4.7,
+    "wait_detections": 35.3,
+    "backend_total": 49.2
+   },
+   "rtt": 76.40000000223517,
+   "sent": 114,
+   "recv": 113,
+   "gpu": {
+    "util_pct": 45,
+    "mem_mb": 3603
+   }
+  },
+  {
+   "fps": 38.99610038996078,
+   "frameCpuMs": 15.900000002235174,
+   "aiRenderMs": 6,
+   "readMs": 23.700000002980232,
+   "jpegMs": 20.100000001490116,
+   "lidarMs": 5.100000001490116,
+   "heapMB": 111.68441390991211,
+   "peds": 48,
+   "cars": 110,
+   "yolo_fps": 7.2,
+   "inference_ms": 45.9,
+   "timing": {
+    "fusion": 4.2,
+    "decide": 1.7,
+    "decode": 3.8,
+    "wait_detections": 42.3,
+    "backend_total": 56.2
+   },
+   "rtt": 75.90000000223517,
+   "sent": 123,
+   "recv": 122,
+   "gpu": {
+    "util_pct": 61,
+    "mem_mb": 3604
+   }
+  }
+ ],
+ "recording_files": {
+  "recordings\\20261218_161458_three": [
+   "annotated.mp4",
+   "events.csv",
+   "manifest.json",
+   "telemetry.jsonl"
+  ]
+ },
+ "page_errors": [],
+ "passed": 32,
+ "total": 32,
+ "perf_median": {
+  "fps": 49.6,
+  "frameCpuMs": 17.3,
+  "aiRenderMs": 6.0,
+  "readMs": 24.2,
+  "jpegMs": 20.2,
+  "lidarMs": 4.9,
+  "yolo_fps": 7.7,
+  "inference_ms": 46.3,
+  "rtt": 77.6,
+  "peds": 48.0,
+  "cars": 110.0,
+  "gpu_util_pct": 45.5,
+  "backend_total_ms": 56.1
+ }
+}

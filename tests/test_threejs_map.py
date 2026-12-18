@@ -74,7 +74,7 @@ def test_packet_schema_has_no_road_user_fields():
     # only ego sensors/pose, driver inputs, commands and cockpit state: never other road users or signal states
     assert PACKET_KEYS == {"seq", "t", "pose", "lidar", "mode", "driver", "set_kmh", "cmd", "vehicle"}
     assert CMD_KEYS == {"turn", "stop"}
-    assert VEHICLE_KEYS == {"ignition", "headlights", "camera", "indicator", "horn", "recording"}
+    assert VEHICLE_KEYS == {"ignition", "headlights", "camera", "indicator", "horn", "recording", "gear"}
 
 
 def test_signal_planner_is_conservative_without_detections():

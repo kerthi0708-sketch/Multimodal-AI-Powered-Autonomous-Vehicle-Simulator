@@ -131,6 +131,17 @@ class ThreeMap:
                     best, best_d = (seg, ln, s, lat), d
         return best
 
+    def nearest(self, pos, max_lat: float = 15.0):
+        """(segment, lane) whose centre line is laterally closest to `pos`, ignoring heading (geometry fallback
+        for perception when the car is outside every lane)."""
+        best, best_d = None, max_lat
+        for seg in self.segments.values():
+            for ln in seg.lanes:
+                s, lat = ln.local_coordinates(pos)
+                if -2.0 <= s <= ln.length + 2.0 and abs(lat) < best_d:
+                    best, best_d = (seg, ln), abs(lat)
+        return best
+
 
 class Navigation:
     """MetaDrive-like navigation view for the ego: current lane + reference lanes of this and the next segment."""

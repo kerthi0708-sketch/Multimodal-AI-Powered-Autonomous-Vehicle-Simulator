@@ -47,7 +47,7 @@ def main():
                "ok": res.get("ok") if isinstance(res, dict) else None, "message": res.get("message") if isinstance(res, dict) else res,
                "expected_ok": expect_ok, "pass": ok,
                "state": {k: st.get(k) for k in ("mode", "speed_kmh", "ignition", "set_kmh", "headlights", "camera", "indicator",
-                                                  "controlled_stop", "turn", "recording")}}
+                                                  "controlled_stop", "turn", "recording", "gear")}}
         steps.append(row)
         print(json.dumps(row), flush=True)
         return res
@@ -67,13 +67,17 @@ def main():
         time.sleep(2)
 
         code, cmds = http("/commands")
-        check("GET /commands lists the interface", code == 200 and len(cmds) == 14, f"{len(cmds)} commands")
+        check("GET /commands lists the interface", code == 200 and len(cmds) == 15, f"{len(cmds)} commands")
         cmd("status")
         cmd("ignition", on=False)
         cmd("autopilot", expect_ok=False)                    # refused: ignition off
         cmd("ignition", on=True)
+        cmd("gear", position="R")                            # manual, standstill: reverse selected
+        cmd("gear", position="N")
+        cmd("gear", position="D")
         time.sleep(1.5)
         cmd("autopilot")
+        cmd("gear", expect_ok=False, position="R")           # refused: the autopilot selects the gear
         cmd("set_speed", kmh=30)
         cmd("headlights", on=True)
         cmd("horn", duration_s=0.5)

@@ -53,6 +53,7 @@ def summarize(name, log, stats, ai):
         "browser": {k: round(stats[k], 2) if isinstance(stats[k], float) else stats[k] for k in ("fps", "frameCpuMs", "aiReadbackMs", "aiJpegMs", "lidarMs")},
         "pedestrian": ped_summary(rows, ev),
         "turn": turn_summary(rows),
+        "recovery": recovery_summary(rows),
         "ai": {"yolo_fps": (ai["latest"] or {}).get("perception", {}).get("fps"), "inference_ms": (ai["latest"] or {}).get("perception", {}).get("inference_ms"),
                "sent": ai["sent"], "recv": ai["recv"], "skipped": ai["dropped"]},
     }
@@ -80,6 +81,33 @@ def turn_summary(rows):
     return {"state_sequence": seq, "final_lane": rows[-1].get("laneId"), "yield_replies": sum(1 for r in rows if r.get("turn") and r["turn"].endswith(":yield"))}
 
 
+def recovery_summary(rows):
+    """Lane recovery: state sequence, reverse use, time until the lane follower took over, end pose."""
+    seq, t_rec0, t_done, rev, reasons = [], None, None, False, []
+    for r in rows:
+        st = r.get("rec")
+        if st and (not seq or seq[-1] != st):
+            seq.append(st)
+        if st and t_rec0 is None:
+            t_rec0 = r["t"]
+        if st and r.get("recWhy") and (not reasons or reasons[-1] != r["recWhy"]):
+            reasons.append(r["recWhy"])
+        if r.get("gear") == "R":
+            rev = True
+        if t_rec0 is not None and t_done is None and not st and r["mode"] == "AUTOPILOT" and r["t"] > t_rec0:
+            t_done = r["t"]
+    if not seq and not rev:
+        return None
+    after = [r for r in rows if t_done is not None and r["t"] >= t_done]
+    rc = [r["rearClear"] for r in rows if r.get("rearClear") is not None and r.get("gear") == "R"]
+    return {"states": seq, "reasons": reasons[:8], "reversed": rev,
+            "recovered_after_s": round(t_done - rows[0]["t"], 1) if t_done is not None else None,
+            "lane_after": after[0]["laneId"] if after else None,
+            "offset_after_m": round(abs(after[0]["off"]), 2) if after and after[0]["off"] is not None else None,
+            "distance_after_m": round(float(sum(np.hypot(np.diff([r["x"] for r in after]), np.diff([r["z"] for r in after])))), 1) if len(after) > 1 else 0,
+            "min_rear_clear_m_in_R": round(min(rc), 2) if rc else None}
+
+
 def main(specs, headed=False):
     OUT.mkdir(parents=True, exist_ok=True)
     results = []
@@ -105,9 +133,12 @@ def main(specs, headed=False):
             name, dur = spec.split(":")
             # special tests reuse a staged scenario and act through the same key map the keyboard writes to
             base = {"manual_aeb": "stopped", "override": "straight", "stale": "straight"}.get(name, name)
-            pg.evaluate(f"window.__avsim.scenario('{base}', {str(name not in ('manual', 'manual_aeb', 'ped_manual')).lower()})")
+            pg.evaluate(f"window.__avsim.scenario('{base}', {str(name not in ('manual', 'manual_aeb', 'ped_manual', 'reverse_manual')).lower()})")
             time.sleep(1.0)
             pg.evaluate("window.__avsim.evalLog()")
+            if name == "reverse_manual":        # driver selects R and holds the accelerator towards a parked car behind
+                print("  gear:", pg.evaluate("window.__avsim.command('gear', {position: 'R'})"), flush=True)
+                pg.evaluate("window.__avsim.keys.KeyW = true")
             if name == "ped_manual":            # driver holds the accelerator towards the crossing pedestrian, never brakes
                 pg.evaluate("window.__avsim.keys.KeyW = true")
             if name == "manual_aeb":            # driver holds the accelerator towards a stopped car, never brakes
@@ -115,7 +146,7 @@ def main(specs, headed=False):
             trace = []
             for k in range(int(dur)):
                 time.sleep(1.0)
-                trace.append(pg.evaluate("(() => { const s = window.__avsim.stats(), a = window.__avsim.ai(); return [Math.round(s.speedKmh * 10) / 10, a.autopilot ? 'AP' : 'M']; })()"))
+                trace.append(pg.evaluate("(() => { const s = window.__avsim.stats(), a = window.__avsim.ai(), st = window.__avsim.status(); return [Math.round(s.speedKmh * 10) / 10, a.autopilot ? 'AP' : 'M', st.gear, st.recovery && st.recovery.active ? st.recovery.state : '']; })()"))
                 if name.startswith("turn_") and k == 1:  # high-level command, exactly what a voice/gesture layer will send
                     print("  command:", pg.evaluate(f"window.__avsim.command('{'turn_left' if 'left' in name else 'turn_right'}')"), flush=True)
                 if name == "ped_manual" and k == 14:
