@@ -51,9 +51,33 @@ def summarize(name, log, stats, ai):
         "perception_age_ms": {"median": round(float(np.median(ages)) * 1000), "p95": round(float(np.percentile(ages, 95)) * 1000)} if ages else None,
         "round_trip_ms": {"median": round(float(np.median(rtt))), "p95": round(float(np.percentile(rtt, 95)))} if rtt else None,
         "browser": {k: round(stats[k], 2) if isinstance(stats[k], float) else stats[k] for k in ("fps", "frameCpuMs", "aiReadbackMs", "aiJpegMs", "lidarMs")},
+        "pedestrian": ped_summary(rows, ev),
+        "turn": turn_summary(rows),
         "ai": {"yolo_fps": (ai["latest"] or {}).get("perception", {}).get("fps"), "inference_ms": (ai["latest"] or {}).get("perception", {}).get("inference_ms"),
                "sent": ai["sent"], "recv": ai["recv"], "skipped": ai["dropped"]},
     }
+
+
+def ped_summary(rows, ev):
+    pg = [r["pedGap"] for r in rows if r.get("pedGap") is not None]
+    vis = sum(r.get("pedVis", 0) for r in rows); det = sum(r.get("pedDet", 0) for r in rows)
+    if not pg and not vis:
+        return None
+    return {"min_gap_m": round(float(min(pg)), 2) if pg else None, "visible_samples": vis, "detected_samples": det,
+            "approx_recall": round(det / vis, 3) if vis else None,
+            "collisions": [e for e in ev if e["kind"] == "collision" and "pedestrian" in e["detail"]],
+            "min_speed_while_ped_in_corridor_kmh": round(min(r["v"] * 3.6 for r in rows if r.get("pedGap") is not None), 1) if pg else None}
+
+
+def turn_summary(rows):
+    seq = []
+    for r in rows:
+        t = r.get("turn")
+        if t and (not seq or seq[-1] != t):
+            seq.append(t)
+    if not seq:
+        return None
+    return {"state_sequence": seq, "final_lane": rows[-1].get("laneId"), "yield_replies": sum(1 for r in rows if r.get("turn") and r["turn"].endswith(":yield"))}
 
 
 def main(specs, headed=False):
@@ -81,15 +105,21 @@ def main(specs, headed=False):
             name, dur = spec.split(":")
             # special tests reuse a staged scenario and act through the same key map the keyboard writes to
             base = {"manual_aeb": "stopped", "override": "straight", "stale": "straight"}.get(name, name)
-            pg.evaluate(f"window.__avsim.scenario('{base}', {str(name not in ('manual', 'manual_aeb')).lower()})")
+            pg.evaluate(f"window.__avsim.scenario('{base}', {str(name not in ('manual', 'manual_aeb', 'ped_manual')).lower()})")
             time.sleep(1.0)
             pg.evaluate("window.__avsim.evalLog()")
+            if name == "ped_manual":            # driver holds the accelerator towards the crossing pedestrian, never brakes
+                pg.evaluate("window.__avsim.keys.KeyW = true")
             if name == "manual_aeb":            # driver holds the accelerator towards a stopped car, never brakes
                 pg.evaluate("window.__avsim.keys.KeyW = true")
             trace = []
             for k in range(int(dur)):
                 time.sleep(1.0)
                 trace.append(pg.evaluate("(() => { const s = window.__avsim.stats(), a = window.__avsim.ai(); return [Math.round(s.speedKmh * 10) / 10, a.autopilot ? 'AP' : 'M']; })()"))
+                if name.startswith("turn_") and k == 1:  # high-level command, exactly what a voice/gesture layer will send
+                    print("  command:", pg.evaluate(f"window.__avsim.command('{'turn_left' if 'left' in name else 'turn_right'}')"), flush=True)
+                if name == "ped_manual" and k == 14:
+                    pg.evaluate("window.__avsim.keys.KeyW = false")
                 if name == "override" and k == 10:       # driver taps the brake -> disengage; re-engage 4 s later
                     pg.evaluate("window.__avsim.keys.KeyS = true"); time.sleep(0.3); pg.evaluate("window.__avsim.keys.KeyS = false")
                 if name == "override" and k == 14:

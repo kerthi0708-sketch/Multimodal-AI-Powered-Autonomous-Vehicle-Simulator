@@ -5,7 +5,7 @@ import { WB } from "./petalCar";
 import { colliders, onRoad } from "./street";
 
 export interface Action { steer: number; throttleBrake: number }
-export interface Hit { kind: "vehicle" | "kerb" | "building"; speed: number; id?: number }
+export interface Hit { kind: "vehicle" | "pedestrian" | "kerb" | "building"; speed: number; id?: number }
 
 export class EgoDynamics {
   x = 0; z = 0; h = 0; v = 0; steer = 0;          // steer = road-wheel angle (rad)
@@ -16,7 +16,7 @@ export class EgoDynamics {
 
   reset(x: number, z: number, h: number) { this.x = x; this.z = z; this.h = h; this.v = 0; this.steer = 0; this.acc = 0; }
 
-  step(dt: number, a: Action, others: { x: number; z: number; h: number; hl: number; hw: number; id: number }[]): Hit | null {
+  step(dt: number, a: Action, others: { x: number; z: number; h: number; hl: number; hw: number; id: number; kind?: "pedestrian" }[]): Hit | null {
     // steering actuator: first-order lag + rate limit (driver feel and autopilot share it)
     const target = Math.max(-1, Math.min(1, a.steer)) * this.maxSteer;
     const rate = 1.6; // rad/s road-wheel
@@ -45,7 +45,7 @@ export class EgoDynamics {
     // collisions: vehicles (oriented boxes), buildings/poles, kerbs (the car does not drive through them)
     for (const o of others) {
       if (obbOverlap(nx, nz, nh, this.L / 2, this.W / 2, o.x, o.z, o.h, o.hl, o.hw)) {
-        const hit: Hit = { kind: "vehicle", speed: this.v, id: o.id };
+        const hit: Hit = { kind: o.kind ?? "vehicle", speed: this.v, id: o.id };
         this.v = 0; this.acc = 0; return hit;
       }
     }

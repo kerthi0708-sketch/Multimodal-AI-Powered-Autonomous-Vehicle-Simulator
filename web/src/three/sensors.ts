@@ -19,7 +19,8 @@ export class AICamera {
   out: THREE.WebGLRenderTarget;
   private quad: THREE.Mesh; private qScene = new THREE.Scene(); private qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private pixels = new Uint8Array(AI_W * AI_H * 4);
-  private canvas: OffscreenCanvas; private ctx: OffscreenCanvasRenderingContext2D; private img: ImageData;
+  private worker = new Worker(new URL("./jpegworker.ts", import.meta.url), { type: "module" });
+  private jobs = new Map<number, (b: Blob) => void>(); private jobId = 0;
   lastMs = 0; lastReadMs = 0;
 
   constructor(private renderer: THREE.WebGLRenderer) {
@@ -36,9 +37,9 @@ export class AICamera {
       depthTest: false, depthWrite: false,
     });
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); this.qScene.add(this.quad);
-    this.canvas = new OffscreenCanvas(AI_W, AI_H);
-    this.ctx = this.canvas.getContext("2d")!;
-    this.img = new ImageData(AI_W, AI_H);
+    this.worker.onmessage = (e: MessageEvent<{ id: number; blob: Blob }>) => {
+      const cb = this.jobs.get(e.data.id); this.jobs.delete(e.data.id); cb?.(e.data.blob);
+    };
   }
 
   /** place the camera on the car: behind the windshield, centred, 1.32 m up, looking straight ahead */
@@ -67,12 +68,10 @@ export class AICamera {
     return this.pixels;
   }
 
-  /** JPEG encode (browser encoder runs off the main thread) */
-  async jpeg(pixels: Uint8Array, quality = 0.85): Promise<Blob> {
-    const row = AI_W * 4, d = this.img.data;
-    for (let y = 0; y < AI_H; y++) d.set(pixels.subarray((AI_H - 1 - y) * row, (AI_H - y) * row), y * row);
-    this.ctx.putImageData(this.img, 0, 0);
-    return this.canvas.convertToBlob({ type: "image/jpeg", quality });
+  /** JPEG encode on a worker thread (row flip + encode never wait for main-thread idle time) */
+  jpeg(pixels: Uint8Array, quality = 0.85): Promise<Blob> {
+    const id = ++this.jobId, px = pixels.slice().buffer;      // copy: the readback buffer is reused
+    return new Promise<Blob>((res) => { this.jobs.set(id, res); this.worker.postMessage({ id, px, w: AI_W, h: AI_H, q: quality }, [px]); });
   }
 }
 

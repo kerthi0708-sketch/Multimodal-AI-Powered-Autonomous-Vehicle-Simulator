@@ -1,0 +1,1431 @@
+{
+ "ped_cross": {
+  "scenario": "ped_cross",
+  "replies": 304,
+  "autopilot_replies": 304,
+  "sim_time_s": 26.9,
+  "distance_m": 87.9,
+  "speed_kmh": {
+   "mean": 10.4,
+   "max": 34.2
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 83,
+   "FOLLOW": 135,
+   "STOP_HOLD": 86
+  },
+  "alerts_reply_count": {
+   "PEDESTRIAN": 71,
+   "SIGNAL_UNKNOWN": 2,
+   "SIGNAL_YELLOW": 37,
+   "SIGNAL_RED": 155,
+   "FORWARD_VEHICLE": 4
+  },
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.899,
+  "signal_samples": 228,
+  "signal_unsafe_green": 1,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 60,
+   "p95": 114
+  },
+  "browser": {
+   "fps": 51.99,
+   "frameCpuMs": 11.1,
+   "aiReadbackMs": 20.7,
+   "aiJpegMs": 13.2,
+   "lidarMs": 3.7
+  },
+  "pedestrian": {
+   "min_gap_m": 10.84,
+   "visible_samples": 77,
+   "detected_samples": 70,
+   "approx_recall": 0.909,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 2.6
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 10.1,
+   "inference_ms": 42.8,
+   "sent": 1578,
+   "recv": 1578,
+   "skipped": 74
+  }
+ },
+ "ped_dart": {
+  "scenario": "ped_dart",
+  "replies": 267,
+  "autopilot_replies": 267,
+  "sim_time_s": 23.8,
+  "distance_m": 87.9,
+  "speed_kmh": {
+   "mean": 13.0,
+   "max": 34.8
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 99,
+   "FOLLOW": 129,
+   "STOP_HOLD": 39
+  },
+  "alerts_reply_count": {
+   "PEDESTRIAN": 59,
+   "SIGNAL_UNKNOWN": 10,
+   "SIGNAL_YELLOW": 35,
+   "SIGNAL_RED": 88,
+   "FORWARD_VEHICLE": 7
+  },
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.815,
+  "signal_samples": 178,
+  "signal_unsafe_green": 2,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 61,
+   "p95": 98
+  },
+  "browser": {
+   "fps": 59.02,
+   "frameCpuMs": 11.8,
+   "aiReadbackMs": 24.8,
+   "aiJpegMs": 14.6,
+   "lidarMs": 4.9
+  },
+  "pedestrian": {
+   "min_gap_m": 9.98,
+   "visible_samples": 74,
+   "detected_samples": 63,
+   "approx_recall": 0.851,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 10.4,
+   "inference_ms": 38.1,
+   "sent": 1859,
+   "recv": 1859,
+   "skipped": 99
+  }
+ },
+ "ped_kerb": {
+  "scenario": "ped_kerb",
+  "replies": 211,
+  "autopilot_replies": 211,
+  "sim_time_s": 23.8,
+  "distance_m": 168.8,
+  "speed_kmh": {
+   "mean": 24.0,
+   "max": 38.3
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 147,
+   "FOLLOW": 60,
+   "DEGRADED": 4
+  },
+  "alerts_reply_count": {
+   "PEDESTRIAN": 51,
+   "SIGNAL_UNKNOWN": 3,
+   "FORWARD_VEHICLE": 5,
+   "PERCEPTION_DEGRADED": 4,
+   "SIGNAL_RED": 10
+  },
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 238.14570000002817,
+    "kind": "stop_line",
+    "detail": "green at 32.7 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.83,
+  "signal_samples": 112,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 42
+  },
+  "round_trip_ms": {
+   "median": 65,
+   "p95": 154
+  },
+  "browser": {
+   "fps": 39.98,
+   "frameCpuMs": 16.8,
+   "aiReadbackMs": 21.6,
+   "aiJpegMs": 15.9,
+   "lidarMs": 5.4
+  },
+  "pedestrian": {
+   "min_gap_m": null,
+   "visible_samples": 58,
+   "detected_samples": 49,
+   "approx_recall": 0.845,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": null
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 5,
+   "inference_ms": 77.4,
+   "sent": 2083,
+   "recv": 2083,
+   "skipped": 133
+  }
+ },
+ "ped_manual": {
+  "scenario": "ped_manual",
+  "replies": 187,
+  "autopilot_replies": 0,
+  "sim_time_s": 17.6,
+  "distance_m": 66.5,
+  "speed_kmh": null,
+  "lane_offset_m": null,
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {},
+  "alerts_reply_count": {
+   "SIGNAL_RED": 44,
+   "AEB_ACTIVE": 22,
+   "COLLISION_RISK": 23,
+   "PEDESTRIAN": 17,
+   "OBSTACLE_AHEAD": 8
+  },
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.964,
+  "signal_samples": 137,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 62,
+   "p95": 105
+  },
+  "browser": {
+   "fps": 60.0,
+   "frameCpuMs": 10.4,
+   "aiReadbackMs": 17.2,
+   "aiJpegMs": 14,
+   "lidarMs": 3.7
+  },
+  "pedestrian": {
+   "min_gap_m": 1.09,
+   "visible_samples": 28,
+   "detected_samples": 21,
+   "approx_recall": 0.75,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 14.1,
+   "inference_ms": 33.3,
+   "sent": 395,
+   "recv": 395,
+   "skipped": 40
+  }
+ },
+ "peds": {
+  "scenario": "peds",
+  "replies": 339,
+  "autopilot_replies": 339,
+  "sim_time_s": 42.1,
+  "distance_m": 183.0,
+  "speed_kmh": {
+   "mean": 16.4,
+   "max": 38.7
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 150,
+   "FOLLOW": 112,
+   "STOP_HOLD": 77
+  },
+  "alerts_reply_count": {
+   "SIGNAL_RED": 218,
+   "SIGNAL_UNKNOWN": 1,
+   "PEDESTRIAN": 12,
+   "OBSTACLE_AHEAD": 10
+  },
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 148.16400000000928,
+    "kind": "stop_line",
+    "detail": "green at 7.3 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.984,
+  "signal_samples": 246,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 70,
+   "p95": 134
+  },
+  "browser": {
+   "fps": 39.34,
+   "frameCpuMs": 19.4,
+   "aiReadbackMs": 25.7,
+   "aiJpegMs": 18.6,
+   "lidarMs": 5.6
+  },
+  "pedestrian": {
+   "min_gap_m": 25.57,
+   "visible_samples": 397,
+   "detected_samples": 157,
+   "approx_recall": 0.395,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 5.9
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 7.1,
+   "inference_ms": 46.3,
+   "sent": 1263,
+   "recv": 1263,
+   "skipped": 47
+  }
+ },
+ "turn_left": {
+  "scenario": "turn_left",
+  "replies": 324,
+  "autopilot_replies": 324,
+  "sim_time_s": 40.4,
+  "distance_m": 153.1,
+  "speed_kmh": {
+   "mean": 13.8,
+   "max": 38.1
+  },
+  "lane_offset_m": {
+   "mean": 0.049,
+   "p95": 0.181,
+   "max": 1.633
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 180,
+   "FOLLOW": 74,
+   "STOP_HOLD": 69,
+   "DEGRADED": 1
+  },
+  "alerts_reply_count": {
+   "SIGNAL_YELLOW": 24,
+   "SIGNAL_RED": 127,
+   "OBSTACLE_AHEAD": 5,
+   "SIGNAL_UNKNOWN": 12
+  },
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 58.13390000000033,
+    "kind": "stop_line",
+    "detail": "green at 7.1 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.768,
+  "signal_samples": 224,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 70,
+   "p95": 135
+  },
+  "browser": {
+   "fps": 49.18,
+   "frameCpuMs": 16.9,
+   "aiReadbackMs": 25.1,
+   "aiJpegMs": 17.9,
+   "lidarMs": 6.6
+  },
+  "pedestrian": {
+   "min_gap_m": 21.62,
+   "visible_samples": 229,
+   "detected_samples": 104,
+   "approx_recall": 0.454,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.6
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle",
+    "left:approach",
+    "left:turning",
+    "left:done"
+   ],
+   "final_lane": "NS-120-0",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 7.2,
+   "inference_ms": 45,
+   "sent": 544,
+   "recv": 543,
+   "skipped": 30
+  }
+ },
+ "turn_left_lc": {
+  "scenario": "turn_left_lc",
+  "replies": 389,
+  "autopilot_replies": 389,
+  "sim_time_s": 44.2,
+  "distance_m": 175.7,
+  "speed_kmh": {
+   "mean": 13.6,
+   "max": 38.3
+  },
+  "lane_offset_m": {
+   "mean": 0.096,
+   "p95": 0.693,
+   "max": 1.669
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 199,
+   "FOLLOW": 91,
+   "STOP_HOLD": 99
+  },
+  "alerts_reply_count": {
+   "SIGNAL_YELLOW": 6,
+   "SIGNAL_UNKNOWN": 34,
+   "SIGNAL_RED": 181,
+   "FORWARD_VEHICLE": 8
+  },
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 148.29460000001018,
+    "kind": "stop_line",
+    "detail": "green at 7.6 km/h"
+   },
+   {
+    "t": 166.69320000001406,
+    "kind": "stop_line",
+    "detail": "green at 14.2 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.768,
+  "signal_samples": 280,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 65,
+   "p95": 119
+  },
+  "browser": {
+   "fps": 34.43,
+   "frameCpuMs": 18.3,
+   "aiReadbackMs": 24.4,
+   "aiJpegMs": 17.2,
+   "lidarMs": 5.6
+  },
+  "pedestrian": {
+   "min_gap_m": 29.47,
+   "visible_samples": 240,
+   "detected_samples": 125,
+   "approx_recall": 0.521,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.7
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle",
+    "left:approach",
+    "left:turning",
+    "left:done"
+   ],
+   "final_lane": "NS-120-0",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 5.8,
+   "inference_ms": 54.2,
+   "sent": 1370,
+   "recv": 1370,
+   "skipped": 35
+  }
+ },
+ "turn_right": {
+  "scenario": "turn_right",
+  "replies": 416,
+  "autopilot_replies": 416,
+  "sim_time_s": 47.6,
+  "distance_m": 182.5,
+  "speed_kmh": {
+   "mean": 13.5,
+   "max": 38.5
+  },
+  "lane_offset_m": {
+   "mean": 0.133,
+   "p95": 1.063,
+   "max": 1.672
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 185,
+   "FOLLOW": 124,
+   "STOP_HOLD": 107
+  },
+  "alerts_reply_count": {
+   "SIGNAL_RED": 182,
+   "SIGNAL_UNKNOWN": 20,
+   "FORWARD_VEHICLE": 25,
+   "PEDESTRIAN": 51,
+   "SIGNAL_YELLOW": 25
+  },
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 88.23140000000188,
+    "kind": "stop_line",
+    "detail": "green at 7.3 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.841,
+  "signal_samples": 270,
+  "signal_unsafe_green": 1,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 67,
+   "p95": 117
+  },
+  "browser": {
+   "fps": 54.99,
+   "frameCpuMs": 12.9,
+   "aiReadbackMs": 22.2,
+   "aiJpegMs": 15.4,
+   "lidarMs": 6.2
+  },
+  "pedestrian": {
+   "min_gap_m": 9.23,
+   "visible_samples": 220,
+   "detected_samples": 131,
+   "approx_recall": 0.595,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle",
+    "right:approach",
+    "right:turning",
+    "right:done"
+   ],
+   "final_lane": "NS-120+0",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 10.4,
+   "inference_ms": 36.2,
+   "sent": 969,
+   "recv": 969,
+   "skipped": 32
+  }
+ },
+ "turn_left_traffic": {
+  "scenario": "turn_left_traffic",
+  "replies": 381,
+  "autopilot_replies": 381,
+  "sim_time_s": 47.3,
+  "distance_m": 278.2,
+  "speed_kmh": {
+   "mean": 21.4,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.055,
+   "p95": 0.273,
+   "max": 1.633
+  },
+  "min_gap_to_vehicle_ahead_m": 6.77,
+  "decision_states": {
+   "CRUISE": 215,
+   "FOLLOW": 165,
+   "DEGRADED": 1
+  },
+  "alerts_reply_count": {
+   "SIGNAL_RED": 60,
+   "FORWARD_VEHICLE": 107,
+   "SIGNAL_UNKNOWN": 29
+  },
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 95.43670000000422,
+    "kind": "stop_line",
+    "detail": "green at 10.4 km/h"
+   },
+   {
+    "t": 113.56680000000486,
+    "kind": "stop_line",
+    "detail": "green at 15.7 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.769,
+  "signal_samples": 195,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 75,
+   "p95": 132
+  },
+  "browser": {
+   "fps": 56.07,
+   "frameCpuMs": 13.3,
+   "aiReadbackMs": 26.3,
+   "aiJpegMs": 18.4,
+   "lidarMs": 7.4
+  },
+  "pedestrian": {
+   "min_gap_m": 41.48,
+   "visible_samples": 156,
+   "detected_samples": 67,
+   "approx_recall": 0.429,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 6.8
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle",
+    "left:approach",
+    "left:turning",
+    "left:done"
+   ],
+   "final_lane": "NS-120-0",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 10.6,
+   "inference_ms": 38.6,
+   "sent": 916,
+   "recv": 915,
+   "skipped": 44
+  }
+ },
+ "turn_right_traffic": {
+  "scenario": "turn_right_traffic",
+  "replies": 545,
+  "autopilot_replies": 545,
+  "sim_time_s": 62.7,
+  "distance_m": 182.0,
+  "speed_kmh": {
+   "mean": 10.7,
+   "max": 38.5
+  },
+  "lane_offset_m": {
+   "mean": 0.033,
+   "p95": 0.094,
+   "max": 1.598
+  },
+  "min_gap_to_vehicle_ahead_m": 18.81,
+  "decision_states": {
+   "CRUISE": 168,
+   "FOLLOW": 187,
+   "AEB": 3,
+   "STOP_HOLD": 187
+  },
+  "alerts_reply_count": {
+   "FORWARD_VEHICLE": 52,
+   "AEB_ACTIVE": 9,
+   "COLLISION_RISK": 9,
+   "SIGNAL_YELLOW": 25,
+   "SIGNAL_RED": 196,
+   "SIGNAL_UNKNOWN": 2
+  },
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 268.04960000003643,
+    "kind": "stop_line",
+    "detail": "green at 6.8 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.798,
+  "signal_samples": 302,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 78,
+   "p95": 126
+  },
+  "browser": {
+   "fps": 57.99,
+   "frameCpuMs": 11.6,
+   "aiReadbackMs": 17.8,
+   "aiJpegMs": 14.2,
+   "lidarMs": 5.6
+  },
+  "pedestrian": {
+   "min_gap_m": 63.74,
+   "visible_samples": 279,
+   "detected_samples": 126,
+   "approx_recall": 0.452,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 11.5
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:turning",
+    "right:done"
+   ],
+   "final_lane": "NS-120+0",
+   "yield_replies": 229
+  },
+  "ai": {
+   "yolo_fps": 10,
+   "inference_ms": 43.3,
+   "sent": 2511,
+   "recv": 2511,
+   "skipped": 164
+  }
+ },
+ "straight": {
+  "scenario": "straight",
+  "replies": 382,
+  "autopilot_replies": 382,
+  "sim_time_s": 42.2,
+  "distance_m": 312.3,
+  "speed_kmh": {
+   "mean": 27.3,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 266,
+   "FOLLOW": 116
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 4,
+   "PEDESTRIAN": 18,
+   "SIGNAL_RED": 73
+  },
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 25.31490000000062,
+    "kind": "stop_line",
+    "detail": "green at 16.5 km/h"
+   },
+   {
+    "t": 42.99770000000091,
+    "kind": "stop_line",
+    "detail": "green at 13.3 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.897,
+  "signal_samples": 165,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 62,
+   "p95": 114
+  },
+  "browser": {
+   "fps": 60.0,
+   "frameCpuMs": 13,
+   "aiReadbackMs": 21.5,
+   "aiJpegMs": 15,
+   "lidarMs": 6.2
+  },
+  "pedestrian": {
+   "min_gap_m": 121.42,
+   "visible_samples": 156,
+   "detected_samples": 83,
+   "approx_recall": 0.532,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 20.5
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 11,
+   "inference_ms": 33.1,
+   "sent": 391,
+   "recv": 391,
+   "skipped": 4
+  }
+ },
+ "stopped": {
+  "scenario": "stopped",
+  "replies": 344,
+  "autopilot_replies": 344,
+  "sim_time_s": 37.2,
+  "distance_m": 64.9,
+  "speed_kmh": {
+   "mean": 6.5,
+   "max": 33.9
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": 6.02,
+  "decision_states": {
+   "CRUISE": 49,
+   "FOLLOW": 100,
+   "STOP_HOLD": 195
+  },
+  "alerts_reply_count": {
+   "SIGNAL_RED": 159,
+   "FORWARD_VEHICLE": 283,
+   "OBSTACLE_AHEAD": 9,
+   "SIGNAL_YELLOW": 29
+  },
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.983,
+  "signal_samples": 288,
+  "signal_unsafe_green": 1,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 66,
+   "p95": 113
+  },
+  "browser": {
+   "fps": 57.99,
+   "frameCpuMs": 13.3,
+   "aiReadbackMs": 22,
+   "aiJpegMs": 16.2,
+   "lidarMs": 6.1
+  },
+  "pedestrian": {
+   "min_gap_m": 147.5,
+   "visible_samples": 21,
+   "detected_samples": 8,
+   "approx_recall": 0.381,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 9.5,
+   "inference_ms": 38.1,
+   "sent": 745,
+   "recv": 744,
+   "skipped": 8
+  }
+ },
+ "traffic": {
+  "scenario": "traffic",
+  "replies": 639,
+  "autopilot_replies": 639,
+  "sim_time_s": 92.8,
+  "distance_m": 442.0,
+  "speed_kmh": {
+   "mean": 17.9,
+   "max": 38.6
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.046
+  },
+  "min_gap_to_vehicle_ahead_m": 10.07,
+  "decision_states": {
+   "CRUISE": 203,
+   "FOLLOW": 363,
+   "STOP_HOLD": 73
+  },
+  "alerts_reply_count": {
+   "SIGNAL_YELLOW": 7,
+   "SIGNAL_RED": 233,
+   "SIGNAL_UNKNOWN": 3,
+   "PEDESTRIAN": 93,
+   "OBSTACLE_AHEAD": 57,
+   "FORWARD_VEHICLE": 13
+  },
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 118.17890000000763,
+    "kind": "stop_line",
+    "detail": "green at 7.2 km/h"
+   },
+   {
+    "t": 147.2993000000118,
+    "kind": "stop_line",
+    "detail": "green at 24.6 km/h"
+   },
+   {
+    "t": 169.9735000000161,
+    "kind": "stop_line",
+    "detail": "green at 22.5 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.957,
+  "signal_samples": 374,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 150
+  },
+  "round_trip_ms": {
+   "median": 89,
+   "p95": 159
+  },
+  "browser": {
+   "fps": 53.99,
+   "frameCpuMs": 14.5,
+   "aiReadbackMs": 26.9,
+   "aiJpegMs": 18.4,
+   "lidarMs": 6.5
+  },
+  "pedestrian": {
+   "min_gap_m": 325.86,
+   "visible_samples": 210,
+   "detected_samples": 111,
+   "approx_recall": 0.529,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.8
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "CEEW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 8.4,
+   "inference_ms": 52.1,
+   "sent": 1397,
+   "recv": 1397,
+   "skipped": 25
+  }
+ },
+ "curve": {
+  "scenario": "curve",
+  "replies": 544,
+  "autopilot_replies": 544,
+  "sim_time_s": 47.6,
+  "distance_m": 417.2,
+  "speed_kmh": {
+   "mean": 32.3,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.014,
+   "p95": 0.059,
+   "max": 0.108
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 491,
+   "FOLLOW": 53
+  },
+  "alerts_reply_count": {
+   "SIGNAL_RED": 60,
+   "SIGNAL_YELLOW": 2,
+   "SIGNAL_UNKNOWN": 5
+  },
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 227.13470000002795,
+    "kind": "stop_line",
+    "detail": "green at 15.2 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.762,
+  "signal_samples": 101,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 58,
+   "p95": 99
+  },
+  "browser": {
+   "fps": 47.61,
+   "frameCpuMs": 14.7,
+   "aiReadbackMs": 23,
+   "aiJpegMs": 16,
+   "lidarMs": 5.2
+  },
+  "pedestrian": {
+   "min_gap_m": 146.95,
+   "visible_samples": 66,
+   "detected_samples": 22,
+   "approx_recall": 0.333,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 36.6
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW-120-1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 7.5,
+   "inference_ms": 40,
+   "sent": 1954,
+   "recv": 1954,
+   "skipped": 46
+  }
+ },
+ "curve_traffic": {
+  "scenario": "curve_traffic",
+  "replies": 587,
+  "autopilot_replies": 587,
+  "sim_time_s": 63.4,
+  "distance_m": 435.8,
+  "speed_kmh": {
+   "mean": 25.5,
+   "max": 37.6
+  },
+  "lane_offset_m": {
+   "mean": 0.009,
+   "p95": 0.037,
+   "max": 0.11
+  },
+  "min_gap_to_vehicle_ahead_m": 6.07,
+  "decision_states": {
+   "CRUISE": 277,
+   "FOLLOW": 306,
+   "STOP_HOLD": 4
+  },
+  "alerts_reply_count": {
+   "FORWARD_VEHICLE": 377,
+   "OBSTACLE_AHEAD": 53,
+   "SIGNAL_YELLOW": 9,
+   "SIGNAL_UNKNOWN": 3,
+   "SIGNAL_RED": 83
+  },
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 56.534099999999185,
+    "kind": "stop_line",
+    "detail": "yellow at 25.1 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.745,
+  "signal_samples": 208,
+  "signal_unsafe_green": 1,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 70,
+   "p95": 120
+  },
+  "browser": {
+   "fps": 39.35,
+   "frameCpuMs": 14.8,
+   "aiReadbackMs": 26.1,
+   "aiJpegMs": 16.4,
+   "lidarMs": 6.4
+  },
+  "pedestrian": {
+   "min_gap_m": 158.76,
+   "visible_samples": 136,
+   "detected_samples": 112,
+   "approx_recall": 0.824,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW-120-1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 7.1,
+   "inference_ms": 46.5,
+   "sent": 597,
+   "recv": 597,
+   "skipped": 92
+  }
+ },
+ "override": {
+  "scenario": "override",
+  "replies": 238,
+  "autopilot_replies": 138,
+  "sim_time_s": 32.4,
+  "distance_m": 88.4,
+  "speed_kmh": {
+   "mean": 17.2,
+   "max": 38.1
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 78,
+   "FOLLOW": 45,
+   "null": 2,
+   "STOP_HOLD": 13
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 6,
+   "SIGNAL_YELLOW": 27,
+   "SIGNAL_RED": 102
+  },
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [
+   {
+    "t": 90.31720000000244,
+    "kind": "disengage",
+    "detail": "brake override"
+   },
+   {
+    "t": 101.46470000000339,
+    "kind": "disengage",
+    "detail": "steering override"
+   }
+  ],
+  "signal_state_agreement": 0.843,
+  "signal_samples": 178,
+  "signal_unsafe_green": 2,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 167
+  },
+  "round_trip_ms": {
+   "median": 70,
+   "p95": 163
+  },
+  "browser": {
+   "fps": 38.1,
+   "frameCpuMs": 22.5,
+   "aiReadbackMs": 26.6,
+   "aiJpegMs": 21.7,
+   "lidarMs": 6.9
+  },
+  "pedestrian": {
+   "min_gap_m": 140.42,
+   "visible_samples": 112,
+   "detected_samples": 64,
+   "approx_recall": 0.571,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 3.2
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 5.7,
+   "inference_ms": 50.2,
+   "sent": 847,
+   "recv": 847,
+   "skipped": 95
+  }
+ },
+ "stale": {
+  "scenario": "stale",
+  "replies": 143,
+  "autopilot_replies": 143,
+  "sim_time_s": 27.1,
+  "distance_m": 88.2,
+  "speed_kmh": {
+   "mean": 13.0,
+   "max": 33.6
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 53,
+   "FOLLOW": 74,
+   "STOP_HOLD": 16
+  },
+  "alerts_reply_count": {
+   "SIGNAL_YELLOW": 11,
+   "SIGNAL_UNKNOWN": 2,
+   "SIGNAL_RED": 78,
+   "FORWARD_VEHICLE": 5
+  },
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.933,
+  "signal_samples": 104,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 148
+  },
+  "round_trip_ms": {
+   "median": 82,
+   "p95": 142
+  },
+  "browser": {
+   "fps": 29.0,
+   "frameCpuMs": 22,
+   "aiReadbackMs": 27.6,
+   "aiJpegMs": 20.7,
+   "lidarMs": 6.9
+  },
+  "pedestrian": {
+   "min_gap_m": null,
+   "visible_samples": 114,
+   "detected_samples": 20,
+   "approx_recall": 0.175,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": null
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 3.2,
+   "inference_ms": 58.1,
+   "sent": 1001,
+   "recv": 1000,
+   "skipped": 96
+  }
+ },
+ "manual_aeb": {
+  "scenario": "manual_aeb",
+  "replies": 185,
+  "autopilot_replies": 0,
+  "sim_time_s": 22.6,
+  "distance_m": 68.2,
+  "speed_kmh": null,
+  "lane_offset_m": null,
+  "min_gap_to_vehicle_ahead_m": 2.76,
+  "decision_states": {},
+  "alerts_reply_count": {
+   "FORWARD_VEHICLE": 136,
+   "COLLISION_RISK": 17,
+   "AEB_ACTIVE": 13,
+   "SIGNAL_YELLOW": 25,
+   "SIGNAL_RED": 52
+  },
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.879,
+  "signal_samples": 140,
+  "signal_unsafe_green": 1,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 67,
+   "p95": 131
+  },
+  "browser": {
+   "fps": 57.05,
+   "frameCpuMs": 13.5,
+   "aiReadbackMs": 25.7,
+   "aiJpegMs": 17.6,
+   "lidarMs": 4.8
+  },
+  "pedestrian": {
+   "min_gap_m": 164.55,
+   "visible_samples": 25,
+   "detected_samples": 25,
+   "approx_recall": 1.0,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 9.7,
+   "inference_ms": 37.7,
+   "sent": 194,
+   "recv": 193,
+   "skipped": 3
+  }
+ }
+}

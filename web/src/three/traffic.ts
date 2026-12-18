@@ -55,7 +55,7 @@ export class Traffic {
   }
 
   /** advance traffic; ego = player's car footprint for "stop for the player" */
-  step(dt: number, t: number, ego: { x: number; z: number; L: number }) {
+  step(dt: number, t: number, ego: { x: number; z: number; L: number }, peds: { x: number; z: number }[] = []) {
     const byLane = new Map<Lane, Car[]>();
     for (const l of allLanes) byLane.set(l, []);
     for (const c of this.cars) if (c.visible) byLane.get(c.lane)!.push(c);     // hidden cars (staged scenarios) are frozen
@@ -65,6 +65,9 @@ export class Traffic {
       const stops = stopLines(lane);
       const e = laneLocal(lane, ego.x, ego.z), egoLocal = { s: e.s, off: e.offLeft };
       const nextList = lane.next ? byLane.get(lane.next)! : null;
+      // pedestrians on (or stepping into) this lane: drivers yield to them
+      const pedS: number[] = [];
+      for (const p of peds) { const q = laneLocal(lane, p.x, p.z); if (Math.abs(q.offLeft) < lane.width / 2 + 0.9 && q.s > 0 && q.s < lane.length) pedS.push(q.s); }
       for (let k = 0; k < list.length; k++) {
         const c = list[k];
         let gap: number, dv: number;
@@ -77,6 +80,10 @@ export class Traffic {
         if (Math.abs(egoLocal.off) < lane.width * 0.75) {
           const ge = egoLocal.s - c.s - (ego.L + c.L) / 2;
           if (ge > -1 && ge < gap) { gap = Math.max(ge, 0.1); dv = c.v; }
+        }
+        for (const ps of pedS) {
+          const g = ps - c.s - c.L / 2 - 1.5;
+          if (g > -1 && g < 40 && g < gap) { gap = Math.max(g, 0.1); dv = c.v; }
         }
         for (const sl of stops) {
           const d = sl.s - (c.s + c.L / 2);

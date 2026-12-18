@@ -6,7 +6,7 @@ import pytest
 
 from avsim.control.signal_planner import SignalPlanner
 from avsim.fusion.camera_model import CameraModel
-from avsim.server.threejs_bridge import PACKET_KEYS, _filter_for_fusion
+from avsim.server.threejs_bridge import CMD_KEYS, PACKET_KEYS, VEHICLE_KEYS, _filter_for_fusion
 from avsim.sim.lanes import LaneGeometry
 from avsim.sim.threejs_map import CircularLane, EgoAgent, Navigation, StraightLane, ThreeMap
 
@@ -71,7 +71,10 @@ def test_rider_is_not_a_pedestrian_and_non_road_classes_dropped():
 
 
 def test_packet_schema_has_no_road_user_fields():
-    assert PACKET_KEYS == {"seq", "t", "pose", "lidar", "mode", "driver", "set_kmh"}
+    # only ego sensors/pose, driver inputs, commands and cockpit state: never other road users or signal states
+    assert PACKET_KEYS == {"seq", "t", "pose", "lidar", "mode", "driver", "set_kmh", "cmd", "vehicle"}
+    assert CMD_KEYS == {"turn", "stop"}
+    assert VEHICLE_KEYS == {"ignition", "headlights", "camera", "indicator", "horn", "recording"}
 
 
 def test_signal_planner_is_conservative_without_detections():
@@ -131,3 +134,80 @@ def test_truncated_box_alongside_is_not_in_path():
     sc = _confirm_camera_only({"objects": [bus, car], "lead_id": "bus"}, cloud, cam)
     assert bus["zone"] == "OTHER" and bus.get("truncated_clear")
     assert car["zone"] == "IN_PATH" and sc["lead_id"] == "car"
+
+
+# ---------------------------------------------------------------- junction turns (full straight grid)
+def _grid_map():
+    """Python replica of mapJson() for the straight 3 x 3 road grid (street.ts)."""
+    roads, ext, stop = [-120.0, 0.0, 120.0], 240.0, 13.5
+    segs = []
+    for axis in (0, 1):
+        for j, road in enumerate(roads):
+            for d in (1, -1):
+                lanes = []
+                for idx, off in ((1, 5.25), (0, 1.75)):                      # kerb lane first (leftmost)
+                    if axis == 0:
+                        start, hd = [-d * ext, -road + d * off], (0.0 if d > 0 else math.pi)
+                    else:
+                        start, hd = [road + d * off, d * ext], -d * math.pi / 2
+                    lanes.append({"id": f"{'NS' if axis else 'EW'}{road:g}{'+' if d > 0 else '-'}{idx}", "kind": "straight",
+                                  "width": 3.5, "length": 2 * ext, "start": start, "heading": hd})
+                stops = []
+                for k, c in enumerate(roads):
+                    s = d * c + ext - stop
+                    i, jj = (k, j) if axis == 0 else (j, k)
+                    stops.append({"s": s, "centre": [roads[i], -roads[jj]], "heads": []})
+                segs.append({"id": f"{'NS' if axis else 'EW'}{road:g}{'+' if d > 0 else '-'}", "next": None,
+                             "lanes": lanes, "stops": stops})
+    return {"segments": segs}
+
+
+def test_left_and_right_turn_routes_geometry():
+    from avsim.control.turn_planner import build_route
+    m = ThreeMap(_grid_map())
+    seg = m.segments["EW0+"]
+    kerb, inner = seg.lanes
+    # LEFT from the kerb lane at x = -140, 10 m/s: the junction at x = -120 is too close -> the one at x = 0
+    r, why = build_route(m, seg, kerb, 100.0, 10.0, "left", 2.12)
+    assert r is not None, why
+    assert np.allclose(r.centre, [0.0, 0.0]) and r.s_lc0 is None
+    end = r.lane.position(r.lane.length, 0)
+    assert end[0] == pytest.approx(-1.75, abs=0.05) and end[1] > 200          # northbound inner lane of x = 0
+    assert r.lane.heading_theta_at(r.s_arc1 + 5) == pytest.approx(math.pi / 2, abs=0.02)
+    pts = np.array([r.lane.position(s, 0) for s in np.arange(r.s_arc0, r.s_arc1, 0.2)])
+    corner = np.array([-7.5, 7.5])                                         # kerb corner on the inside of the turn
+    assert np.min(np.hypot(*(pts - corner).T)) > 0.9 + 1.0                  # half car width + 1 m
+    # RIGHT from the inner lane: southbound inner lane of x = 0, wider arc
+    r2, why = build_route(m, seg, inner, 100.0, 10.0, "right", 2.12)
+    assert r2 is not None, why
+    end2 = r2.lane.position(r2.lane.length, 0)
+    assert end2[0] == pytest.approx(1.75, abs=0.05) and end2[1] < -200
+    assert len(r2.oncoming) == 2 and all(abs(ln.heading - math.pi) < 1e-6 for ln in r2.oncoming)
+    # a right turn requested from the kerb lane needs a lane change first
+    r3, _ = build_route(m, seg, kerb, 100.0, 10.0, "right", 2.12)
+    assert r3 is not None and r3.s_lc0 is not None and r3.s_lc1 > r3.s_lc0
+    # route lane API round trip
+    for s in (5.0, r.s_arc0 + 3.0, r.s_arc1 + 20.0):
+        s2, lat2 = r.lane.local_coordinates(r.lane.position(s, 0.8))
+        assert s2 == pytest.approx(s, abs=0.05) and lat2 == pytest.approx(0.8, abs=0.05)
+
+
+def test_right_turn_yields_to_perceived_oncoming_vehicle():
+    from avsim.control.turn_planner import TurnPlanner
+    m = ThreeMap(_grid_map())
+    seg = m.segments["EW0+"]
+    inner = seg.lanes[1]
+    tp = TurnPlanner()
+    tp.request("right", m, seg, inner, 180.0, 8.0, 2.12, autopilot=True)
+    assert tp.state == "approach"
+    r = tp.route
+    s_ego = r.s_arc0 - 6.0
+    pos = r.lane.position(s_ego, 0)
+    hd = r.lane.heading_theta_at(s_ego)
+    # an oncoming car (perceived, ego frame: 30 m ahead, 3.5 m to the right) closing at 10 m/s -> yield
+    car = {"x": 30.0, "y": -3.5, "speed_mps": 10.0, "id": "c1"}
+    stop = tp.update(s_ego, 0.0, {"objects": [car]}, pos, hd, 2.12)
+    assert stop is not None and stop[1] == "turn_yield" and tp.yielding
+    # far away and slow -> go
+    car2 = {"x": 80.0, "y": -3.5, "speed_mps": 3.0, "id": "c2"}
+    assert tp.update(s_ego, 0.0, {"objects": [car2]}, pos, hd, 2.12) is None

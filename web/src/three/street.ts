@@ -506,7 +506,7 @@ export function mapJson() {
     ls.sort((a, b) => b.idx - a.idx);                                   // idx 1 (kerb) = leftmost
     const l0 = ls[0];
     const stops = stopLines(l0).filter((st) => st.s > 0 && st.s < l0.length).map((st) => ({
-      s: st.s, heads: signals.filter((g) => g.i === st.i && g.j === st.j && g.axis === l0.axis && g.dir === l0.dir)
+      s: st.s, centre: [ROADS[st.i], -ROADS[st.j]], heads: signals.filter((g) => g.i === st.i && g.j === st.j && g.axis === l0.axis && g.dir === l0.dir)
         .map((g) => [g.x, -g.z, 4.2 + KERB_H]) }));
     out.push({ id, lanes: ls.map(lane), next: l0.next ? l0.next.seg : null, stops });
   }

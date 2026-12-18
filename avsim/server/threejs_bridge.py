@@ -18,6 +18,7 @@ import os
 import time
 from pathlib import Path
 from collections import OrderedDict
+from datetime import datetime
 
 import cv2
 import numpy as np
@@ -25,18 +26,23 @@ import numpy as np
 from avsim.control.baseline import BaselineController
 from avsim.control.decision import DecisionEngine, DecisionParams
 from avsim.control.signal_planner import SignalPlanner
+from avsim.control.turn_planner import TurnPlanner
 from avsim.control.supervisor import SafetySupervisor
 from avsim.fusion.camera_model import CameraModel
 from avsim.fusion.path import kinematic_rollout, planned_lane_path
 from avsim.fusion.lidar import lidar_points
 from avsim.fusion.scene import IN_PATH, OTHER, SceneFusion
-from avsim.paths import MODEL_PATH
+from avsim.paths import MODEL_PATH, RECORDINGS_DIR
+from avsim.recording.recorder import Recorder
+from avsim.sim.lanes import world_to_ego
 from avsim.perception.client import PerceptionClient
 from avsim.sim.lanes import LaneGeometry
 from avsim.sim.threejs_map import EgoAgent, Navigation, ThreeMap
 
 MODELS = {"coco": MODEL_PATH.parent / "yolo26s_coco.pt", "best": MODEL_PATH}
-PACKET_KEYS = {"seq", "t", "pose", "lidar", "mode", "driver", "set_kmh"}
+PACKET_KEYS = {"seq", "t", "pose", "lidar", "mode", "driver", "set_kmh", "cmd", "vehicle"}
+CMD_KEYS = {"turn", "stop"}                     # autopilot requests: junction turn ("left"/"right"/None), controlled stop
+VEHICLE_KEYS = {"ignition", "headlights", "camera", "indicator", "horn", "recording"}   # cockpit state (logging only)
 POSE_KEYS = {"x", "z", "h", "v", "steer"}
 DRIVER_KEYS = {"throttle", "brake", "steer", "steer_cmd", "tb_cmd", "indicator_left", "indicator_right"}
 # Road-relevant classes passed to fusion (all raw predictions are still returned for the AI camera view)
@@ -45,6 +51,23 @@ ROAD_CLASSES = {"car", "truck", "bus", "train", "motorcycle", "bicycle", "person
 RIDDEN = {"motorcycle", "bicycle"}
 VEHICLE_CLASSES = {"car", "truck", "bus", "train", "auto_rickshaw", "tempo", "motorcycle", "bicycle"}
 SIGNAL_CLASSES = {"traffic light", "stop sign", "traffic_signal", "traffic_sign"}
+# Reusable vehicle control interface (keyboard, HUD buttons, window.__avsim.command, POST /api/three/command).
+VEHICLE_COMMANDS = {
+    "ignition": {"args": {"on": "bool (optional, toggles)"}, "doc": "Engine on/off. Off: autopilot disengages, no drive torque, parking brake"},
+    "autopilot": {"args": {}, "doc": "Engage AUTOPILOT (needs ignition, a fresh AI result and a recognised lane)"},
+    "manual": {"args": {}, "doc": "Disengage to MANUAL (driver in control)"},
+    "stop": {"args": {}, "doc": "Controlled stop: comfortable stop in lane, then hold (autopilot plans it; in manual a 2 m/s^2 assisted stop)"},
+    "resume": {"args": {}, "doc": "Release a controlled stop / hold"},
+    "set_speed": {"args": {"kmh": "number 10..50"}, "doc": "ACC set speed"},
+    "turn_left": {"args": {}, "doc": "Autopilot: turn left at the next reachable junction (indicator on). Manual: indicator only"},
+    "turn_right": {"args": {}, "doc": "Autopilot: turn right at the next reachable junction, yielding to oncoming traffic"},
+    "cancel_turn": {"args": {}, "doc": "Cancel a pending turn (before the junction)"},
+    "horn": {"args": {"duration_s": "number (optional, default 0.6)"}, "doc": "Sound the horn"},
+    "headlights": {"args": {"on": "bool (optional, toggles)"}, "doc": "Headlights on/off"},
+    "camera": {"args": {"view": "driver | chase | next (default next)"}, "doc": "Switch the camera view"},
+    "record": {"args": {"on": "bool (optional, toggles)"}, "doc": "Start/stop the session recording (annotated AI-camera MP4 + telemetry + events)"},
+    "status": {"args": {}, "doc": "Current vehicle and controller state"},
+}
 FRONT_M = 2.12                   # ego origin -> front bumper (car length 4.24 m)
 
 
@@ -140,6 +163,17 @@ class ThreeJsAISession:
         self.fusion = SceneFusion()
         self.supervisor = SafetySupervisor()
         self.signals = SignalPlanner()
+        self.turn = TurnPlanner()
+        self.prev_scene: dict | None = None
+        self.ctrl_stop: float | None = None     # remaining distance of a commanded controlled stop (m)
+        self.recorder = None
+        self.events: list[dict] = []            # browser + backend events (commands, mode changes, alerts)
+        self._alert_codes: set = set()
+        self.last_state: dict = {}
+        self.last_t = 0.0
+        ev_dir = RECORDINGS_DIR / "events"
+        ev_dir.mkdir(parents=True, exist_ok=True)
+        self.event_file = ev_dir / f"three_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jsonl"
         self.frames: OrderedDict[int, np.ndarray] = OrderedDict()
         self.prev_lane = None
         self.prev_mode = "MANUAL"
@@ -157,7 +191,52 @@ class ThreeJsAISession:
                 "model_file": MODELS[self.model_key].name}
 
     def close(self) -> None:
+        self.stop_recording()
         self.perception.close()
+
+    # ------------------------------------------------------------------ events, recording, vehicle state
+    def add_event(self, t: float | None, level: str, code: str, text: str, source: str = "backend") -> dict:
+        e = {"t": round(float(self.last_t if t is None else t), 2), "level": level, "code": code, "text": text,
+             "source": source, "wall": datetime.now().isoformat(timespec="seconds")}
+        self.events.append(e)
+        del self.events[:-300]
+        try:
+            with open(self.event_file, "a", encoding="utf-8") as f:
+                f.write(json.dumps(e) + "\n")
+        except OSError:
+            pass
+        return e
+
+    def start_recording(self) -> dict:
+        if self.recorder is not None and self.recorder.active:
+            return self.recorder.status()
+        self.recorder = Recorder({"preset": "three", "source": "threejs", "model_file": MODELS[self.model_key].name,
+                                  "model_path": str(MODELS[self.model_key]),
+                                  "note": "Virtual simulation recording. Frames are the live Three.js AI-camera "
+                                          "frames sent to YOLO26s; boxes are live YOLO26s + fusion output."})
+        self.add_event(None, "info", "RECORDING_STARTED", f"Recording {self.recorder.id}")
+        return self.recorder.status()
+
+    def stop_recording(self) -> dict | None:
+        rec, self.recorder = self.recorder, None
+        if rec is None or not rec.active:
+            return None
+        m = rec.stop()
+        self.add_event(None, "info", "RECORDING_STOPPED", f"Recording {m['id']}: {m['video_frames_written']} frames")
+        return m
+
+    def recording_status(self) -> dict:
+        return self.recorder.status() if self.recorder is not None and self.recorder.active else {"active": False}
+
+    def _overlay_lanes(self, lg) -> dict:
+        lanes = []
+        for b in lg.lane_boundaries(ahead=40.0, behind=0.0, step=2.0):
+            sides = []
+            for key in ("left", "right"):
+                uv = self.cam.project_ego(world_to_ego(b[key], lg.pos, lg.heading))
+                sides.append([[float(u), float(v_)] for u, v_ in uv if np.isfinite(u) and np.isfinite(v_)])
+            lanes.append({"is_ego": b["is_ego"], "left_img": sides[0], "right_img": sides[1]})
+        return {"lanes": lanes}
 
     def reset(self) -> None:
         self.perception.reset_tracker()
@@ -165,13 +244,16 @@ class ThreeJsAISession:
         self.decision.reset()
         self.supervisor.reset()
         self.signals.reset()
+        self.turn.reset()
+        self.prev_scene, self.ctrl_stop = None, None
         self.frames.clear()
         self.prev_lane, self.prev_t = None, None
 
     # ------------------------------------------------------------------ one sensor packet
     def step(self, meta: dict, jpeg: bytes) -> dict:
         unknown = set(meta) - PACKET_KEYS
-        if unknown or set(meta.get("pose", {})) - POSE_KEYS or set(meta.get("driver", {})) - DRIVER_KEYS:
+        if unknown or set(meta.get("pose", {})) - POSE_KEYS or set(meta.get("driver", {})) - DRIVER_KEYS \
+                or set(meta.get("cmd") or {}) - CMD_KEYS or set(meta.get("vehicle") or {}) - VEHICLE_KEYS:
             raise ValueError(f"sensor packet carries non-whitelisted fields: {sorted(unknown)}")
         t0 = time.perf_counter()
         if self.dump and self.stats["packets"] % 10 == 0:
@@ -220,10 +302,19 @@ class ThreeJsAISession:
         else:
             seg, lane, _, _ = loc
             self.prev_lane = lane
+        autopilot = mode == "AUTOPILOT"
+        cmd = meta.get("cmd") or {}
+        # junction turn: request / lane-change gap on the map lane, then drive the temporary route lane
+        s_lane = lane.local_coordinates((x, -z))[0]
+        self.turn.request(cmd.get("turn"), self.map, seg, lane, s_lane, v, FRONT_M, autopilot)
+        if not autopilot and self.turn.state in ("gap", "approach", "turning"):
+            self.turn.state, self.turn.reason, self.turn.route = "cancelled", "autopilot disengaged", None
+        self.turn.update_gap(self.map, seg, lane, s_lane, v, FRONT_M, self.prev_scene, (x, -z), h)
+        if self.turn.route is not None:
+            seg, lane = self.turn.route.seg, self.turn.route.lane
         nav = Navigation(seg, lane)
         agent = EgoAgent(x, z, h, v, nav, self.max_steer_deg, self.wheelbase)
         lg = LaneGeometry(agent)
-        autopilot = mode == "AUTOPILOT"
         if autopilot:
             path = planned_lane_path(lg, max(20.0, v * 3.0))
         else:
@@ -235,8 +326,25 @@ class ThreeJsAISession:
                                      self.cam)
         t4 = time.perf_counter()
 
+        self.prev_scene = scene
         sig = self.signals.update(t, det_frame, det_objs, self.cam, seg, lg.s, lg.pos, lg.heading, v, FRONT_M)
-        stop = sig["stop"]
+        stops = [sig["stop"]] if sig["stop"] is not None else []
+        if self.turn.route is not None:
+            s_r, lat_r = self.turn.route.lane.local_coordinates((x, -z))
+            ty = self.turn.update(s_r, lat_r, scene, lg.pos, lg.heading, FRONT_M)
+            if ty is not None:
+                stops.append(ty)
+            if self.turn.route is None:
+                self.prev_lane = None           # route finished: re-localise on the map next packet
+        if cmd.get("stop"):                     # commanded controlled stop: comfortable stop in lane, then hold
+            if self.ctrl_stop is None:
+                self.ctrl_stop = max(v * v / (2 * 1.8), 2.0) + self.decision.p.stop_margin_m
+            else:
+                self.ctrl_stop = max(self.ctrl_stop - v * dt, 0.0)
+            stops.append((self.ctrl_stop, "controlled_stop"))
+        else:
+            self.ctrl_stop = None
+        stop = min(stops, key=lambda q: q[0]) if stops else None
         if seg.next is None:                    # road ends at the city edge (no successor)
             d_end = seg.length - lg.s - FRONT_M - 8.0
             if d_end < 80 and (stop is None or d_end < stop[0]):
@@ -250,7 +358,8 @@ class ThreeJsAISession:
             (steer, tb), dbg = self.decision.act(agent, lg, scene, path, lidar, age, dt, stop_constraint=stop)
             action = {"steer": steer, "throttleBrake": tb}
         else:
-            manual_aeb = self.supervisor.manual_aeb_needed(scene, v * 3.6, stop_d)
+            manual_aeb = self.supervisor.manual_aeb_needed(scene, v * 3.6, stop_d,
+                                                           latency_s=(age or 0.0) + min(max(dt, 0.05), 0.5))
         self.prev_mode = mode
         stale = age is None or age > self.decision.p.stale_degraded_s
         alerts = self.supervisor.evaluate(t, _supervisor_view(scene), lg.state(), v * 3.6, dbg, stop_d,
@@ -274,9 +383,49 @@ class ThreeJsAISession:
                   "segment": seg.id, "lane_id": lane.id, "s": _r(lg.s)},
             path=np.round(path[::2], 2).tolist(),
             set_kmh=self.decision.p.set_speed_kmh,
+            turn=self.turn.status(), controlled_stop=self.ctrl_stop is not None,
             perception=self.perception.status(seq),
             timing_ms={"fusion": _r((t4 - t3) * 1000, 1), "decide": _r((t5 - t4) * 1000, 1)},
         )
+        self.last_t = t
+        # event log: new warning/critical alerts and turn-state changes (browser adds commands / mode changes)
+        codes = {a["code"] for a in alerts if a.get("level") in ("warning", "critical")}
+        for a in alerts:
+            if a["code"] in codes - self._alert_codes:
+                self.add_event(t, a["level"], a["code"], a.get("text", ""))
+        self._alert_codes = codes
+        ts = self.turn.status()
+        if (ts["state"], ts["reason"]) != getattr(self, "_turn_seen", None):
+            self._turn_seen = (ts["state"], ts["reason"])
+            if ts["state"] != "idle":
+                self.add_event(t, "info", "TURN_" + ts["state"].upper(),
+                               f"{ts['direction'] or ''} turn {ts['state']}" + (f": {ts['reason']}" if ts["reason"] else ""))
+        veh = meta.get("vehicle") or {}
+        tb = float(drv.get("tb_cmd", 0.0))
+        self.last_state = {
+            "t": t, "mode": mode, "speed_kmh": round(v * 3.6, 1), "set_kmh": self.decision.p.set_speed_kmh,
+            "pose": {"x": round(x, 2), "z": round(z, 2), "heading": round(h, 4)}, "vehicle": veh,
+            "lane": reply["lane"], "decision": None if dbg is None else {k: dbg.get(k) for k in ("state", "reason", "target_kmh")},
+            "turn": ts, "controlled_stop": self.ctrl_stop is not None, "signal": reply["signal"],
+            "alerts": [a["code"] for a in alerts], "objects": len(objs), "lead_id": scene.get("lead_id"),
+            "recording": self.recording_status(),
+        }
+        if self.recorder is not None and self.recorder.active:
+            img = det_frame if det_frame is not None else frame
+            try:
+                self.recorder.tap({
+                    "sim_time": t, "display_frame_id": det_seq, "mode": "autopilot" if autopilot else "manual",
+                    "status": "running", "view": "fpv",
+                    "ego": {"speed_kmh": v * 3.6, "throttle": max(tb, 0.0), "brake": max(-tb, 0.0),
+                            "steer_deg": math.degrees(float(pose.get("steer", 0.0))), "x": x, "z": z, "heading": h},
+                    "lane": reply["lane"], "decision": dbg, "alerts": reply["alerts"],
+                    "perception": reply["perception"], "scene": {"objects": objs, "lead_id": scene.get("lead_id")},
+                    "overlay": self._overlay_lanes(lg), "events": self.events[-20:], "vehicle": veh,
+                    "turn": ts, "signal": reply["signal"]}, img)
+            except Exception as e:                      # a failing recorder must never stop driving
+                self.add_event(t, "warning", "RECORDING_ERROR", f"{type(e).__name__}: {e}")
+                self.recorder = None
+        reply["recording"] = self.recording_status()
         return self._finish(reply, t0, t1, t2)
 
     def _lidar_roi(self, cloud: np.ndarray, x: float, z: float, h: float) -> np.ndarray:

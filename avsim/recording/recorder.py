@@ -149,8 +149,10 @@ class Recorder:
             (self.dir / "manifest.json").write_text(json.dumps(self.manifest(), indent=2, default=_np_default))
 
     def manifest(self) -> dict:
+        sess = self.session or {}
+        model_path = Path(sess["model_path"]) if sess.get("model_path") else MODEL_PATH
         try:
-            md5 = hashlib.md5(MODEL_PATH.read_bytes()).hexdigest()
+            md5 = hashlib.md5(model_path.read_bytes()).hexdigest()
         except OSError:
             md5 = None
         versions = {}
@@ -164,10 +166,10 @@ class Recorder:
             "duration_sim_s": round((self.last_sim_t or 0) - (self.first_sim_t or 0), 2),
             "states_received": self.frames_in, "video_frames_written": self.frames_written,
             "dropped_by_recorder": self.dropped, "video_fps": VIDEO_FPS, "encoder": self.encoder,
-            "model": {"file": MODEL_PATH.name, "md5": md5}, "versions": versions,
+            "model": {"file": model_path.name, "md5": md5}, "versions": versions,
             "machine": {"python": platform.python_version(), "os": platform.platform()},
             "files": ["annotated.mp4", "telemetry.jsonl", "events.csv", "manifest.json"],
-            "note": "Virtual simulation recording. Frames are live MetaDrive renders; boxes are live YOLO26s output.",
+            "note": sess.get("note", "Virtual simulation recording. Frames are live MetaDrive renders; boxes are live YOLO26s output."),
         }
 
 

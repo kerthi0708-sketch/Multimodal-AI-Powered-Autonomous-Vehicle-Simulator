@@ -28,7 +28,7 @@ from avsim.config.scenarios import PRESETS, build_session
 from avsim.paths import RECORDINGS_DIR, WEB_DIST_DIR
 from avsim.recording.recorder import Recorder, list_recordings
 from avsim.server.session import SessionManager
-from avsim.server.threejs_bridge import ThreeJsAISession, _json_safe
+from avsim.server.threejs_bridge import VEHICLE_COMMANDS, ThreeJsAISession, _json_safe
 
 JPEG_QUALITY = 82
 CLIENT_CMDS = {"input", "toggle_autopilot", "set_mode", "set_view", "pause", "restart", "set_speed", "set_gap",
@@ -227,19 +227,92 @@ async def ws_endpoint(ws: WebSocket):
 
 
 # ---------------------------------------------------------------- Three.js simulator <-> AI stack
-THREE = {"session": None}
+THREE: dict = {"session": None, "ws": None, "lock": None, "pending": {}, "next_id": 0}
 three_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="three-ai")   # ordered, one GPU session
+
+
+async def _three_send(text: str) -> None:
+    ws, lock = THREE["ws"], THREE["lock"]
+    if ws is None or lock is None:
+        raise HTTPException(409, "no Three.js simulator connected (open /three.html)")
+    async with lock:
+        await ws.send_text(text)
+
+
+@app.get("/api/three/commands")
+def three_commands():
+    """Reusable vehicle control interface of the Three.js simulator (same commands as the keyboard / HUD)."""
+    return VEHICLE_COMMANDS
+
+
+@app.post("/api/three/command")
+async def three_command(body: dict):
+    """Relay one vehicle command to the connected simulator and wait for its result.
+    Body: {"command": <name>, "args": {...}}. The browser executes it through the same code path as the
+    keyboard and HUD buttons; safety rules (engage conditions, AEB priority, overrides) still apply."""
+    name = body.get("command")
+    if name not in VEHICLE_COMMANDS:
+        raise HTTPException(400, f"unknown command {name!r}; see GET /api/three/commands")
+    THREE["next_id"] += 1
+    cid = THREE["next_id"]
+    fut = asyncio.get_running_loop().create_future()
+    THREE["pending"][cid] = fut
+    try:
+        await _three_send(json.dumps({"type": "command", "id": cid, "command": name, "args": body.get("args") or {},
+                                      "source": body.get("source", "api")}))
+        return await asyncio.wait_for(fut, timeout=3.0)
+    except asyncio.TimeoutError:
+        raise HTTPException(504, "simulator did not answer (tab hidden or paused?)")
+    finally:
+        THREE["pending"].pop(cid, None)
+
+
+@app.get("/api/three/state")
+def three_state():
+    sess = THREE["session"]
+    if sess is None:
+        raise HTTPException(409, "no Three.js AI session")
+    return sess.last_state
+
+
+@app.get("/api/three/events")
+def three_events(n: int = 100):
+    sess = THREE["session"]
+    if sess is None:
+        raise HTTPException(409, "no Three.js AI session")
+    return sess.events[-max(1, min(n, 300)):]
+
+
+@app.post("/api/three/recording/{action}")
+async def three_recording(action: str):
+    sess = THREE["session"]
+    if sess is None:
+        raise HTTPException(409, "no Three.js AI session")
+    if action not in ("start", "stop"):
+        raise HTTPException(404, "use start or stop")
+    loop = asyncio.get_running_loop()
+    if action == "start":
+        return await loop.run_in_executor(three_pool, sess.start_recording)
+    return (await loop.run_in_executor(None, sess.stop_recording)) or {"status": "not recording"}
 
 
 @app.websocket("/ws/three")
 async def ws_three(ws: WebSocket):
     """Protocol: client text {"type":"hello", map, camera, vehicle, model, set_kmh} -> server text
     {"type":"status","state":"loading"|"ready"|"error"}; then client binary packets
-    [uint32 LE json length][json sensor meta][JPEG] -> server text {"type":"ai", ...} (one reply per packet);
-    client text {"type":"reset"} clears tracker/fusion/decision state (scenario restart)."""
+    [uint32 LE json length][json sensor meta][JPEG] -> server text {"type":"ai", ...} (one reply per packet).
+    Client text: {"type":"reset"} clears tracker/fusion/decision state (scenario restart);
+    {"type":"event", t, level, code, text} adds to the event log; {"type":"record", "on": bool};
+    {"type":"command_result", id, ok, message, state} answers a relayed command.
+    Server text {"type":"command", id, command, args} relays POST /api/three/command to the simulator."""
     await ws.accept()
     loop = asyncio.get_running_loop()
     sess = None
+    lock = asyncio.Lock()
+
+    async def send(text: str):
+        async with lock:
+            await ws.send_text(text)
     try:
         hello = json.loads(await ws.receive_text())
         if hello.get("type") != "hello":
@@ -248,11 +321,11 @@ async def ws_three(ws: WebSocket):
         old, THREE["session"] = THREE["session"], None
         if old is not None:
             await loop.run_in_executor(three_pool, old.close)
-        await ws.send_text(dumps({"type": "status", "state": "loading", "model": hello.get("model", "coco")}))
+        await send(dumps({"type": "status", "state": "loading", "model": hello.get("model", "coco")}))
         sess = await loop.run_in_executor(three_pool, ThreeJsAISession, hello)
         info = await loop.run_in_executor(three_pool, sess.wait_ready)
-        THREE["session"] = sess
-        await ws.send_text(dumps({"type": "status", "state": "ready", **info}))
+        THREE["session"], THREE["ws"], THREE["lock"] = sess, ws, lock
+        await send(dumps({"type": "status", "state": "ready", **info}))
         while True:
             msg = await ws.receive()
             if msg["type"] == "websocket.disconnect":
@@ -265,21 +338,39 @@ async def ws_three(ws: WebSocket):
                     reply = await loop.run_in_executor(three_pool, sess.step, meta, data[4 + n:])
                 except Exception as e:          # report, keep the link (the browser treats it as stale perception)
                     reply = {"type": "error", "seq": meta.get("seq"), "text": f"{type(e).__name__}: {e}"}
-                await ws.send_text(json.dumps(_json_safe(reply), separators=(",", ":")))
+                await send(json.dumps(_json_safe(reply), separators=(",", ":")))
             elif msg.get("text"):
                 cmd = json.loads(msg["text"])
-                if cmd.get("type") == "reset":
+                kind = cmd.get("type")
+                if kind == "reset":
                     await loop.run_in_executor(three_pool, sess.reset)
+                elif kind == "event":
+                    await loop.run_in_executor(three_pool, lambda c=cmd: sess.add_event(
+                        c.get("t"), str(c.get("level", "info")), str(c.get("code", "EVENT")), str(c.get("text", "")),
+                        "browser"))
+                elif kind == "record":
+                    # background task: recorder start-up waits for the inference worker and must not block this
+                    # receive loop (a relayed command's result would otherwise time out behind it)
+                    async def _record(on: bool, s=sess):
+                        st = await loop.run_in_executor(three_pool if on else None, s.start_recording if on else s.stop_recording)
+                        await send(dumps({"type": "recording", "on": on, "status": st}))
+                    asyncio.create_task(_record(bool(cmd.get("on"))))
+                elif kind == "command_result":
+                    fut = THREE["pending"].get(cmd.get("id"))
+                    if fut is not None and not fut.done():
+                        fut.set_result({k: cmd.get(k) for k in ("ok", "message", "state")})
     except (WebSocketDisconnect, RuntimeError):
         pass
     except Exception as e:
         import traceback
         try:
-            await ws.send_text(dumps({"type": "status", "state": "error", "text": f"{type(e).__name__}: {e}",
-                                      "traceback": traceback.format_exc()[-2000:]}))
+            await send(dumps({"type": "status", "state": "error", "text": f"{type(e).__name__}: {e}",
+                              "traceback": traceback.format_exc()[-2000:]}))
         except Exception:
             pass
     finally:
+        if THREE["ws"] is ws:
+            THREE["ws"], THREE["lock"] = None, None
         if sess is not None:
             if THREE["session"] is sess:
                 THREE["session"] = None

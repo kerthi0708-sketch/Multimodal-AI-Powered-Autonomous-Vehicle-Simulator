@@ -331,7 +331,8 @@ class DecisionEngine:
             self.state = state
         elif v < 0.3 and target < 0.5:
             self.state = STOP_HOLD
-        elif reason.startswith("lead") or reason.startswith("signal") or reason in (
+        elif reason.startswith("lead") or reason.startswith("signal") or reason.startswith("turn") or reason in (
+                "controlled_stop",
                 "vru_near_path", "yield_vru", "cut_in", "lidar_safety_net", "road_end"):
             self.state = FOLLOW
         else:

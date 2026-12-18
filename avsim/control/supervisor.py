@@ -136,15 +136,18 @@ class SafetySupervisor:
         return sorted(self._active.values(), key=lambda a: (LEVEL_ORDER[a["level"]], a["code"]))
 
     def manual_aeb_needed(self, scene: dict | None, speed_kmh: float, stopping_distance_m: float,
-                          full_brake_ttc_s: float = 0.9) -> bool:
-        """AEB assist in manual mode: only for imminent collisions."""
+                          full_brake_ttc_s: float = 0.9, latency_s: float = 0.0) -> bool:
+        """AEB assist in manual mode: only for imminent collisions. latency_s (perception age + command interval)
+        moves the trigger earlier by the distance covered before the brake command can take effect."""
         if not self.p.manual_aeb_assist or not scene or speed_kmh < 3:
             return False
+        lat = min(max(latency_s, 0.0), 0.6)
         for o in scene["objects"]:
             if o["zone"] != IN_PATH or o["range_m"] is None or o["x"] <= 0:
                 continue
             ttc = o.get("ttc_s")
-            if (ttc is not None and ttc < full_brake_ttc_s) or \
-                    o["range_m"] <= 0.6 * _stop_d(o.get("closing_mps"), stopping_distance_m):
+            closing = o.get("closing_mps")
+            if (ttc is not None and ttc < full_brake_ttc_s + lat) or \
+                    o["range_m"] <= 0.6 * _stop_d(closing, stopping_distance_m) + max(closing or 0.0, 0.0) * lat:
                 return True
         return False

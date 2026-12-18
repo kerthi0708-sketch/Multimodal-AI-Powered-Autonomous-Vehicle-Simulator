@@ -12,15 +12,17 @@ import { Traffic, pickType, PAINTS } from "./traffic";
 import { GlbFleet } from "./fleet";
 import { EgoDynamics, type Action } from "./dynamics";
 import { AICamera, Lidar, EGO_LAYER, idColor, decodeId, AI_W, AI_H, AI_HFOV, AI_VFOV } from "./sensors";
-import { AILink, drawAIWindow, drawOverlay, drawRadarObjects, SIG_COL, type AIReply } from "./ailink";
+import { AILink, drawAIWindow, drawOverlay, drawRadarObjects, type AIReply } from "./ailink";
 import { WB } from "./petalCar";
 import { Mirrors, drawCluster, drawCentre, type DashState } from "./cockpit";
+import { Pedestrians } from "./peds";
+import { mountHud, type HudEvent } from "./hud";
 
 // ---------------- quality presets ----------------
 const Q = new URLSearchParams(location.search);
 const QUALITY = (Q.get("q") || "med") as "low" | "med" | "high";
-const PRESET = { low: { pr: 0.75, shadow: 0, aa: false, traffic: 70 }, med: { pr: 1, shadow: 2048, aa: true, traffic: 110 },
-  high: { pr: Math.min(devicePixelRatio, 1.5), shadow: 4096, aa: true, traffic: 150 } }[QUALITY];
+const PRESET = { low: { pr: 0.75, shadow: 0, aa: false, traffic: 70, peds: 24 }, med: { pr: 1, shadow: 2048, aa: true, traffic: 110, peds: 48 },
+  high: { pr: Math.min(devicePixelRatio, 1.5), shadow: 4096, aa: true, traffic: 150, peds: 64 } }[QUALITY];
 
 export const renderer = new THREE.WebGLRenderer({ antialias: PRESET.aa, powerPreference: "high-performance" });
 renderer.setPixelRatio(PRESET.pr);
@@ -57,12 +59,22 @@ const fleet = await GlbFleet.load(scene, 40);
 loading.style.display = "none"; loading.style.color = "";
 setSeed(11);
 export const traffic = new Traffic(fleet, PRESET.traffic);
+loading.textContent = "Loading pedestrians…"; loading.style.display = "block"; loading.style.color = "#e8ecf1";
+setSeed(13);
+export const peds = await Pedestrians.load(scene, Number(Q.get("peds") ?? PRESET.peds));
+loading.style.display = "none"; loading.style.color = "";
+/** everything physical the LiDAR / collisions see besides buildings: vehicles + pedestrians */
+const obstacles = () => [...traffic.boxes(), ...peds.boxes()];
 
 // ---------------- player car (PetalBot design) ----------------
 export const car = buildCar(0x9e1b1b);
 car.g.traverse((o) => o.layers.set(EGO_LAYER));
 scene.add(car.g);
-const mirrors = new Mirrors(car);   // after the layer pass: mirror cameras see layer 0 (world + traffic)
+const mirrors = new Mirrors(car);
+const beams = [-0.6, 0.6].map((zz) => {
+  const l = new THREE.SpotLight(0xfff1d6, 0, 70, 0.42, 0.55, 1.2); l.position.set(1.95, 0.66, zz);
+  const tg = new THREE.Object3D(); tg.position.set(22, -0.6, zz * 1.5); car.tilt.add(l); car.tilt.add(tg); l.target = tg; return l;
+});   // after the layer pass: mirror cameras see layer 0 (world + traffic)
 export const ego = new EgoDynamics();
 const START = lanes.find((l) => l.axis === 0 && l.road === 0 && l.dir === 1 && l.idx === 1)!;
 function spawn(lane: Lane, s: number) {
@@ -86,12 +98,19 @@ addEventListener("blur", () => { for (const k in keys) keys[k] = false; });     
 addEventListener("keydown", (e) => {
   if (!INPUT) return;
   keys[e.code] = true;
-  if (e.code === "KeyC") view = view === "fpv" ? "chase" : "fpv";
+  if (e.code === "KeyC" && !e.repeat) command("camera", {}, "keyboard");
+  if (e.code === "KeyI" && !e.repeat) command("ignition", {}, "keyboard");
+  if (e.code === "KeyH" && !e.repeat) command("horn", {}, "keyboard");
+  if (e.code === "KeyL" && !e.repeat) command("headlights", {}, "keyboard");
+  if (e.code === "KeyQ" && !e.repeat) command(veh.indicator === "left" ? "cancel_turn" : "turn_left", {}, "keyboard");
+  if (e.code === "KeyE" && !e.repeat) command(veh.indicator === "right" ? "cancel_turn" : "turn_right", {}, "keyboard");
+  if (e.code === "KeyX" && !e.repeat) command(veh.stopReq ? "resume" : "stop", {}, "keyboard");
+  if (e.code === "KeyR" && !e.repeat) command("record", {}, "keyboard");
   if (e.code === "KeyP") paused = !paused;
   if (e.code === "Backspace") { disengage("restart"); spawn(START, 40); link?.reset(); msg(""); }
-  if (e.code === "Tab" && !e.repeat) { if (apEngaged) disengage("driver"); else engage(); }
-  if ((e.code === "Equal" || e.code === "NumpadAdd") && !e.repeat) { setKmh = Math.min(50, setKmh + 5); toast(`Set speed ${setKmh} km/h`); }
-  if ((e.code === "Minus" || e.code === "NumpadSubtract") && !e.repeat) { setKmh = Math.max(10, setKmh - 5); toast(`Set speed ${setKmh} km/h`); }
+  if (e.code === "Tab" && !e.repeat) command(apEngaged ? "manual" : "autopilot", {}, "keyboard");
+  if ((e.code === "Equal" || e.code === "NumpadAdd") && !e.repeat) command("set_speed", { kmh: setKmh + 5 }, "keyboard");
+  if ((e.code === "Minus" || e.code === "NumpadSubtract") && !e.repeat) command("set_speed", { kmh: setKmh - 5 }, "keyboard");
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(e.code)) e.preventDefault();
 });
 addEventListener("keyup", (e) => { keys[e.code] = false; });
@@ -99,7 +118,7 @@ const drv = { thr: 0, brk: 0, st: 0 };
 export function manualAction(dt: number): Action {
   const up = keys.KeyW || keys.ArrowUp, dn = keys.KeyS || keys.ArrowDown, l = keys.KeyA || keys.ArrowLeft, r = keys.KeyD || keys.ArrowRight;
   const appr = (v: number, t: number, rate: number) => (v < t ? Math.min(t, v + rate * dt) : Math.max(t, v - rate * dt));
-  drv.thr = appr(drv.thr, up ? 1 : 0, up ? 1.6 : 4); drv.brk = appr(drv.brk, dn ? 1 : 0, dn ? 3 : 6);
+  drv.thr = appr(drv.thr, up && veh.ignition ? 1 : 0, up ? 1.6 : 4); drv.brk = appr(drv.brk, dn ? 1 : 0, dn ? 3 : 6);
   if (keys.Space) drv.brk = 1;
   const kmh = ego.v * 3.6, lim = 1 - Math.min(kmh / 110, 1) * 0.7, dir = (l ? 1 : 0) - (r ? 1 : 0);
   if (dir) drv.st = appr(drv.st, dir * lim, Math.max(2.2 / (1 + kmh / 40), drv.st * dir < 0 ? 3.5 : 0));
@@ -130,7 +149,7 @@ function setCam(dt: number) {
 // ---------------- HUD, AI preview, radar ----------------
 const hud = document.getElementById("hud")!, aiCanvas = document.getElementById("ai") as HTMLCanvasElement;
 const aiCtx = aiCanvas.getContext("2d")!, radar = (document.getElementById("radar") as HTMLCanvasElement).getContext("2d")!;
-const msgEl = document.getElementById("msg")!, panel = document.getElementById("panel")!, banner = document.getElementById("banner")!, toastEl = document.getElementById("toast")!;
+const msgEl = document.getElementById("msg")!, banner = document.getElementById("banner")!, toastEl = document.getElementById("toast")!;
 const overlay = document.getElementById("overlay") as HTMLCanvasElement, ovCtx = overlay.getContext("2d")!;
 const fitOverlay = () => { overlay.width = innerWidth; overlay.height = innerHeight; }; fitOverlay(); addEventListener("resize", fitOverlay);
 function msg(t: string) { msgEl.textContent = t; msgEl.style.display = t ? "block" : "none"; }
@@ -164,7 +183,7 @@ async function aiTick(now: number) {
   lastAi = now; aiBusy = true;
   aiCam.mount(car.g); aiCam.render(scene); perf.ai.push(aiCam.lastMs);
   const pose = { x: ego.x, z: ego.z, h: ego.h, v: ego.v, steer: ego.steer }, t = simT, camWorld = aiCam.cam.matrixWorld.clone();
-  lidar.scan(ego.x, ego.z, ego.h, traffic.boxes()); perf.lidar.push(lidar.lastMs); drawRadar();
+  lidar.scan(ego.x, ego.z, ego.h, obstacles()); perf.lidar.push(lidar.lastMs); drawRadar();
   const cloud = Array.from(lidar.cloud, (v) => Math.round(v * 1e4) / 1e4);
   const mode = control.mode(), act = { ...lastAction }, d = { ...drv };
   try {
@@ -174,7 +193,11 @@ async function aiTick(now: number) {
     if (link?.ready && !aiPaused) {
       const [buf, bmp] = await Promise.all([blob.arrayBuffer(), createImageBitmap(blob)]);
       link.send({ seq: aiSeq, t, pose, lidar: cloud, mode, set_kmh: setKmh,
-        driver: { throttle: d.thr, brake: d.brk, steer: d.st, steer_cmd: act.steer, tb_cmd: act.throttleBrake } }, buf, camWorld, bmp);
+        driver: { throttle: d.thr, brake: d.brk, steer: d.st, steer_cmd: act.steer, tb_cmd: act.throttleBrake,
+          indicator_left: veh.indicator === "left", indicator_right: veh.indicator === "right" },
+        cmd: { turn: apEngaged ? veh.turnReq : null, stop: apEngaged && veh.stopReq },
+        vehicle: { ignition: veh.ignition, headlights: veh.headlights, camera: view === "fpv" ? "driver" : "chase", indicator: veh.indicator,
+          horn: veh.horn, recording: veh.recording } }, buf, camWorld, bmp);
     } else if (now - lastPreview > 200) { lastPreview = now; const bmp = await createImageBitmap(blob); aiCtx.drawImage(bmp, 0, 0, AI_W, AI_H); bmp.close(); }
   } finally { aiBusy = false; }
   for (const k of ["ai", "read", "enc", "lidar"] as const) if (perf[k].length > 200) perf[k].splice(0, 100);
@@ -185,20 +208,103 @@ let apEngaged = false, setKmh = 40, apNote = "", aebAssist = false;
 const SHORT: Record<string, string> = { COLLISION_RISK: "BRAKE!", AEB_ACTIVE: "AEB", RED_LIGHT: "RED LIGHT!", PEDESTRIAN: "PEDESTRIAN",
   OBSTACLE_AHEAD: "OBSTACLE", LANE_DEPARTURE: "LANE DEPART", PERCEPTION_DEGRADED: "AI DEGRADED", SIGNAL_UNKNOWN: "SIGNAL ?",
   SIGNAL_RED: "RED SIGNAL", SIGNAL_YELLOW: "AMBER", FORWARD_VEHICLE: "VEHICLE AHEAD", AI_LINK: "AI LINK LOST" };
-function engage() {
+function engage(): string | null {
   const r = link?.latest;
-  if (!link?.ready) { toast(link ? "Autopilot unavailable: AI backend not ready" : "Autopilot unavailable: AI link disabled (?ai=0)"); return; }
-  if (!r || link.age() > 500) { toast("Autopilot unavailable: no recent perception result"); return; }
-  if (!r.can_engage || !r.lane_ok) { toast("Autopilot unavailable: not in a mapped lane"); return; }
-  apEngaged = true; apNote = ""; toast("AUTOPILOT ENGAGED"); evalEvent("engage", "driver");
+  if (!veh.ignition) { toast("Autopilot unavailable: ignition off"); return "ignition off"; }
+  if (!link?.ready) { toast(link ? "Autopilot unavailable: AI backend not ready" : "Autopilot unavailable: AI link disabled (?ai=0)"); return "AI backend not ready"; }
+  if (!r || link.age() > 500) { toast("Autopilot unavailable: no recent perception result"); return "no recent perception result"; }
+  if (!r.can_engage || !r.lane_ok) { toast("Autopilot unavailable: not in a mapped lane"); return "not in a mapped lane"; }
+  apEngaged = true; apNote = ""; veh.stopReq = false; toast("AUTOPILOT ENGAGED"); evalEvent("engage", "driver"); logEvent("info", "AUTOPILOT", "Autopilot engaged");
+  return null;
 }
 function disengage(reason: string) {
   if (!apEngaged) return;
   apEngaged = false; drv.st = lastAction.steer; drv.thr = Math.max(lastAction.throttleBrake, 0);       // bumpless hand-back
+  if (veh.turnReq) { veh.turnReq = null; veh.indicator = null; }
   toast(reason === "driver" ? "Autopilot disengaged" : `Autopilot disengaged (${reason})`); evalEvent("disengage", reason);
+  logEvent(reason === "driver" || reason === "command" ? "info" : "warning", "MANUAL", `Autopilot disengaged (${reason})`);
+}
+
+// ---------------- vehicle state + reusable command interface (keyboard, HUD buttons, window.__avsim.command,
+// POST /api/three/command relayed over the AI link). Every path goes through command(): one set of rules. ----------------
+export const veh = { ignition: true, headlights: false, indicator: null as null | "left" | "right", horn: false,
+  turnReq: null as null | "left" | "right", stopReq: false, recording: false, manualStop: false, indicatorT: 0 };
+const events: HudEvent[] = [];
+function logEvent(level: "info" | "warning" | "critical", code: string, text: string, sendToBackend = true) {
+  events.unshift({ t: simT, level, code, text }); if (events.length > 60) events.length = 60;
+  if (sendToBackend) link?.sendText({ type: "event", t: Math.round(simT * 100) / 100, level, code, text });
+}
+let audio: AudioContext | null = null;
+function hornSound(seconds: number) {
+  try {
+    audio ??= new AudioContext(); void audio.resume();
+    const g = audio.createGain(); g.gain.value = 0.0; g.connect(audio.destination);
+    const t0 = audio.currentTime; g.gain.setTargetAtTime(0.16, t0, 0.01); g.gain.setTargetAtTime(0, t0 + seconds, 0.03);
+    for (const f of [415, 494]) { const o = audio.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.connect(g); o.start(t0); o.stop(t0 + seconds + 0.2); }
+  } catch { /* no audio device (headless) */ }
+}
+export function vehicleStatus() {
+  const r = link?.latest;
+  return { ignition: veh.ignition, mode: control.mode(), speed_kmh: Math.round(ego.v * 36) / 10, set_kmh: setKmh, camera: view === "fpv" ? "driver" : "chase",
+    headlights: veh.headlights, indicator: veh.indicator, turn: r?.turn ?? null, turn_request: veh.turnReq, controlled_stop: veh.stopReq,
+    recording: veh.recording, ai_link: link?.state ?? "off", alerts: (r?.alerts ?? []).map((a) => a.code) };
+}
+type CmdResult = { ok: boolean; message: string };
+export function command(name: string, args: Record<string, unknown> = {}, source = "api"): CmdResult {
+  const ok = (message: string): CmdResult => { logEvent("info", `CMD_${name.toUpperCase()}`, `${message} (${source})`); return { ok: true, message }; };
+  const no = (message: string): CmdResult => { toast(message); logEvent("warning", `CMD_${name.toUpperCase()}`, `Rejected: ${message} (${source})`); return { ok: false, message }; };
+  const onArg = (cur: boolean) => (typeof args.on === "boolean" ? args.on : !cur);
+  switch (name) {
+    case "ignition": {
+      const on = onArg(veh.ignition);
+      if (!on && ego.v > 1.5) return no("Ignition off refused while moving (stop first)");
+      if (!on) { disengage("ignition off"); veh.stopReq = false; }
+      veh.ignition = on; toast(on ? "Ignition ON" : "Ignition OFF"); return ok(on ? "ignition on" : "ignition off");
+    }
+    case "autopilot": { if (apEngaged) return ok("autopilot already engaged"); const why = engage(); return why ? no(`Autopilot unavailable: ${why}`) : ok("autopilot engaged"); }
+    case "manual": { if (!apEngaged) return ok("already manual"); disengage("command"); return ok("manual mode"); }
+    case "stop": {
+      veh.stopReq = true; veh.manualStop = !apEngaged; toast("Controlled stop"); return ok(apEngaged ? "controlled stop planned by the autopilot" : "assisted stop (manual)");
+    }
+    case "resume": { veh.stopReq = false; veh.manualStop = false; toast("Resume"); return ok("resumed"); }
+    case "set_speed": {
+      const k = Number(args.kmh); if (!Number.isFinite(k)) return no("set_speed needs kmh");
+      setKmh = Math.max(10, Math.min(50, Math.round(k))); toast(`Set speed ${setKmh} km/h`); return ok(`set speed ${setKmh} km/h`);
+    }
+    case "turn_left": case "turn_right": {
+      const dir = name === "turn_left" ? "left" : "right";
+      veh.indicator = dir; veh.indicatorT = simT;
+      if (!apEngaged) { toast(`Indicator ${dir}`); return ok(`indicator ${dir} (manual: driver steers)`); }
+      veh.turnReq = dir; toast(`Autopilot: ${dir} turn at the next junction`); return ok(`${dir} turn requested`);
+    }
+    case "cancel_turn": { veh.turnReq = null; veh.indicator = null; toast("Turn cancelled"); return ok("turn cancelled"); }
+    case "horn": {
+      const sec = Math.min(3, Math.max(0.1, Number(args.duration_s ?? 0.6)));
+      veh.horn = true; hornSound(sec); setTimeout(() => { veh.horn = false; }, sec * 1000); return ok(`horn ${sec.toFixed(1)} s`);
+    }
+    case "headlights": {
+      veh.headlights = onArg(veh.headlights);
+      for (const b of beams) b.intensity = veh.headlights ? 60 : 0;
+      car.head.color.setRGB(veh.headlights ? 3 : 1.5, veh.headlights ? 2.8 : 1.35, veh.headlights ? 2.4 : 1.1);
+      return ok(veh.headlights ? "headlights on" : "headlights off");
+    }
+    case "camera": {
+      const v = String(args.view ?? "next");
+      view = v === "driver" ? "fpv" : v === "chase" ? "chase" : view === "fpv" ? "chase" : "fpv";
+      return ok(`camera ${view === "fpv" ? "driver" : "chase"}`);
+    }
+    case "record": {
+      if (!link?.ready) return no("Recording needs the AI backend");
+      const on = onArg(veh.recording); link.sendText({ type: "record", on }); veh.recording = on;
+      toast(on ? "Recording started" : "Recording stopped"); return ok(on ? "recording started" : "recording stopped");
+    }
+    case "status": return { ok: true, message: JSON.stringify(vehicleStatus()) };
+    default: return no(`Unknown command ${name}`);
+  }
 }
 function autoAction(dt: number): Action {
   const man = manualAction(dt);
+  if (!veh.ignition) { disengage("ignition off"); return man; }
   if (keys.KeyS || keys.ArrowDown || keys.Space) { disengage("brake override"); return man; }
   if (keys.KeyA || keys.KeyD || keys.ArrowLeft || keys.ArrowRight) { disengage("steering override"); return man; }
   const r = link?.latest, age = link ? link.age() : Infinity;
@@ -238,6 +344,12 @@ function manualWithAssist(dt: number): Action {
   else if (aebHold && a.throttleBrake <= 0) aebHold = false;
   aebAssist = req || aebHold;
   if (aebAssist) a.throttleBrake = -1;
+  // commanded controlled stop in MANUAL: 2.25 m/s^2 assisted stop, then hold; the accelerator releases it
+  if (veh.stopReq && veh.manualStop) {
+    if (keys.KeyW || keys.ArrowUp) { veh.stopReq = false; veh.manualStop = false; logEvent("info", "STOP_RELEASED", "Controlled stop released by the driver"); }
+    else a.throttleBrake = Math.min(a.throttleBrake, ego.v > 0.2 ? -0.25 : -0.6);
+  }
+  if (!veh.ignition) a.throttleBrake = Math.min(a.throttleBrake, ego.v > 0.2 ? 0 : -0.6);     // engine off: no drive, parking brake
   return a;
 }
 
@@ -254,13 +366,18 @@ function frame(now: number) {
   const tf = performance.now();
   if (!paused && !capturing) {
     simT += dt;
-    traffic.step(dt, simT, { x: ego.x, z: ego.z, L: ego.L });
+    peds.step(dt, simT, ego, freeCam ? freeCam.t : cam.position);
+    traffic.step(dt, simT, { x: ego.x, z: ego.z, L: ego.L }, peds.peds.filter((p) => p.active));
     if (link?.latest !== replySeen) { replySeen = link?.latest; replyOdo = odo - ego.v * 0.07; }   // pose ~ capture time
     if (!crashed) {
       lastAction = control.source(dt);
-      const hit = ego.step(dt, lastAction, traffic.boxes()); odo += ego.v * dt;
-      if (hit && hit.speed > 0.5) evalEvent("collision", `${hit.kind}${hit.id != null ? " " + hit.id : ""} at ${(hit.speed * 3.6).toFixed(1)} km/h`);
-      if (hit && hit.kind === "vehicle" && hit.speed > 0.5) { crashed = true; disengage("collision"); msg("COLLISION"); setTimeout(() => { crashed = false; msg(""); }, 2500); }
+      const hit = ego.step(dt, lastAction, obstacles()); odo += ego.v * dt;
+      if (hit && hit.speed > 0.5) {
+        evalEvent("collision", `${hit.kind}${hit.id != null ? " " + hit.id : ""} at ${(hit.speed * 3.6).toFixed(1)} km/h`);
+        logEvent("critical", "COLLISION", `Collision with ${hit.kind} at ${(hit.speed * 3.6).toFixed(1)} km/h`);
+      }
+      if (hit && (hit.kind === "vehicle" || hit.kind === "pedestrian") && hit.speed > 0.5) { crashed = true; disengage("collision"); msg("COLLISION"); setTimeout(() => { crashed = false; msg(""); }, 2500); }
+      if (veh.indicator && !apEngaged && !veh.turnReq && simT - veh.indicatorT > 20) veh.indicator = null;     // manual indicator self-cancel
       evalTrack();
     }
     world.paintSignals(simT);
@@ -306,7 +423,7 @@ function frame(now: number) {
       `LiDAR 720 rays @20Hz: ${med(perf.lidar).toFixed(2)} ms   mirrors ${med(perf.mirror).toFixed(1)} ms/frame   JS heap ${mem ? (mem.usedJSHeapSize / 2 ** 20).toFixed(0) + " MB" : "n/a"}`,
       `speed ${(ego.v * 3.6).toFixed(0)} km/h   steer ${(ego.steer * 57.3).toFixed(1)} deg   lane ${lane ? lane.id : "-"}   traffic ${traffic.cars.length}`,
       `AI link ${link ? link.state : "off"}: sent ${link?.sent ?? 0} · replies ${link?.recv ?? 0} · skipped ${link?.dropped ?? 0} · round trip ${med(link?.rtt ?? []).toFixed(0)} ms`,
-      `W/S/A/D drive · Space brake · Tab autopilot · +/- set speed · C camera · Backspace restart · P pause`,
+      `W/S/A/D drive · Space brake · Tab autopilot · Q/E turn left/right · X stop/resume · +/- set speed · I ignition · H horn · L lights · C camera · R record · P pause`,
     ].join("\n");
   }
 }
@@ -314,14 +431,35 @@ requestAnimationFrame(frame);
 
 // ---------------- AI state -> cockpit, panel, banner ----------------
 if (link) {
+  let alertSeen = new Set<string>(), turnSeen = "";
   link.onReply = (r, rec) => {
     drawAIWindow(aiCtx, r, rec);
     if (apEngaged && !r.can_engage) disengage("lane not recognised");
+    const ts = r.turn;
+    if (ts && veh.turnReq && ts.direction === veh.turnReq && ["done", "rejected", "cancelled"].includes(ts.state)) {
+      if (ts.state !== "done") toast(`Turn ${ts.state}: ${ts.reason}`);
+      veh.turnReq = null; veh.indicator = null;
+    }
+    const tk = ts ? `${ts.state}|${ts.reason}` : "";
+    if (ts && tk !== turnSeen && ts.state !== "idle") logEvent(ts.state === "rejected" ? "warning" : "info", `TURN_${ts.state.toUpperCase()}`, `${ts.direction} turn ${ts.state}${ts.reason ? ": " + ts.reason : ""}`, false);
+    turnSeen = tk;
+    const now = new Set(r.alerts.filter((a) => a.level !== "info").map((a) => a.code));
+    for (const a of r.alerts) if (a.level !== "info" && !alertSeen.has(a.code)) logEvent(a.level, a.code, a.text, false);
+    alertSeen = now;
     evalReply(r);
+  };
+  link.onMessage = (m) => {
+    if (m.type === "command") {
+      const res = command(String(m.command), (m.args as Record<string, unknown>) ?? {}, String(m.source ?? "api"));
+      link.sendText({ type: "command_result", id: m.id, ok: res.ok, message: res.message, state: vehicleStatus() });
+    } else if (m.type === "recording") {
+      veh.recording = !!m.on && !!(m.status as Record<string, unknown> | null)?.active;
+      const st = m.status as Record<string, unknown> | null;
+      if (!m.on && st && st.id) logEvent("info", "RECORDING_SAVED", `Saved recordings/${st.id} (${st.video_frames_written} frames)`, false);
+    }
   };
   link.connect();
 }
-const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 function updateAIState() {
   const r = link?.latest ?? null, age = link ? link.age() : Infinity, stale = age > 300;
   const alerts = r && !stale ? [...r.alerts] : [];
@@ -337,24 +475,52 @@ function updateAIState() {
   if (crit) { banner.textContent = crit.text.toUpperCase(); banner.style.background = "rgba(255,59,48,.92)"; banner.style.color = "#fff"; }
   const dcs = (r?.decision ?? {}) as Record<string, number | string | boolean | null>;
   const sig = r?.signal, lead = r?.objects.find((o) => o.id === r.lead_id);
-  const lvlCol = { critical: "rgba(255,59,48,.85)", warning: "rgba(245,166,35,.85)", info: "rgba(61,214,245,.22)" };
-  panel.innerHTML = [
-    `<div class="mode" style="color:${apEngaged ? "#3dd6f5" : "#e8ecf1"}">${apEngaged ? "AUTOPILOT" : "MANUAL"}</div>`,
-    `<div><span class="k">AI link</span> ${link ? esc(link.state) : "off"}${link?.state === "ready" ? ` · ${esc(String(link.info.model_file ?? ""))} · ${esc(String(link.info.device ?? ""))}` : link?.error ? " · " + esc(link.error) : ""}</div>`,
-    r ? `<div><span class="k">Perception</span> ${p?.fps ?? 0} FPS · infer ${p?.inference_ms ?? "-"} ms · age ${r.perception_age_s != null ? (r.perception_age_s * 1000).toFixed(0) : "-"} ms · RTT ${med(link!.rtt).toFixed(0)} ms</div>` : "",
-    r ? `<div><span class="k">Objects</span> ${r.objects.filter((o) => o.source !== "lidar").length} camera/fused · ${r.objects.filter((o) => o.source === "lidar").length} LiDAR-only</div>` : "",
-    apEngaged && r?.decision ? `<div><span class="k">Planner</span> ${esc(String(dcs.state))} · ${esc(String(dcs.reason))} · target ${Number(dcs.target_kmh).toFixed(0)} km/h · set ${setKmh}</div>` : `<div><span class="k">Set speed</span> ${setKmh} km/h (Tab to engage)</div>`,
-    lead ? `<div><span class="k">Lead</span> ${esc(lead.class ?? "LiDAR obstacle")} ${lead.range_m?.toFixed(1)} m${lead.ttc_s != null ? ` · TTC ${lead.ttc_s.toFixed(1)} s` : ""}${lead.speed_mps != null ? ` · ${(lead.speed_mps * 3.6).toFixed(0)} km/h` : ""}</div>` : "",
-    sig?.active ? `<div><span class="k">Signal</span> <b style="color:${SIG_COL[sig.state ?? "unknown"]}">${esc((sig.state ?? "?").toUpperCase())}</b> (camera) · ${sig.distance_m?.toFixed(0)} m · ${esc(sig.decision)}${sig.reason ? " · " + esc(sig.reason) : ""}</div>` : "",
-    r?.lane ? `<div><span class="k">Lane</span> ${esc(String(r.lane.lane_id))} · offset ${Number(r.lane.lateral_offset_m).toFixed(2)} m${r.lane.is_curve ? " · curve" : ""}</div>` : "",
-    ...alerts.slice(0, 4).map((a) => `<div class="al" style="background:${lvlCol[a.level]}">${esc(a.text)}</div>`),
-  ].join("");
+  const cam = r ? r.objects.filter((o) => o.source !== "lidar") : [];
+  hudUpdate({
+    mode: control.mode(), ignition: veh.ignition, speedKmh: ego.v * 3.6, setKmh, gear: !veh.ignition ? "OFF" : ego.v > 0.2 || lastAction.throttleBrake > 0 ? "D" : "P",
+    headlights: veh.headlights, indicator: veh.indicator, horn: veh.horn, camera: view === "fpv" ? "driver" : "chase",
+    recording: r?.recording ?? { active: veh.recording }, controlledStop: veh.stopReq, turn: r?.turn ?? null, turnReq: veh.turnReq,
+    ai: { link: link ? link.state : "off", detail: link?.state === "ready" ? `${String(link.info.model_file ?? "")} · ${String(link.info.device ?? "")}` : link?.error ?? "",
+      fps: p?.fps ?? 0, inferMs: p?.inference_ms ?? null, ageMs: r?.perception_age_s != null ? Math.round(r.perception_age_s * 1000) : null,
+      rttMs: med(link?.rtt ?? []), camera: cam.length, lidarOnly: r ? r.objects.length - cam.length : 0,
+      persons: cam.filter((o) => o.class === "person").length, vehicles: cam.filter((o) => o.category === "VEHICLE").length },
+    planner: apEngaged && r?.decision ? { state: String(dcs.state), reason: String(dcs.reason), targetKmh: Number(dcs.target_kmh) } : null,
+    lead: lead ? `${lead.class ?? "LiDAR obstacle"} ${lead.range_m?.toFixed(1)} m${lead.ttc_s != null ? ` · TTC ${lead.ttc_s.toFixed(1)} s` : ""}${lead.speed_mps != null ? ` · ${(lead.speed_mps * 3.6).toFixed(0)} km/h` : ""}` : null,
+    signal: sig?.active ? { state: sig.state ?? "unknown", distance: sig.distance_m ?? 0, decision: sig.decision, reason: sig.reason ?? "" } : null,
+    lane: r?.lane ? `${String(r.lane.lane_id)} · offset ${Number(r.lane.lateral_offset_m).toFixed(2)} m${r.lane.is_curve ? " · curve" : ""}` : null,
+    alerts, events, simT,
+  });
 }
+const hudUpdate = mountHud(document.getElementById("hudroot")!, command);
 
 // ---------------- evaluation log (SCORING ONLY: ground truth below never reaches the AI stack) ----------------
 interface EvalRow { t: number; x: number; z: number; h: number; v: number; mode: string; steer: number; tb: number; off: number | null; laneId: string | null;
   gap: number | null; gapId: number | null; state: string | null; reason: string | null; target: number | null; lead: number | null; sig: string | null; sigGt: string | null;
-  sigD: number | null; alerts: string[]; age: number | null; rtt: number | null; leadObj: string | null }
+  sigD: number | null; alerts: string[]; age: number | null; rtt: number | null; leadObj: string | null;
+  pedGap: number | null; pedVis: number; pedDet: number; turn: string | null; cstop: boolean; ind: string | null }
+// approximate pedestrian detection recall (scoring only): GT pedestrians within 40 m projected into the analysed frame
+const projCam = new THREE.PerspectiveCamera();
+function pedRecall(r: AIReply): [number, number] {
+  const rec = link?.rec(r.det_seq); if (!rec) return [0, 0];
+  projCam.projectionMatrix.copy(aiCam.cam.projectionMatrix); projCam.projectionMatrixInverse.copy(aiCam.cam.projectionMatrixInverse);
+  projCam.matrixWorld.copy(rec.camWorld); projCam.matrixWorldInverse.copy(rec.camWorld).invert();
+  const persons = r.raw.filter((d) => d.class === "person").map((d) => d.bbox);
+  let vis = 0, hit = 0;
+  for (const p of peds.peds) {
+    if (!p.active || Math.hypot(p.x - rec.pose.x, p.z - rec.pose.z) > 40) continue;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, behind = false;
+    for (const dx of [-0.3, 0.3]) for (const dz of [-0.3, 0.3]) for (const y of [0, 1.7]) {
+      const q = new THREE.Vector3(p.x + dx, y, p.z + dz).project(projCam); if (q.z > 1) behind = true;
+      const u = ((q.x + 1) / 2) * AI_W, w = ((1 - q.y) / 2) * AI_H; x0 = Math.min(x0, u); y0 = Math.min(y0, w); x1 = Math.max(x1, u); y1 = Math.max(y1, w);
+    }
+    if (behind || x0 < 0 || x1 > AI_W || y0 < 0 || y1 > AI_H || y1 - y0 < 20) continue;
+    vis++;
+    const iou = (b: number[]) => { const ix = Math.max(0, Math.min(x1, b[2]) - Math.max(x0, b[0])), iy = Math.max(0, Math.min(y1, b[3]) - Math.max(y0, b[1]));
+      const i = ix * iy; return i / ((x1 - x0) * (y1 - y0) + (b[2] - b[0]) * (b[3] - b[1]) - i); };
+    if (persons.some((b) => iou(b) >= 0.3)) hit++;
+  }
+  return [vis, hit];
+}
 let evalRows: EvalRow[] = [], evalEvents: { t: number; kind: string; detail: string }[] = [];
 let prevLane: { lane: Lane; s: number } | null = null;
 function evalEvent(kind: string, detail: string) { evalEvents.push({ t: simT, kind, detail }); }
@@ -390,7 +556,14 @@ function evalReply(r: AIReply) {
     gap, gapId, state: (d.state as string) ?? null, reason: (d.reason as string) ?? null, target: (d.target_kmh as number) ?? null, lead: (d.lead_range_m as number) ?? null,
     sig: r.signal?.active ? r.signal.state : null, sigGt, sigD: r.signal?.distance_m ?? null, alerts: r.alerts.map((a) => a.code), age: r.perception_age_s,
     rtt: link?.rtt.length ? link.rtt[link.rtt.length - 1] : null,
-    leadObj: (() => { const o = r.objects.find((q) => q.id === r.lead_id); return o ? `${o.source}:${o.class ?? "-"}:${o.zone} x=${o.x} y=${o.y} conf=${o.confidence}` : null; })() });
+    leadObj: (() => { const o = r.objects.find((q) => q.id === r.lead_id); return o ? `${o.source}:${o.class ?? "-"}:${o.zone} x=${o.x} y=${o.y} conf=${o.confidence}` : null; })(),
+    pedGap: (() => {       // GT bumper gap to the nearest pedestrian inside the car's corridor ahead (|lateral| < 1.6 m)
+      let g: number | null = null; const fx = Math.cos(ego.h), fz = -Math.sin(ego.h);
+      for (const p of peds.peds) { if (!p.active) continue; const dx = p.x - ego.x, dz = p.z - ego.z, a = dx * fx + dz * fz, lat = Math.abs(-dx * fz + dz * fx);
+        if (a > 0 && lat < 1.6) { const q = a - ego.L / 2 - 0.25; if (g === null || q < g) g = q; } }
+      return g; })(),
+    ...(() => { const [v, h] = pedRecall(r); return { pedVis: v, pedDet: h }; })(),
+    turn: r.turn ? `${r.turn.direction ?? ""}:${r.turn.state}${r.turn.yielding ? ":yield" : ""}` : null, cstop: veh.stopReq, ind: veh.indicator });
 }
 function evalLog(clear = true) { const out = { rows: evalRows, events: evalEvents }; if (clear) { evalRows = []; evalEvents = []; } return out; }
 
@@ -398,6 +571,8 @@ function evalLog(clear = true) { const out = { rows: evalRows, events: evalEvent
 function scenario(name: string, autopilot = true) {
   disengage("scenario"); freeCam = null; paused = false; crashed = false; msg("");
   for (const c of traffic.cars) { c.visible = true; c.parked = false; }
+  peds.setAll(true);
+  Object.assign(veh, { ignition: true, turnReq: null, indicator: null, stopReq: false, manualStop: false });
   const hideAll = () => { for (const c of traffic.cars) c.visible = false; };
   const L = (id: string) => allLanes.find((l) => l.id === id)!;
   let lane = START, s = 40;
@@ -411,6 +586,21 @@ function scenario(name: string, autopilot = true) {
   else if (name === "curve_traffic") { lane = L("EW0+1"); s = 425; }
   else if (name === "traffic") { lane = START; s = 40; }
   else if (name === "manual") { lane = START; s = 40; autopilot = false; }
+  else if (["ped_cross", "ped_dart", "ped_manual", "ped_kerb"].includes(name)) {
+    // one pedestrian on the near-side (left) footpath 70 m ahead; crosses all four lanes when the car is `trig` m away
+    hideAll(); peds.setAll(false); lane = L("EW0+1"); s = 135;
+    const px = lanePoint(lane, s + 70).x, trig = name === "ped_dart" ? 24 : 38;
+    peds.script(0, { x0: px, z0: name === "ped_kerb" ? -8.1 : -9.5, dx: 0, dz: 1, dist: name === "ped_kerb" ? 0 : 19, speed: name === "ped_dart" ? 1.8 : 1.4,
+      // manual: the driver may be much faster than the autopilot, so the walk starts 4 s before arrival (physically avoidable)
+      trigger: (e) => name !== "ped_kerb" && px - e.x < (name === "ped_manual" ? Math.max(trig, ego.v * 4) : trig) });
+    if (name === "ped_manual") autopilot = false;
+  }
+  else if (name === "peds") { hideAll(); lane = START; s = 40; }
+  else if (name === "turn_left") { hideAll(); lane = L("EW0+1"); s = 40; }
+  else if (name === "turn_left_lc") { hideAll(); lane = L("EW0+0"); s = 40; }
+  else if (name === "turn_right") { hideAll(); lane = L("EW0+0"); s = 40; }
+  else if (name === "turn_right_traffic") { lane = L("EW0+0"); s = 40; }
+  else if (name === "turn_left_traffic") { lane = L("EW0+1"); s = 40; }
   spawn(lane, s); traffic.sync(cam.position, 1e9);
   link?.reset(); evalRows = []; evalEvents = []; prevLane = null;
   if (autopilot) { const t0 = performance.now(); const tryEngage = () => { if (link?.latest && link.age() < 300 && link.latest.can_engage) engage(); else if (performance.now() - t0 < 8000) setTimeout(tryEngage, 100); }; setTimeout(tryEngage, 400); }
@@ -560,6 +750,8 @@ function showroom(first: number, n: number, angle = 0.6) {
 
 declare global { interface Window { __avsim: unknown } }
 window.__avsim = { captureFrame, stats, resetTraffic, keys, showroom, modelCount: () => fleet.models.length, scenario, evalLog,
+  command: (name: string, args?: Record<string, unknown>) => command(name, args ?? {}, "test"), status: vehicleStatus, events: () => events.slice(),
+  pedCount: () => peds.peds.filter((p) => p.active).length,
   ai: () => ({ state: link?.state ?? "off", info: link?.info ?? {}, error: link?.error ?? "", latest: link?.latest ?? null, autopilot: apEngaged, setKmh, sent: link?.sent ?? 0, recv: link?.recv ?? 0, dropped: link?.dropped ?? 0, rtt: med(link?.rtt ?? []) }),
   engage, disengage: () => disengage("driver"), setSpeed: (k: number) => { setKmh = k; }, aiPause: (on: boolean) => { aiPaused = on; },
   freeView: (p: number[] | null, tg?: number[]) => { freeCam = p ? { p: new THREE.Vector3(p[0], p[1], p[2]), t: new THREE.Vector3(tg![0], tg![1], tg![2]) } : null; }, setView: (v: "fpv" | "chase") => { view = v; },

@@ -19,6 +19,8 @@ export interface AIReply {
   objects: AIObject[]; lead_id: string | null; alerts: AIAlert[]; decision: Record<string, unknown> | null;
   signal: { active: boolean; state: string | null; frame_state?: string; decision: string; reason?: string; distance_m?: number; heads?: { bbox: number[]; state: string }[] } | null;
   lane: Record<string, unknown> | null; path: number[][]; set_kmh: number; model: string;
+  turn?: { state: string; direction: string | null; reason: string; yielding: boolean; junction: number[] | null };
+  controlled_stop?: boolean; recording?: { active: boolean; id?: string; elapsed_s?: number };
   perception: { fps: number; inference_ms: number | null; end_to_end_ms: number | null; device: string | null } | null;
   timing_ms: Record<string, number>;
 }
@@ -39,6 +41,7 @@ export class AILink {
   private inflight: number | null = null; private inflightWall = 0;
   rtt: number[] = []; sent = 0; recv = 0; dropped = 0;
   onReply: ((r: AIReply, rec: FrameRec | undefined) => void) | null = null;
+  onMessage: ((m: Record<string, unknown>) => void) | null = null;     // relayed commands, recording status
 
   constructor(private url: string, private hello: () => Record<string, unknown>) {}
 
@@ -50,7 +53,7 @@ export class AILink {
       const m = JSON.parse(ev.data as string);
       if (m.type === "status") { this.state = m.state === "ready" ? "ready" : m.state === "error" ? "error" : "loading"; this.info = m; if (m.state === "error") this.error = m.text; return; }
       if (m.type === "error") { this.error = m.text; this.inflight = null; return; }
-      if (m.type !== "ai") return;
+      if (m.type !== "ai") { this.onMessage?.(m); return; }
       const r = m as AIReply, rec = this.recs.get(r.seq);
       if (rec) { this.rtt.push(performance.now() - rec.sentWall); if (this.rtt.length > 100) this.rtt.splice(0, 50); }
       this.inflight = null; this.latest = r; this.latestWall = performance.now(); this.recv++;
@@ -77,6 +80,7 @@ export class AILink {
     for (const k of [...this.recs.keys()]) if (k < meta.seq - 8) { this.recs.get(k)!.bitmap?.close(); this.recs.delete(k); }
     return true;
   }
+  sendText(obj: Record<string, unknown>) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(obj)); }
   reset() { if (this.ready) this.ws!.send(JSON.stringify({ type: "reset" })); this.latest = null; this.latestWall = 0; }
   rec(seq: number | null | undefined) { return seq == null ? undefined : this.recs.get(seq); }
 }
