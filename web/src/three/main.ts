@@ -7,10 +7,10 @@ import { Sky } from "three/examples/jsm/objects/Sky.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { makeMaterials, setSeed, rnd } from "./kit";
 import { buildCar } from "./petalCar";
-import { buildWorld, lanes, allLanes, laneAt, lanePoint, laneLocal, laneHeading, signals, signalState, stopLines, mapJson, ROADS, type Lane } from "./street";
+import { buildWorld, lanes, allLanes, laneAt, lanePoint, laneLocal, laneHeading, signals, signalState, stopLines, mapJson, ROADS, onRoad, inIntersection, type Lane } from "./street";
 import { Traffic, pickType, PAINTS } from "./traffic";
 import { GlbFleet } from "./fleet";
-import { EgoDynamics, type Action, type Gear } from "./dynamics";
+import { EgoDynamics, obbOverlap, type Action, type Gear } from "./dynamics";
 import { AICamera, Lidar, EGO_LAYER, idColor, decodeId, AI_W, AI_H, AI_HFOV, AI_VFOV } from "./sensors";
 import { AILink, drawAIWindow, drawOverlay, drawRadarObjects, type AIReply } from "./ailink";
 import { WB } from "./petalCar";
@@ -190,7 +190,7 @@ async function aiTick(now: number) {
   if (aiBusy || now - lastAi < 50) return;
   lastAi = now; aiBusy = true;
   aiCam.mount(car.g); aiCam.render(scene); perf.ai.push(aiCam.lastMs);
-  const pose = { x: ego.x, z: ego.z, h: ego.h, v: ego.v, steer: ego.steer }, t = simT, camWorld = aiCam.cam.matrixWorld.clone();
+  const pose = { x: ego.x, z: ego.z, h: ego.h, v: ego.v, steer: ego.steer }, t = simT, camWorld = aiCam.cam.matrixWorld.clone(), odoCap = odo;
   lidar.scan(ego.x, ego.z, ego.h, obstacles()); perf.lidar.push(lidar.lastMs); drawRadar();
   const cloud = Array.from(lidar.cloud, (v) => Math.round(v * 1e4) / 1e4);
   const mode = control.mode(), act = { ...lastAction }, d = { ...drv };
@@ -198,6 +198,7 @@ async function aiTick(now: number) {
     const px = await aiCam.read(); perf.read.push(aiCam.lastReadMs);
     const t0 = performance.now(); const blob = await aiCam.jpeg(px); perf.enc.push(performance.now() - t0); perf.jpegKB = blob.size / 1024;
     aiSeq++;
+    capOdo.set(aiSeq, odoCap); capOdo.delete(aiSeq - 40);        // odometer when this packet's LiDAR scan was taken
     if (link?.ready && !aiPaused) {
       const [buf, bmp] = await Promise.all([blob.arrayBuffer(), createImageBitmap(blob)]);
       link.send({ seq: aiSeq, t, pose, lidar: cloud, mode, set_kmh: setKmh,
@@ -346,6 +347,7 @@ function autoAction(dt: number): Action {
   // accelerator override: only for normal forward lane driving (never during a recovery manoeuvre or in reverse)
   if ((keys.KeyW || keys.ArrowUp) && man.throttleBrake > a.throttleBrake && !aeb && !recovering && ego.gear === "D") a.throttleBrake = man.throttleBrake;
   // gear requested by the autopilot (D, or R during a recovery manoeuvre): brake to a standstill, then shift
+  if (rearBrakeLocal()) a.throttleBrake = -1;              // recovery reversing: same rear safety net
   const want: Gear = r?.action?.gear ?? "D";
   if (want !== ego.gear && r?.action && age <= 1000) {
     a.throttleBrake = Math.min(a.throttleBrake, -0.6);
@@ -354,6 +356,7 @@ function autoAction(dt: number): Action {
   return a;
 }
 let replySeen: unknown = null, replyOdo = 0;
+const capOdo = new Map<number, number>();
 /** Remaining distance (m) to the nearest stop point in the last AI result, or null. */
 function staleStopDistance(): number | null {
   const r = link?.latest; if (!r) return null;
@@ -363,12 +366,21 @@ function staleStopDistance(): number | null {
   if (lead?.range_m != null) ds.push(lead.range_m - 6.0);
   return ds.length ? Math.min(...ds) - (odo - replyOdo) : null;
 }
+/** Rear AEB at frame rate: the last LiDAR rear clearance minus the distance reversed since that scan was taken
+ * (own odometry), against the stopping distance at 5 m/s^2 plus 0.45 m. Covers the link round trip, which the
+ * backend's per-packet check cannot see under load. */
+function rearBrakeLocal(): boolean {
+  const r = link?.latest;
+  if (ego.gear !== "R" || ego.v > -0.15 || r?.rear?.clear_m == null || !link || link.age() > 1000) return false;
+  const back = -ego.v, clearNow = r.rear.clear_m - (odo - replyOdo);
+  return clearNow < (back * back) / 10 + 0.45 + back * 0.05;
+}
 let aebHold = false;
 function manualWithAssist(dt: number): Action {
   const a = manualAction(dt);
   const fresh = !!link && link.age() < 300;
   const front = !!(link?.latest?.manual_aeb && fresh && ego.gear === "D");
-  const rear = !!(link?.latest?.rear?.brake && fresh && ego.gear === "R");   // LiDAR rear-obstacle braking while reversing
+  const rear = (!!(link?.latest?.rear?.brake && fresh) || rearBrakeLocal()) && ego.gear === "R";   // LiDAR rear-obstacle braking while reversing
   const req = front || rear;
   // AEB assist overrides the driver (imminent collision only). After an AEB stop the brake is held until the
   // driver lifts off the accelerator, so a pedal still pressed from before cannot creep the car into the obstacle.
@@ -389,6 +401,7 @@ function manualWithAssist(dt: number): Action {
 export let simT = 0;
 let ovDirty = true;
 let last = performance.now(), lastDash = 0, crashed = false, odo = 0;
+let struckBy = new Set<number>();
 export const control: { source: (dt: number) => Action; mode: () => "MANUAL" | "AUTOPILOT"; accSetKmh: number | null;
   alert: string | null; alertLevel: 0 | 1 | 2; aiStatus: string } =
   { source: (dt) => (apEngaged ? autoAction(dt) : manualWithAssist(dt)), mode: () => (apEngaged ? "AUTOPILOT" : "MANUAL"), accSetKmh: null, alert: null, alertLevel: 0, aiStatus: "AI camera 20 Hz · LiDAR 720 rays" };
@@ -400,8 +413,24 @@ function frame(now: number) {
   if (!paused && !capturing) {
     simT += dt;
     peds.step(dt, simT, ego, freeCam ? freeCam.t : cam.position);
-    traffic.step(dt, simT, { x: ego.x, z: ego.z, L: ego.L }, peds.peds.filter((p) => p.active));
-    if (link?.latest !== replySeen) { replySeen = link?.latest; replyOdo = odo - Math.abs(ego.v) * 0.07; }   // pose ~ capture time
+    traffic.step(dt, simT, { x: ego.x, z: ego.z, h: ego.h, L: ego.L, W: ego.W, v: ego.v }, peds.peds.filter((p) => p.active));
+    // a traffic vehicle driving into the (possibly stationary) player's car is a collision too
+    const struck = new Set<number>();
+    for (const c of traffic.cars) {
+      if (!c.visible || Math.abs(c.x - ego.x) > 12 || Math.abs(c.z - ego.z) > 12) continue;
+      if (!obbOverlap(ego.x, ego.z, ego.h, ego.L / 2, ego.W / 2, c.x, c.z, c.h, c.L / 2, c.W / 2)) continue;
+      struck.add(c.id);
+      if (!struckBy.has(c.id) && c.v > 0.5) {
+        evalEvent("collision", `struck by vehicle ${c.id} at ${(c.v * 3.6).toFixed(1)} km/h`);
+        logEvent("critical", "COLLISION", `Struck by a ${c.type.replace("_", " ")} at ${(c.v * 3.6).toFixed(1)} km/h`);
+        if (apEngaged) disengage("collision");
+      }
+    }
+    struckBy = struck;
+    if (link?.latest !== replySeen) {                    // odometer at the reply's capture time (one round trip ago)
+      replySeen = link?.latest; const rt = link?.rtt.length ? link.rtt[link.rtt.length - 1] / 1000 : 0.07;
+      replyOdo = capOdo.get(link?.latest?.seq ?? -1) ?? odo - Math.abs(ego.v) * Math.min(rt, 0.6);
+    }
     if (!crashed) {
       lastAction = control.source(dt);
       const hit = ego.step(dt, lastAction, obstacles()); odo += Math.abs(ego.v) * dt;
@@ -654,7 +683,7 @@ function scenario(name: string, autopilot = true) {
   };
   const P = (id: string, ps: number, off = 0) => lanePoint(L(id), ps, off);
   if (name.startsWith("rec_") || name.startsWith("reverse")) {
-    if (!name.endsWith("_traffic")) hideAll();
+    if (!name.endsWith("_traffic") && !name.startsWith("rec_stress")) hideAll();
     lane = L("EW0+1"); s = 135;
     const p0 = P("EW0+1", 135);                                   // eastbound kerb lane, z = -5.25
     if (name === "rec_angle") pose = [p0.x, p0.y + 2.6, -0.62];                       // straddling the lane line, 35 deg off
@@ -666,7 +695,31 @@ function scenario(name: string, autopilot = true) {
       pose = [p0.x, p0.y, Math.PI]; park("EW0+1", 135 + 4.6); park("EW0+1", 135 - 4.6); park("EW0+0", 135);
     } else if (name === "reverse_manual") { autopilot = false; park("EW0+1", 135 - 14); }   // reverse towards a parked car
   }
+  // randomised recovery stress test in live traffic: rec_stress<N> = a seeded bad pose (wrong way, across the road,
+  // angled, straddling lanes) somewhere on the grid between junctions, with the normal traffic fleet running
+  let clearAround: [number, number] | null = null;
+  const stress = /^rec_stress(\d+)$/.exec(name);
+  if (stress) {
+    setSeed(700 + Number(stress[1]));
+    for (let tries = 0; tries < 200; tries++) {
+      const ln = lanes[Math.floor(rnd() * lanes.length)], ls = 20 + rnd() * (ln.length - 40);
+      const p = lanePoint(ln, ls, (rnd() - 0.5) * 4.5);
+      const kinds = [Math.PI, Math.PI / 2, -Math.PI / 2, 0.75, -0.75, 2.3, -2.3, Math.PI + 0.4];
+      const hh = ln.heading + kinds[Math.floor(rnd() * kinds.length)] + (rnd() - 0.5) * 0.3;
+      const fx = Math.cos(hh), fz = -Math.sin(hh);
+      const ok = [[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([a, b]) => {
+        const cx = p.x + fx * a * 2.12 + fz * b * 0.89, cz = p.y + fz * a * 2.12 - fx * b * 0.89;
+        return onRoad(cx, cz) && !inIntersection(cx, cz, 4);
+      }) && Math.hypot(p.x, p.y) < 175;
+      if (!ok) continue;
+      lane = ln; s = ls; pose = [p.x, p.y, hh]; clearAround = [p.x, p.y]; break;
+    }
+  }
   spawn(lane, s); traffic.sync(cam.position, 1e9);
+  if (clearAround) for (const c of traffic.cars) {       // the start itself is collision-free: move cars off the pose
+    if (Math.hypot(c.x - clearAround[0], c.z - clearAround[1]) < 12) c.s = (c.s + 45) % c.lane.length;
+  }
+  struckBy = new Set();
   for (const [id, ps, off] of parks) placeParked(id, ps, off);        // after spawn(): it clears cars near the ego
   if (pose) { ego.reset(pose[0], pose[1], pose[2]); car.g.position.set(ego.x, 0, ego.z); car.g.rotation.y = ego.h; }
   link?.reset(); evalRows = []; evalEvents = []; prevLane = null;

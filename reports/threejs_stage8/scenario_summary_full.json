@@ -1,0 +1,13001 @@
+{
+ "straight": {
+  "scenario": "straight",
+  "replies": 300,
+  "autopilot_replies": 300,
+  "sim_time_s": 42.0,
+  "distance_m": 207.9,
+  "speed_kmh": {
+   "mean": 16.9,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "FOLLOW": 175,
+   "CRUISE": 89,
+   "STOP_HOLD": 36
+  },
+  "alerts_reply_count": {
+   "PEDESTRIAN": 21,
+   "SIGNAL_RED": 181
+  },
+  "events": [
+   {
+    "t": 980.8903999997085,
+    "kind": "stop_line",
+    "detail": "green at 7.5 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 980.8903999997085,
+    "kind": "stop_line",
+    "detail": "green at 7.5 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.98,
+  "signal_samples": 196,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 71,
+   "p95": 131
+  },
+  "browser": {
+   "fps": 58.05,
+   "frameCpuMs": 14.3,
+   "aiReadbackMs": 26.1,
+   "aiJpegMs": 19,
+   "lidarMs": 6.8
+  },
+  "pedestrian": {
+   "min_gap_m": null,
+   "visible_samples": 304,
+   "detected_samples": 130,
+   "approx_recall": 0.428,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": null
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "recovery": null,
+  "ai": {
+   "yolo_fps": 8.4,
+   "inference_ms": 41.2,
+   "sent": 6246,
+   "recv": 6246,
+   "skipped": 579
+  },
+  "speed_mode_1hz": [
+   [
+    5.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    10.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    25.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    3.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    4.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    9.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    35.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    21,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    1.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "stopped": {
+  "scenario": "stopped",
+  "replies": 213,
+  "autopilot_replies": 213,
+  "sim_time_s": 36.5,
+  "distance_m": 65.0,
+  "speed_kmh": {
+   "mean": 6.7,
+   "max": 31.2
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": 5.99,
+  "decision_states": {
+   "CRUISE": 35,
+   "FOLLOW": 71,
+   "STOP_HOLD": 105,
+   "DEGRADED": 2
+  },
+  "alerts_reply_count": {
+   "PEDESTRIAN": 59,
+   "FORWARD_VEHICLE": 159,
+   "SIGNAL_YELLOW": 21,
+   "SIGNAL_RED": 78
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.902,
+  "signal_samples": 163,
+  "signal_unsafe_green": 2,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 207
+  },
+  "round_trip_ms": {
+   "median": 89,
+   "p95": 192
+  },
+  "browser": {
+   "fps": 25.58,
+   "frameCpuMs": 28.5,
+   "aiReadbackMs": 36.1,
+   "aiJpegMs": 25.1,
+   "lidarMs": 8.7
+  },
+  "pedestrian": {
+   "min_gap_m": 90.17,
+   "visible_samples": 151,
+   "detected_samples": 82,
+   "approx_recall": 0.543,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.4
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "recovery": null,
+  "ai": {
+   "yolo_fps": 4.3,
+   "inference_ms": 79.3,
+   "sent": 5473,
+   "recv": 5472,
+   "skipped": 551
+  },
+  "speed_mode_1hz": [
+   [
+    5.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    10.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    21,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    25.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    29.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    7.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "traffic": {
+  "scenario": "traffic",
+  "replies": 430,
+  "autopilot_replies": 430,
+  "sim_time_s": 98.4,
+  "distance_m": 701.3,
+  "speed_kmh": {
+   "mean": 27.1,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.016,
+   "p95": 0.084,
+   "max": 0.246
+  },
+  "min_gap_to_vehicle_ahead_m": 5.98,
+  "decision_states": {
+   "CRUISE": 198,
+   "DEGRADED": 46,
+   "FOLLOW": 180,
+   "STOP_HOLD": 6
+  },
+  "alerts_reply_count": {
+   "PERCEPTION_DEGRADED": 39,
+   "SIGNAL_UNKNOWN": 14,
+   "SIGNAL_YELLOW": 5,
+   "SIGNAL_RED": 58,
+   "FORWARD_VEHICLE": 151
+  },
+  "events": [
+   {
+    "t": 698.2780999999602,
+    "kind": "stop_line",
+    "detail": "yellow at 36.9 km/h"
+   },
+   {
+    "t": 716.697899999953,
+    "kind": "stop_line",
+    "detail": "green at 19.7 km/h"
+   },
+   {
+    "t": 741.1073999999417,
+    "kind": "stop_line",
+    "detail": "green at 13.3 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 698.2780999999602,
+    "kind": "stop_line",
+    "detail": "yellow at 36.9 km/h"
+   },
+   {
+    "t": 716.697899999953,
+    "kind": "stop_line",
+    "detail": "green at 19.7 km/h"
+   },
+   {
+    "t": 741.1073999999417,
+    "kind": "stop_line",
+    "detail": "green at 13.3 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.704,
+  "signal_samples": 162,
+  "signal_unsafe_green": 1,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 400
+  },
+  "round_trip_ms": {
+   "median": 158,
+   "p95": 272
+  },
+  "browser": {
+   "fps": 32.46,
+   "frameCpuMs": 19.3,
+   "aiReadbackMs": 26,
+   "aiJpegMs": 21.5,
+   "lidarMs": 5.1
+  },
+  "pedestrian": {
+   "min_gap_m": 133.68,
+   "visible_samples": 125,
+   "detected_samples": 16,
+   "approx_recall": 0.128,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 33.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW-120-1",
+   "yield_replies": 0
+  },
+  "recovery": null,
+  "ai": {
+   "yolo_fps": 4.5,
+   "inference_ms": 71.5,
+   "sent": 4837,
+   "recv": 4836,
+   "skipped": 533
+  },
+  "speed_mode_1hz": [
+   [
+    2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    7.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    12.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    26.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    35.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    25.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    26,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    26.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    33.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    16.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    2.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    5.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    10.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    12.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    29.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    29.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    35.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    35.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    35.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    33.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    21.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    10.8,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "curve": {
+  "scenario": "curve",
+  "replies": 524,
+  "autopilot_replies": 524,
+  "sim_time_s": 47.2,
+  "distance_m": 331.8,
+  "speed_kmh": {
+   "mean": 27.0,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.013,
+   "p95": 0.047,
+   "max": 0.107
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 399,
+   "FOLLOW": 72,
+   "STOP_HOLD": 53
+  },
+  "alerts_reply_count": {
+   "SIGNAL_RED": 131,
+   "SIGNAL_YELLOW": 6,
+   "FORWARD_VEHICLE": 6,
+   "PEDESTRIAN": 21
+  },
+  "events": [
+   {
+    "t": 107.56110000000925,
+    "kind": "stop_line",
+    "detail": "green at 7.7 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 107.56110000000925,
+    "kind": "stop_line",
+    "detail": "green at 7.7 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.914,
+  "signal_samples": 163,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 57,
+   "p95": 101
+  },
+  "browser": {
+   "fps": 59.98,
+   "frameCpuMs": 12.5,
+   "aiReadbackMs": 20.4,
+   "aiJpegMs": 15.3,
+   "lidarMs": 4.4
+  },
+  "pedestrian": {
+   "min_gap_m": 32.79,
+   "visible_samples": 136,
+   "detected_samples": 83,
+   "approx_recall": 0.61,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.2
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW-120-1",
+   "yield_replies": 0
+  },
+  "recovery": null,
+  "ai": {
+   "yolo_fps": 10.5,
+   "inference_ms": 34.9,
+   "sent": 1015,
+   "recv": 1014,
+   "skipped": 23
+  },
+  "speed_mode_1hz": [
+   [
+    5.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    16.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    21.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    26.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    2.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    3.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.8,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "curve_traffic": {
+  "scenario": "curve_traffic",
+  "replies": 587,
+  "autopilot_replies": 587,
+  "sim_time_s": 63.4,
+  "distance_m": 435.8,
+  "speed_kmh": {
+   "mean": 25.5,
+   "max": 37.6
+  },
+  "lane_offset_m": {
+   "mean": 0.009,
+   "p95": 0.037,
+   "max": 0.11
+  },
+  "min_gap_to_vehicle_ahead_m": 6.07,
+  "decision_states": {
+   "CRUISE": 277,
+   "FOLLOW": 306,
+   "STOP_HOLD": 4
+  },
+  "alerts_reply_count": {
+   "FORWARD_VEHICLE": 377,
+   "OBSTACLE_AHEAD": 53,
+   "SIGNAL_YELLOW": 9,
+   "SIGNAL_UNKNOWN": 3,
+   "SIGNAL_RED": 83
+  },
+  "events": [
+   {
+    "t": 56.534099999999185,
+    "kind": "stop_line",
+    "detail": "yellow at 25.1 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 56.534099999999185,
+    "kind": "stop_line",
+    "detail": "yellow at 25.1 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.745,
+  "signal_samples": 208,
+  "signal_unsafe_green": 1,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 70,
+   "p95": 120
+  },
+  "browser": {
+   "fps": 39.35,
+   "frameCpuMs": 14.8,
+   "aiReadbackMs": 26.1,
+   "aiJpegMs": 16.4,
+   "lidarMs": 6.4
+  },
+  "pedestrian": {
+   "min_gap_m": 158.76,
+   "visible_samples": 136,
+   "detected_samples": 112,
+   "approx_recall": 0.824,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW-120-1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 7.1,
+   "inference_ms": 46.5,
+   "sent": 597,
+   "recv": 597,
+   "skipped": 92
+  },
+  "speed_mode_1hz": [
+   [
+    5.7,
+    "AP"
+   ],
+   [
+    11.2,
+    "AP"
+   ],
+   [
+    16.4,
+    "AP"
+   ],
+   [
+    21.4,
+    "AP"
+   ],
+   [
+    26,
+    "AP"
+   ],
+   [
+    30.5,
+    "AP"
+   ],
+   [
+    34.5,
+    "AP"
+   ],
+   [
+    35.9,
+    "AP"
+   ],
+   [
+    36.3,
+    "AP"
+   ],
+   [
+    36.4,
+    "AP"
+   ],
+   [
+    36.5,
+    "AP"
+   ],
+   [
+    36.5,
+    "AP"
+   ],
+   [
+    36.5,
+    "AP"
+   ],
+   [
+    36.6,
+    "AP"
+   ],
+   [
+    36.6,
+    "AP"
+   ],
+   [
+    36.6,
+    "AP"
+   ],
+   [
+    36.6,
+    "AP"
+   ],
+   [
+    36.5,
+    "AP"
+   ],
+   [
+    35.7,
+    "AP"
+   ],
+   [
+    35.1,
+    "AP"
+   ],
+   [
+    35.1,
+    "AP"
+   ],
+   [
+    29.2,
+    "AP"
+   ],
+   [
+    29.7,
+    "AP"
+   ],
+   [
+    29.1,
+    "AP"
+   ],
+   [
+    32.8,
+    "AP"
+   ],
+   [
+    35.7,
+    "AP"
+   ],
+   [
+    37.4,
+    "AP"
+   ],
+   [
+    35.4,
+    "AP"
+   ],
+   [
+    26.8,
+    "AP"
+   ],
+   [
+    24.9,
+    "AP"
+   ],
+   [
+    25,
+    "AP"
+   ],
+   [
+    23.7,
+    "AP"
+   ],
+   [
+    19.8,
+    "AP"
+   ],
+   [
+    17.6,
+    "AP"
+   ],
+   [
+    16.5,
+    "AP"
+   ],
+   [
+    16,
+    "AP"
+   ],
+   [
+    16.3,
+    "AP"
+   ],
+   [
+    17.8,
+    "AP"
+   ],
+   [
+    20.3,
+    "AP"
+   ],
+   [
+    23.2,
+    "AP"
+   ],
+   [
+    25.8,
+    "AP"
+   ],
+   [
+    19.4,
+    "AP"
+   ],
+   [
+    21.1,
+    "AP"
+   ],
+   [
+    25.7,
+    "AP"
+   ],
+   [
+    30.2,
+    "AP"
+   ],
+   [
+    34.4,
+    "AP"
+   ],
+   [
+    36.2,
+    "AP"
+   ],
+   [
+    29.7,
+    "AP"
+   ],
+   [
+    19,
+    "AP"
+   ],
+   [
+    17.3,
+    "AP"
+   ],
+   [
+    18.5,
+    "AP"
+   ],
+   [
+    19,
+    "AP"
+   ],
+   [
+    19.2,
+    "AP"
+   ],
+   [
+    18.1,
+    "AP"
+   ],
+   [
+    7.3,
+    "AP"
+   ],
+   [
+    0.5,
+    "AP"
+   ],
+   [
+    1.1,
+    "AP"
+   ],
+   [
+    1.3,
+    "AP"
+   ],
+   [
+    0.4,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ]
+  ]
+ },
+ "_console_errors": [],
+ "override": {
+  "scenario": "override",
+  "replies": 248,
+  "autopilot_replies": 135,
+  "sim_time_s": 32.4,
+  "distance_m": 88.0,
+  "speed_kmh": {
+   "mean": 13.2,
+   "max": 25.3
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 31,
+   "FOLLOW": 83,
+   "null": 1,
+   "STOP_HOLD": 20
+  },
+  "alerts_reply_count": {
+   "SIGNAL_YELLOW": 18,
+   "SIGNAL_RED": 124
+  },
+  "events": [
+   {
+    "t": 120.45920000001064,
+    "kind": "disengage",
+    "detail": "brake override"
+   },
+   {
+    "t": 125.60610000001114,
+    "kind": "engage",
+    "detail": "driver"
+   },
+   {
+    "t": 131.7394000000121,
+    "kind": "disengage",
+    "detail": "steering override"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [
+   {
+    "t": 120.45920000001064,
+    "kind": "disengage",
+    "detail": "brake override"
+   },
+   {
+    "t": 131.7394000000121,
+    "kind": "disengage",
+    "detail": "steering override"
+   }
+  ],
+  "signal_state_agreement": 0.873,
+  "signal_samples": 189,
+  "signal_unsafe_green": 1,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 68,
+   "p95": 117
+  },
+  "browser": {
+   "fps": 42.99,
+   "frameCpuMs": 15.4,
+   "aiReadbackMs": 26,
+   "aiJpegMs": 18,
+   "lidarMs": 6.8
+  },
+  "pedestrian": {
+   "min_gap_m": null,
+   "visible_samples": 231,
+   "detected_samples": 96,
+   "approx_recall": 0.416,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": null
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "recovery": null,
+  "ai": {
+   "yolo_fps": 7.5,
+   "inference_ms": 39.7,
+   "sent": 1275,
+   "recv": 1274,
+   "skipped": 23
+  },
+  "speed_mode_1hz": [
+   [
+    5.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    10.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    21.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    25.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.1,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    17.6,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    17.2,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    16.7,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    13.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    1.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "stale": {
+  "scenario": "stale",
+  "replies": 143,
+  "autopilot_replies": 143,
+  "sim_time_s": 27.1,
+  "distance_m": 88.2,
+  "speed_kmh": {
+   "mean": 13.0,
+   "max": 33.6
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 53,
+   "FOLLOW": 74,
+   "STOP_HOLD": 16
+  },
+  "alerts_reply_count": {
+   "SIGNAL_YELLOW": 11,
+   "SIGNAL_UNKNOWN": 2,
+   "SIGNAL_RED": 78,
+   "FORWARD_VEHICLE": 5
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.933,
+  "signal_samples": 104,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 148
+  },
+  "round_trip_ms": {
+   "median": 82,
+   "p95": 142
+  },
+  "browser": {
+   "fps": 29.0,
+   "frameCpuMs": 22,
+   "aiReadbackMs": 27.6,
+   "aiJpegMs": 20.7,
+   "lidarMs": 6.9
+  },
+  "pedestrian": {
+   "min_gap_m": null,
+   "visible_samples": 114,
+   "detected_samples": 20,
+   "approx_recall": 0.175,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": null
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 3.2,
+   "inference_ms": 58.1,
+   "sent": 1001,
+   "recv": 1000,
+   "skipped": 96
+  },
+  "speed_mode_1hz": [
+   [
+    5.2,
+    "AP"
+   ],
+   [
+    10.6,
+    "AP"
+   ],
+   [
+    15.9,
+    "AP"
+   ],
+   [
+    20.7,
+    "AP"
+   ],
+   [
+    25.7,
+    "AP"
+   ],
+   [
+    30.1,
+    "AP"
+   ],
+   [
+    33.3,
+    "AP"
+   ],
+   [
+    18.8,
+    "AP"
+   ],
+   [
+    15.8,
+    "AP"
+   ],
+   [
+    13.1,
+    "AP"
+   ],
+   [
+    2.8,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    4.1,
+    "AP"
+   ],
+   [
+    9.5,
+    "AP"
+   ],
+   [
+    14.8,
+    "AP"
+   ],
+   [
+    19.8,
+    "AP"
+   ],
+   [
+    23.5,
+    "AP"
+   ],
+   [
+    14.1,
+    "AP"
+   ],
+   [
+    6,
+    "AP"
+   ],
+   [
+    1.9,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    3.6,
+    "AP"
+   ]
+  ]
+ },
+ "manual_aeb": {
+  "scenario": "manual_aeb",
+  "replies": 125,
+  "autopilot_replies": 0,
+  "sim_time_s": 29.1,
+  "distance_m": 67.8,
+  "speed_kmh": null,
+  "lane_offset_m": null,
+  "min_gap_to_vehicle_ahead_m": 3.18,
+  "decision_states": {},
+  "alerts_reply_count": {
+   "FORWARD_VEHICLE": 8,
+   "COLLISION_RISK": 11,
+   "AEB_ACTIVE": 5,
+   "OBSTACLE_AHEAD": 88,
+   "SIGNAL_YELLOW": 9,
+   "SIGNAL_RED": 69
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.786,
+  "signal_samples": 98,
+  "signal_unsafe_green": 3,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 263
+  },
+  "round_trip_ms": {
+   "median": 149,
+   "p95": 290
+  },
+  "browser": {
+   "fps": 28.07,
+   "frameCpuMs": 29.1,
+   "aiReadbackMs": 43.1,
+   "aiJpegMs": 33.9,
+   "lidarMs": 11.1
+  },
+  "pedestrian": {
+   "min_gap_m": 24.96,
+   "visible_samples": 127,
+   "detected_samples": 13,
+   "approx_recall": 0.102,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "recovery": null,
+  "ai": {
+   "yolo_fps": 4.6,
+   "inference_ms": 59.4,
+   "sent": 5603,
+   "recv": 5603,
+   "skipped": 555
+  },
+  "speed_mode_1hz": [
+   [
+    7.8,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    18.7,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    29.1,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    38.1,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    46.1,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    53.7,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    36.4,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0.2,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "ped_cross": {
+  "scenario": "ped_cross",
+  "replies": 322,
+  "autopilot_replies": 322,
+  "sim_time_s": 37.3,
+  "distance_m": 140.6,
+  "speed_kmh": {
+   "mean": 14.1,
+   "max": 37.7
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 161,
+   "FOLLOW": 101,
+   "STOP_HOLD": 60
+  },
+  "alerts_reply_count": {
+   "SIGNAL_YELLOW": 25,
+   "PEDESTRIAN": 38,
+   "SIGNAL_RED": 126,
+   "FORWARD_VEHICLE": 5
+  },
+  "events": [
+   {
+    "t": 950.6412999997534,
+    "kind": "stop_line",
+    "detail": "green at 7.3 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 950.6412999997534,
+    "kind": "stop_line",
+    "detail": "green at 7.3 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.9,
+  "signal_samples": 200,
+  "signal_unsafe_green": 2,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 75,
+   "p95": 122
+  },
+  "browser": {
+   "fps": 59.02,
+   "frameCpuMs": 12.7,
+   "aiReadbackMs": 19.3,
+   "aiJpegMs": 15.5,
+   "lidarMs": 5.4
+  },
+  "pedestrian": {
+   "min_gap_m": 10.66,
+   "visible_samples": 55,
+   "detected_samples": 43,
+   "approx_recall": 0.782,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "recovery": null,
+  "ai": {
+   "yolo_fps": 10.6,
+   "inference_ms": 37.8,
+   "sent": 5935,
+   "recv": 5935,
+   "skipped": 578
+  },
+  "speed_mode_1hz": [
+   [
+    5.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    10.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    25.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    6.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    4.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    5.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    1.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    3.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.7,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "ped_dart": {
+  "scenario": "ped_dart",
+  "replies": 267,
+  "autopilot_replies": 267,
+  "sim_time_s": 23.8,
+  "distance_m": 87.9,
+  "speed_kmh": {
+   "mean": 13.0,
+   "max": 34.8
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 99,
+   "FOLLOW": 129,
+   "STOP_HOLD": 39
+  },
+  "alerts_reply_count": {
+   "PEDESTRIAN": 59,
+   "SIGNAL_UNKNOWN": 10,
+   "SIGNAL_YELLOW": 35,
+   "SIGNAL_RED": 88,
+   "FORWARD_VEHICLE": 7
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.815,
+  "signal_samples": 178,
+  "signal_unsafe_green": 2,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 61,
+   "p95": 98
+  },
+  "browser": {
+   "fps": 59.02,
+   "frameCpuMs": 11.8,
+   "aiReadbackMs": 24.8,
+   "aiJpegMs": 14.6,
+   "lidarMs": 4.9
+  },
+  "pedestrian": {
+   "min_gap_m": 9.98,
+   "visible_samples": 74,
+   "detected_samples": 63,
+   "approx_recall": 0.851,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 10.4,
+   "inference_ms": 38.1,
+   "sent": 1859,
+   "recv": 1859,
+   "skipped": 99
+  },
+  "speed_mode_1hz": [
+   [
+    5.3,
+    "AP"
+   ],
+   [
+    10.7,
+    "AP"
+   ],
+   [
+    15.9,
+    "AP"
+   ],
+   [
+    21,
+    "AP"
+   ],
+   [
+    25.6,
+    "AP"
+   ],
+   [
+    30.1,
+    "AP"
+   ],
+   [
+    34.2,
+    "AP"
+   ],
+   [
+    26.8,
+    "AP"
+   ],
+   [
+    17.4,
+    "AP"
+   ],
+   [
+    4,
+    "AP"
+   ],
+   [
+    0.2,
+    "AP"
+   ],
+   [
+    4.9,
+    "AP"
+   ],
+   [
+    10.4,
+    "AP"
+   ],
+   [
+    15.7,
+    "AP"
+   ],
+   [
+    20.7,
+    "AP"
+   ],
+   [
+    22.3,
+    "AP"
+   ],
+   [
+    13.2,
+    "AP"
+   ],
+   [
+    5.1,
+    "AP"
+   ],
+   [
+    0.7,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ]
+  ]
+ },
+ "ped_manual": {
+  "scenario": "ped_manual",
+  "replies": 187,
+  "autopilot_replies": 0,
+  "sim_time_s": 17.6,
+  "distance_m": 66.5,
+  "speed_kmh": null,
+  "lane_offset_m": null,
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {},
+  "alerts_reply_count": {
+   "SIGNAL_RED": 44,
+   "AEB_ACTIVE": 22,
+   "COLLISION_RISK": 23,
+   "PEDESTRIAN": 17,
+   "OBSTACLE_AHEAD": 8
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.964,
+  "signal_samples": 137,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 62,
+   "p95": 105
+  },
+  "browser": {
+   "fps": 60.0,
+   "frameCpuMs": 10.4,
+   "aiReadbackMs": 17.2,
+   "aiJpegMs": 14,
+   "lidarMs": 3.7
+  },
+  "pedestrian": {
+   "min_gap_m": 1.09,
+   "visible_samples": 28,
+   "detected_samples": 21,
+   "approx_recall": 0.75,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 14.1,
+   "inference_ms": 33.3,
+   "sent": 395,
+   "recv": 395,
+   "skipped": 40
+  },
+  "speed_mode_1hz": [
+   [
+    7.2,
+    "M"
+   ],
+   [
+    18.4,
+    "M"
+   ],
+   [
+    27.8,
+    "M"
+   ],
+   [
+    37,
+    "M"
+   ],
+   [
+    45.2,
+    "M"
+   ],
+   [
+    52.5,
+    "M"
+   ],
+   [
+    19.5,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ]
+  ]
+ },
+ "ped_kerb": {
+  "scenario": "ped_kerb",
+  "replies": 211,
+  "autopilot_replies": 211,
+  "sim_time_s": 23.8,
+  "distance_m": 168.8,
+  "speed_kmh": {
+   "mean": 24.0,
+   "max": 38.3
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 147,
+   "FOLLOW": 60,
+   "DEGRADED": 4
+  },
+  "alerts_reply_count": {
+   "PEDESTRIAN": 51,
+   "SIGNAL_UNKNOWN": 3,
+   "FORWARD_VEHICLE": 5,
+   "PERCEPTION_DEGRADED": 4,
+   "SIGNAL_RED": 10
+  },
+  "events": [
+   {
+    "t": 238.14570000002817,
+    "kind": "stop_line",
+    "detail": "green at 32.7 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 238.14570000002817,
+    "kind": "stop_line",
+    "detail": "green at 32.7 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.83,
+  "signal_samples": 112,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 42
+  },
+  "round_trip_ms": {
+   "median": 65,
+   "p95": 154
+  },
+  "browser": {
+   "fps": 39.98,
+   "frameCpuMs": 16.8,
+   "aiReadbackMs": 21.6,
+   "aiJpegMs": 15.9,
+   "lidarMs": 5.4
+  },
+  "pedestrian": {
+   "min_gap_m": null,
+   "visible_samples": 58,
+   "detected_samples": 49,
+   "approx_recall": 0.845,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": null
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 5,
+   "inference_ms": 77.4,
+   "sent": 2083,
+   "recv": 2083,
+   "skipped": 133
+  },
+  "speed_mode_1hz": [
+   [
+    5.8,
+    "AP"
+   ],
+   [
+    11.4,
+    "AP"
+   ],
+   [
+    16.4,
+    "AP"
+   ],
+   [
+    21.3,
+    "AP"
+   ],
+   [
+    26,
+    "AP"
+   ],
+   [
+    30.5,
+    "AP"
+   ],
+   [
+    34.6,
+    "AP"
+   ],
+   [
+    30.6,
+    "AP"
+   ],
+   [
+    16.7,
+    "AP"
+   ],
+   [
+    18.1,
+    "AP"
+   ],
+   [
+    18.9,
+    "AP"
+   ],
+   [
+    22.7,
+    "AP"
+   ],
+   [
+    27.3,
+    "AP"
+   ],
+   [
+    31.7,
+    "AP"
+   ],
+   [
+    35.5,
+    "AP"
+   ],
+   [
+    38.2,
+    "AP"
+   ],
+   [
+    38.1,
+    "AP"
+   ],
+   [
+    35.6,
+    "AP"
+   ],
+   [
+    24.3,
+    "AP"
+   ],
+   [
+    26.7,
+    "AP"
+   ],
+   [
+    31,
+    "AP"
+   ],
+   [
+    34.8,
+    "AP"
+   ]
+  ]
+ },
+ "turn_left": {
+  "scenario": "turn_left",
+  "replies": 324,
+  "autopilot_replies": 324,
+  "sim_time_s": 40.4,
+  "distance_m": 153.1,
+  "speed_kmh": {
+   "mean": 13.8,
+   "max": 38.1
+  },
+  "lane_offset_m": {
+   "mean": 0.049,
+   "p95": 0.181,
+   "max": 1.633
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 180,
+   "FOLLOW": 74,
+   "STOP_HOLD": 69,
+   "DEGRADED": 1
+  },
+  "alerts_reply_count": {
+   "SIGNAL_YELLOW": 24,
+   "SIGNAL_RED": 127,
+   "OBSTACLE_AHEAD": 5,
+   "SIGNAL_UNKNOWN": 12
+  },
+  "events": [
+   {
+    "t": 58.13390000000033,
+    "kind": "stop_line",
+    "detail": "green at 7.1 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 58.13390000000033,
+    "kind": "stop_line",
+    "detail": "green at 7.1 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.768,
+  "signal_samples": 224,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 70,
+   "p95": 135
+  },
+  "browser": {
+   "fps": 49.18,
+   "frameCpuMs": 16.9,
+   "aiReadbackMs": 25.1,
+   "aiJpegMs": 17.9,
+   "lidarMs": 6.6
+  },
+  "pedestrian": {
+   "min_gap_m": 21.62,
+   "visible_samples": 229,
+   "detected_samples": 104,
+   "approx_recall": 0.454,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.6
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle",
+    "left:approach",
+    "left:turning",
+    "left:done"
+   ],
+   "final_lane": "NS-120-0",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 7.2,
+   "inference_ms": 45,
+   "sent": 544,
+   "recv": 543,
+   "skipped": 30
+  },
+  "speed_mode_1hz": [
+   [
+    5.4,
+    "AP"
+   ],
+   [
+    10.8,
+    "AP"
+   ],
+   [
+    16.1,
+    "AP"
+   ],
+   [
+    21.1,
+    "AP"
+   ],
+   [
+    25.8,
+    "AP"
+   ],
+   [
+    30.1,
+    "AP"
+   ],
+   [
+    30.7,
+    "AP"
+   ],
+   [
+    16.3,
+    "AP"
+   ],
+   [
+    17.1,
+    "AP"
+   ],
+   [
+    18.9,
+    "AP"
+   ],
+   [
+    16.5,
+    "AP"
+   ],
+   [
+    8.3,
+    "AP"
+   ],
+   [
+    3.1,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    2.8,
+    "AP"
+   ],
+   [
+    8.1,
+    "AP"
+   ],
+   [
+    10.9,
+    "AP"
+   ],
+   [
+    11.8,
+    "AP"
+   ],
+   [
+    11.8,
+    "AP"
+   ],
+   [
+    11.8,
+    "AP"
+   ],
+   [
+    15,
+    "AP"
+   ],
+   [
+    19.9,
+    "AP"
+   ],
+   [
+    24.6,
+    "AP"
+   ],
+   [
+    29.1,
+    "AP"
+   ],
+   [
+    33.4,
+    "AP"
+   ],
+   [
+    36.6,
+    "AP"
+   ],
+   [
+    37.9,
+    "AP"
+   ],
+   [
+    37.8,
+    "AP"
+   ],
+   [
+    33.1,
+    "AP"
+   ]
+  ]
+ },
+ "turn_right": {
+  "scenario": "turn_right",
+  "replies": 416,
+  "autopilot_replies": 416,
+  "sim_time_s": 47.6,
+  "distance_m": 182.5,
+  "speed_kmh": {
+   "mean": 13.5,
+   "max": 38.5
+  },
+  "lane_offset_m": {
+   "mean": 0.133,
+   "p95": 1.063,
+   "max": 1.672
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 185,
+   "FOLLOW": 124,
+   "STOP_HOLD": 107
+  },
+  "alerts_reply_count": {
+   "SIGNAL_RED": 182,
+   "SIGNAL_UNKNOWN": 20,
+   "FORWARD_VEHICLE": 25,
+   "PEDESTRIAN": 51,
+   "SIGNAL_YELLOW": 25
+  },
+  "events": [
+   {
+    "t": 88.23140000000188,
+    "kind": "stop_line",
+    "detail": "green at 7.3 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 88.23140000000188,
+    "kind": "stop_line",
+    "detail": "green at 7.3 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.841,
+  "signal_samples": 270,
+  "signal_unsafe_green": 1,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 67,
+   "p95": 117
+  },
+  "browser": {
+   "fps": 54.99,
+   "frameCpuMs": 12.9,
+   "aiReadbackMs": 22.2,
+   "aiJpegMs": 15.4,
+   "lidarMs": 6.2
+  },
+  "pedestrian": {
+   "min_gap_m": 9.23,
+   "visible_samples": 220,
+   "detected_samples": 131,
+   "approx_recall": 0.595,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle",
+    "right:approach",
+    "right:turning",
+    "right:done"
+   ],
+   "final_lane": "NS-120+0",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 10.4,
+   "inference_ms": 36.2,
+   "sent": 969,
+   "recv": 969,
+   "skipped": 32
+  },
+  "speed_mode_1hz": [
+   [
+    5.4,
+    "AP"
+   ],
+   [
+    10.8,
+    "AP"
+   ],
+   [
+    15.8,
+    "AP"
+   ],
+   [
+    20.9,
+    "AP"
+   ],
+   [
+    25.7,
+    "AP"
+   ],
+   [
+    30.2,
+    "AP"
+   ],
+   [
+    33.8,
+    "AP"
+   ],
+   [
+    31.2,
+    "AP"
+   ],
+   [
+    21.3,
+    "AP"
+   ],
+   [
+    14.7,
+    "AP"
+   ],
+   [
+    7.8,
+    "AP"
+   ],
+   [
+    0.6,
+    "AP"
+   ],
+   [
+    1.2,
+    "AP"
+   ],
+   [
+    6.7,
+    "AP"
+   ],
+   [
+    11.7,
+    "AP"
+   ],
+   [
+    14,
+    "AP"
+   ],
+   [
+    5.2,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    4.1,
+    "AP"
+   ],
+   [
+    9.6,
+    "AP"
+   ],
+   [
+    13.2,
+    "AP"
+   ],
+   [
+    15.3,
+    "AP"
+   ],
+   [
+    20,
+    "AP"
+   ],
+   [
+    24.7,
+    "AP"
+   ],
+   [
+    29.3,
+    "AP"
+   ],
+   [
+    33.5,
+    "AP"
+   ],
+   [
+    36.5,
+    "AP"
+   ],
+   [
+    37.9,
+    "AP"
+   ],
+   [
+    38.4,
+    "AP"
+   ],
+   [
+    37,
+    "AP"
+   ],
+   [
+    24.5,
+    "AP"
+   ],
+   [
+    17.1,
+    "AP"
+   ],
+   [
+    6.1,
+    "AP"
+   ],
+   [
+    2.6,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ]
+  ]
+ },
+ "turn_left_lc": {
+  "scenario": "turn_left_lc",
+  "replies": 389,
+  "autopilot_replies": 389,
+  "sim_time_s": 44.2,
+  "distance_m": 175.7,
+  "speed_kmh": {
+   "mean": 13.6,
+   "max": 38.3
+  },
+  "lane_offset_m": {
+   "mean": 0.096,
+   "p95": 0.693,
+   "max": 1.669
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 199,
+   "FOLLOW": 91,
+   "STOP_HOLD": 99
+  },
+  "alerts_reply_count": {
+   "SIGNAL_YELLOW": 6,
+   "SIGNAL_UNKNOWN": 34,
+   "SIGNAL_RED": 181,
+   "FORWARD_VEHICLE": 8
+  },
+  "events": [
+   {
+    "t": 148.29460000001018,
+    "kind": "stop_line",
+    "detail": "green at 7.6 km/h"
+   },
+   {
+    "t": 166.69320000001406,
+    "kind": "stop_line",
+    "detail": "green at 14.2 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 148.29460000001018,
+    "kind": "stop_line",
+    "detail": "green at 7.6 km/h"
+   },
+   {
+    "t": 166.69320000001406,
+    "kind": "stop_line",
+    "detail": "green at 14.2 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.768,
+  "signal_samples": 280,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 65,
+   "p95": 119
+  },
+  "browser": {
+   "fps": 34.43,
+   "frameCpuMs": 18.3,
+   "aiReadbackMs": 24.4,
+   "aiJpegMs": 17.2,
+   "lidarMs": 5.6
+  },
+  "pedestrian": {
+   "min_gap_m": 29.47,
+   "visible_samples": 240,
+   "detected_samples": 125,
+   "approx_recall": 0.521,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.7
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle",
+    "left:approach",
+    "left:turning",
+    "left:done"
+   ],
+   "final_lane": "NS-120-0",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 5.8,
+   "inference_ms": 54.2,
+   "sent": 1370,
+   "recv": 1370,
+   "skipped": 35
+  },
+  "speed_mode_1hz": [
+   [
+    5.6,
+    "AP"
+   ],
+   [
+    11.1,
+    "AP"
+   ],
+   [
+    16.7,
+    "AP"
+   ],
+   [
+    21.5,
+    "AP"
+   ],
+   [
+    26,
+    "AP"
+   ],
+   [
+    28.6,
+    "AP"
+   ],
+   [
+    30.7,
+    "AP"
+   ],
+   [
+    31.4,
+    "AP"
+   ],
+   [
+    23.2,
+    "AP"
+   ],
+   [
+    14.2,
+    "AP"
+   ],
+   [
+    8.9,
+    "AP"
+   ],
+   [
+    3.7,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0.4,
+    "AP"
+   ],
+   [
+    5.4,
+    "AP"
+   ],
+   [
+    9.7,
+    "AP"
+   ],
+   [
+    11.3,
+    "AP"
+   ],
+   [
+    11.7,
+    "AP"
+   ],
+   [
+    11.8,
+    "AP"
+   ],
+   [
+    11.8,
+    "AP"
+   ],
+   [
+    16.6,
+    "AP"
+   ],
+   [
+    21.6,
+    "AP"
+   ],
+   [
+    26.1,
+    "AP"
+   ],
+   [
+    30.5,
+    "AP"
+   ],
+   [
+    34.1,
+    "AP"
+   ],
+   [
+    37,
+    "AP"
+   ],
+   [
+    38.1,
+    "AP"
+   ],
+   [
+    37.5,
+    "AP"
+   ],
+   [
+    29.4,
+    "AP"
+   ],
+   [
+    21.4,
+    "AP"
+   ],
+   [
+    15.1,
+    "AP"
+   ],
+   [
+    10.9,
+    "AP"
+   ],
+   [
+    15.3,
+    "AP"
+   ]
+  ]
+ },
+ "turn_right_traffic": {
+  "scenario": "turn_right_traffic",
+  "replies": 406,
+  "autopilot_replies": 406,
+  "sim_time_s": 62.9,
+  "distance_m": 186.2,
+  "speed_kmh": {
+   "mean": 9.8,
+   "max": 38.5
+  },
+  "lane_offset_m": {
+   "mean": 0.047,
+   "p95": 0.154,
+   "max": 1.732
+  },
+  "min_gap_to_vehicle_ahead_m": 10.82,
+  "decision_states": {
+   "CRUISE": 135,
+   "FOLLOW": 108,
+   "DEGRADED": 3,
+   "STOP_HOLD": 160
+  },
+  "alerts_reply_count": {
+   "SIGNAL_RED": 160,
+   "SIGNAL_UNKNOWN": 11,
+   "FORWARD_VEHICLE": 69,
+   "OBSTACLE_AHEAD": 8
+  },
+  "events": [
+   {
+    "t": 808.0985999998913,
+    "kind": "stop_line",
+    "detail": "green at 6.9 km/h"
+   },
+   {
+    "t": 849.2309999998482,
+    "kind": "stop_line",
+    "detail": "green at 7.0 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 808.0985999998913,
+    "kind": "stop_line",
+    "detail": "green at 6.9 km/h"
+   },
+   {
+    "t": 849.2309999998482,
+    "kind": "stop_line",
+    "detail": "green at 7.0 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.883,
+  "signal_samples": 222,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 150
+  },
+  "round_trip_ms": {
+   "median": 96,
+   "p95": 162
+  },
+  "browser": {
+   "fps": 42.28,
+   "frameCpuMs": 18.1,
+   "aiReadbackMs": 29.2,
+   "aiJpegMs": 21.6,
+   "lidarMs": 9.9
+  },
+  "pedestrian": {
+   "min_gap_m": 24.52,
+   "visible_samples": 56,
+   "detected_samples": 4,
+   "approx_recall": 0.071,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:approach:yield",
+    "right:approach",
+    "right:turning",
+    "right:done"
+   ],
+   "final_lane": "NS-120+0",
+   "yield_replies": 153
+  },
+  "recovery": null,
+  "ai": {
+   "yolo_fps": 6.6,
+   "inference_ms": 48.5,
+   "sent": 5250,
+   "recv": 5249,
+   "skipped": 549
+  },
+  "speed_mode_1hz": [
+   [
+    4.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    9.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    25.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    16.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    4.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    5.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    2.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    7.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    12,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    26.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    35.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    2.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    7.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.4,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "turn_left_traffic": {
+  "scenario": "turn_left_traffic",
+  "replies": 381,
+  "autopilot_replies": 381,
+  "sim_time_s": 47.3,
+  "distance_m": 278.2,
+  "speed_kmh": {
+   "mean": 21.4,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.055,
+   "p95": 0.273,
+   "max": 1.633
+  },
+  "min_gap_to_vehicle_ahead_m": 6.77,
+  "decision_states": {
+   "CRUISE": 215,
+   "FOLLOW": 165,
+   "DEGRADED": 1
+  },
+  "alerts_reply_count": {
+   "SIGNAL_RED": 60,
+   "FORWARD_VEHICLE": 107,
+   "SIGNAL_UNKNOWN": 29
+  },
+  "events": [
+   {
+    "t": 95.43670000000422,
+    "kind": "stop_line",
+    "detail": "green at 10.4 km/h"
+   },
+   {
+    "t": 113.56680000000486,
+    "kind": "stop_line",
+    "detail": "green at 15.7 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 95.43670000000422,
+    "kind": "stop_line",
+    "detail": "green at 10.4 km/h"
+   },
+   {
+    "t": 113.56680000000486,
+    "kind": "stop_line",
+    "detail": "green at 15.7 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.769,
+  "signal_samples": 195,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 75,
+   "p95": 132
+  },
+  "browser": {
+   "fps": 56.07,
+   "frameCpuMs": 13.3,
+   "aiReadbackMs": 26.3,
+   "aiJpegMs": 18.4,
+   "lidarMs": 7.4
+  },
+  "pedestrian": {
+   "min_gap_m": 41.48,
+   "visible_samples": 156,
+   "detected_samples": 67,
+   "approx_recall": 0.429,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 6.8
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle",
+    "left:approach",
+    "left:turning",
+    "left:done"
+   ],
+   "final_lane": "NS-120-0",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 10.6,
+   "inference_ms": 38.6,
+   "sent": 916,
+   "recv": 915,
+   "skipped": 44
+  },
+  "speed_mode_1hz": [
+   [
+    5.4,
+    "AP"
+   ],
+   [
+    10.9,
+    "AP"
+   ],
+   [
+    16.2,
+    "AP"
+   ],
+   [
+    21.2,
+    "AP"
+   ],
+   [
+    25.8,
+    "AP"
+   ],
+   [
+    25.9,
+    "AP"
+   ],
+   [
+    19.9,
+    "AP"
+   ],
+   [
+    19.1,
+    "AP"
+   ],
+   [
+    11.4,
+    "AP"
+   ],
+   [
+    0.1,
+    "AP"
+   ],
+   [
+    0.7,
+    "AP"
+   ],
+   [
+    3.5,
+    "AP"
+   ],
+   [
+    8,
+    "AP"
+   ],
+   [
+    13,
+    "AP"
+   ],
+   [
+    17.8,
+    "AP"
+   ],
+   [
+    15.6,
+    "AP"
+   ],
+   [
+    10.4,
+    "AP"
+   ],
+   [
+    11.3,
+    "AP"
+   ],
+   [
+    11.7,
+    "AP"
+   ],
+   [
+    11.8,
+    "AP"
+   ],
+   [
+    11.8,
+    "AP"
+   ],
+   [
+    12,
+    "AP"
+   ],
+   [
+    15.8,
+    "AP"
+   ],
+   [
+    20.7,
+    "AP"
+   ],
+   [
+    24.9,
+    "AP"
+   ],
+   [
+    29.4,
+    "AP"
+   ],
+   [
+    33.6,
+    "AP"
+   ],
+   [
+    36.8,
+    "AP"
+   ],
+   [
+    38.2,
+    "AP"
+   ],
+   [
+    38.4,
+    "AP"
+   ],
+   [
+    31.7,
+    "AP"
+   ],
+   [
+    18.6,
+    "AP"
+   ],
+   [
+    12.5,
+    "AP"
+   ],
+   [
+    15,
+    "AP"
+   ],
+   [
+    20.6,
+    "AP"
+   ],
+   [
+    25.2,
+    "AP"
+   ],
+   [
+    29.5,
+    "AP"
+   ],
+   [
+    33.8,
+    "AP"
+   ],
+   [
+    36.7,
+    "AP"
+   ],
+   [
+    38,
+    "AP"
+   ],
+   [
+    38.5,
+    "AP"
+   ],
+   [
+    38.7,
+    "AP"
+   ],
+   [
+    38.8,
+    "AP"
+   ],
+   [
+    38.6,
+    "AP"
+   ],
+   [
+    32.5,
+    "AP"
+   ]
+  ]
+ },
+ "peds": {
+  "scenario": "peds",
+  "replies": 339,
+  "autopilot_replies": 339,
+  "sim_time_s": 42.1,
+  "distance_m": 183.0,
+  "speed_kmh": {
+   "mean": 16.4,
+   "max": 38.7
+  },
+  "lane_offset_m": {
+   "mean": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "CRUISE": 150,
+   "FOLLOW": 112,
+   "STOP_HOLD": 77
+  },
+  "alerts_reply_count": {
+   "SIGNAL_RED": 218,
+   "SIGNAL_UNKNOWN": 1,
+   "PEDESTRIAN": 12,
+   "OBSTACLE_AHEAD": 10
+  },
+  "events": [
+   {
+    "t": 148.16400000000928,
+    "kind": "stop_line",
+    "detail": "green at 7.3 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 148.16400000000928,
+    "kind": "stop_line",
+    "detail": "green at 7.3 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.984,
+  "signal_samples": 246,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 70,
+   "p95": 134
+  },
+  "browser": {
+   "fps": 39.34,
+   "frameCpuMs": 19.4,
+   "aiReadbackMs": 25.7,
+   "aiJpegMs": 18.6,
+   "lidarMs": 5.6
+  },
+  "pedestrian": {
+   "min_gap_m": 25.57,
+   "visible_samples": 397,
+   "detected_samples": 157,
+   "approx_recall": 0.395,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 5.9
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 7.1,
+   "inference_ms": 46.3,
+   "sent": 1263,
+   "recv": 1263,
+   "skipped": 47
+  },
+  "speed_mode_1hz": [
+   [
+    4.6,
+    "AP"
+   ],
+   [
+    10,
+    "AP"
+   ],
+   [
+    15.6,
+    "AP"
+   ],
+   [
+    20.7,
+    "AP"
+   ],
+   [
+    25.5,
+    "AP"
+   ],
+   [
+    30,
+    "AP"
+   ],
+   [
+    33.6,
+    "AP"
+   ],
+   [
+    31.6,
+    "AP"
+   ],
+   [
+    22,
+    "AP"
+   ],
+   [
+    14.9,
+    "AP"
+   ],
+   [
+    9,
+    "AP"
+   ],
+   [
+    2.1,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    3.2,
+    "AP"
+   ],
+   [
+    8.7,
+    "AP"
+   ],
+   [
+    14.1,
+    "AP"
+   ],
+   [
+    19.1,
+    "AP"
+   ],
+   [
+    23.9,
+    "AP"
+   ],
+   [
+    23.5,
+    "AP"
+   ],
+   [
+    27.2,
+    "AP"
+   ],
+   [
+    31.6,
+    "AP"
+   ],
+   [
+    36.7,
+    "AP"
+   ],
+   [
+    38.1,
+    "AP"
+   ],
+   [
+    38.5,
+    "AP"
+   ],
+   [
+    38.7,
+    "AP"
+   ],
+   [
+    30.1,
+    "AP"
+   ],
+   [
+    23.7,
+    "AP"
+   ],
+   [
+    23.3,
+    "AP"
+   ],
+   [
+    14.8,
+    "AP"
+   ],
+   [
+    7.4,
+    "AP"
+   ],
+   [
+    2.1,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ],
+   [
+    0,
+    "AP"
+   ]
+  ]
+ },
+ "manual": {
+  "scenario": "manual",
+  "replies": 197,
+  "autopilot_replies": 0,
+  "sim_time_s": 21.6,
+  "distance_m": 0.0,
+  "speed_kmh": null,
+  "lane_offset_m": null,
+  "min_gap_to_vehicle_ahead_m": 154.76,
+  "decision_states": {},
+  "alerts_reply_count": {},
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": null,
+  "signal_samples": 0,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 71,
+   "p95": 122
+  },
+  "browser": {
+   "fps": 59.01,
+   "frameCpuMs": 12,
+   "aiReadbackMs": 17,
+   "aiJpegMs": 14.4,
+   "lidarMs": 2.8
+  },
+  "pedestrian": null,
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "ai": {
+   "yolo_fps": 9.3,
+   "inference_ms": 47.7,
+   "sent": 604,
+   "recv": 603,
+   "skipped": 73
+  },
+  "speed_mode_1hz": [
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ],
+   [
+    0,
+    "M"
+   ]
+  ]
+ },
+ "rec_angle": {
+  "scenario": "rec_angle",
+  "replies": 170,
+  "autopilot_replies": 170,
+  "sim_time_s": 21.8,
+  "distance_m": 87.9,
+  "speed_kmh": {
+   "mean": 14.3,
+   "max": 38.2
+  },
+  "lane_offset_m": {
+   "mean": 0.037,
+   "p95": 0.109,
+   "max": 0.818
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "RECOVERY": 12,
+   "CRUISE": 71,
+   "FOLLOW": 37,
+   "STOP_HOLD": 50
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 18,
+   "SIGNAL_YELLOW": 19,
+   "SIGNAL_RED": 51
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.67,
+  "signal_samples": 106,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 72,
+   "p95": 133
+  },
+  "browser": {
+   "fps": 51.17,
+   "frameCpuMs": 15.7,
+   "aiReadbackMs": 24.4,
+   "aiJpegMs": 17.9,
+   "lidarMs": 5.6
+  },
+  "pedestrian": {
+   "min_gap_m": 125.54,
+   "visible_samples": 94,
+   "detected_samples": 24,
+   "approx_recall": 0.255,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "forward"
+   ],
+   "reasons": [
+    "merging into lane"
+   ],
+   "reversed": false,
+   "recovered_after_s": 1.5,
+   "lane_after": "EW0+0",
+   "offset_after_m": 0.01,
+   "distance_after_m": 85.4,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 8.1,
+   "inference_ms": 39,
+   "sent": 3070,
+   "recv": 3070,
+   "skipped": 335
+  },
+  "speed_mode_1hz": [
+   [
+    8,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    29.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    1.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_wrongway": {
+  "scenario": "rec_wrongway",
+  "replies": 310,
+  "autopilot_replies": 310,
+  "sim_time_s": 36.9,
+  "distance_m": 97.4,
+  "speed_kmh": {
+   "mean": 7.0,
+   "max": 36.0
+  },
+  "lane_offset_m": {
+   "mean": 0.156,
+   "p95": 1.241,
+   "max": 1.729
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "RECOVERY": 161,
+   "FOLLOW": 76,
+   "CRUISE": 36,
+   "STOP_HOLD": 37
+  },
+  "alerts_reply_count": {
+   "PEDESTRIAN": 28,
+   "SIGNAL_RED": 110
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 1.0,
+  "signal_samples": 110,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 66,
+   "p95": 113
+  },
+  "browser": {
+   "fps": 40.33,
+   "frameCpuMs": 17.3,
+   "aiReadbackMs": 22.4,
+   "aiJpegMs": 18.3,
+   "lidarMs": 6.6
+  },
+  "pedestrian": {
+   "min_gap_m": 9.15,
+   "visible_samples": 220,
+   "detected_samples": 106,
+   "approx_recall": 0.482,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": -3.9
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "reverse",
+    "forward"
+   ],
+   "reasons": [
+    "reversing to make room",
+    "merging into lane"
+   ],
+   "reversed": true,
+   "recovered_after_s": 18.3,
+   "lane_after": "EW0+1",
+   "offset_after_m": 0.01,
+   "distance_after_m": 74.4,
+   "min_rear_clear_m_in_R": 3.78
+  },
+  "ai": {
+   "yolo_fps": 7.2,
+   "inference_ms": 41.2,
+   "sent": 3389,
+   "recv": 3388,
+   "skipped": 340
+  },
+  "speed_mode_1hz": [
+   [
+    -2.8,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.7,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.8,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.8,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "forward"
+   ],
+   [
+    7.5,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    5.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    10.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    29.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    7.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_perp": {
+  "scenario": "rec_perp",
+  "replies": 161,
+  "autopilot_replies": 161,
+  "sim_time_s": 21.6,
+  "distance_m": 91.0,
+  "speed_kmh": {
+   "mean": 14.9,
+   "max": 37.6
+  },
+  "lane_offset_m": {
+   "mean": 0.22,
+   "p95": 1.009,
+   "max": 1.742
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "RECOVERY": 42,
+   "CRUISE": 55,
+   "FOLLOW": 40,
+   "STOP_HOLD": 24
+  },
+  "alerts_reply_count": {
+   "SIGNAL_YELLOW": 20,
+   "SIGNAL_RED": 50,
+   "FORWARD_VEHICLE": 6
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.84,
+  "signal_samples": 81,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 71,
+   "p95": 137
+  },
+  "browser": {
+   "fps": 43.55,
+   "frameCpuMs": 19.3,
+   "aiReadbackMs": 24.8,
+   "aiJpegMs": 18.5,
+   "lidarMs": 6.3
+  },
+  "pedestrian": {
+   "min_gap_m": 4.98,
+   "visible_samples": 144,
+   "detected_samples": 73,
+   "approx_recall": 0.507,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 3.1
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "forward"
+   ],
+   "reasons": [
+    "merging into lane"
+   ],
+   "reversed": false,
+   "recovered_after_s": 4.6,
+   "lane_after": "EW0+1",
+   "offset_after_m": 0.46,
+   "distance_after_m": 81.8,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 6.3,
+   "inference_ms": 45.9,
+   "sent": 3558,
+   "recv": 3558,
+   "skipped": 341
+  },
+  "speed_mode_1hz": [
+   [
+    7.6,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    12.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    26.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    9.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    2.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_junction": {
+  "scenario": "rec_junction",
+  "replies": 194,
+  "autopilot_replies": 194,
+  "sim_time_s": 21.7,
+  "distance_m": 101.1,
+  "speed_kmh": {
+   "mean": 17.2,
+   "max": 38.2
+  },
+  "lane_offset_m": {
+   "mean": 0.066,
+   "p95": 0.402,
+   "max": 1.697
+  },
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "RECOVERY": 35,
+   "CRUISE": 75,
+   "FOLLOW": 64,
+   "STOP_HOLD": 20
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 16,
+   "SIGNAL_YELLOW": 23,
+   "SIGNAL_RED": 46
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.667,
+  "signal_samples": 102,
+  "signal_unsafe_green": 1,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 65,
+   "p95": 112
+  },
+  "browser": {
+   "fps": 47.24,
+   "frameCpuMs": 15.2,
+   "aiReadbackMs": 22.7,
+   "aiJpegMs": 16.1,
+   "lidarMs": 5.7
+  },
+  "pedestrian": {
+   "min_gap_m": null,
+   "visible_samples": 92,
+   "detected_samples": 49,
+   "approx_recall": 0.533,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": null
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "NS-120-0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "forward"
+   ],
+   "reasons": [
+    "merging into lane"
+   ],
+   "reversed": false,
+   "recovered_after_s": 4.3,
+   "lane_after": "NS-120-0",
+   "offset_after_m": 0.0,
+   "distance_after_m": 92.8,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 7.1,
+   "inference_ms": 41.4,
+   "sent": 3764,
+   "recv": 3763,
+   "skipped": 344
+  },
+  "speed_mode_1hz": [
+   [
+    7.6,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.6,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    6.8,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    5.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    10.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    33,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    4.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_blocked": {
+  "scenario": "rec_blocked",
+  "replies": 163,
+  "autopilot_replies": 163,
+  "sim_time_s": 31.3,
+  "distance_m": 176.9,
+  "speed_kmh": {
+   "mean": 19.8,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.371,
+   "p95": 1.536,
+   "max": 1.746
+  },
+  "min_gap_to_vehicle_ahead_m": 0.58,
+  "decision_states": {
+   "RECOVERY": 52,
+   "CRUISE": 96,
+   "FOLLOW": 15
+  },
+  "alerts_reply_count": {
+   "OBSTACLE_AHEAD": 10,
+   "FORWARD_VEHICLE": 8,
+   "SIGNAL_UNKNOWN": 16,
+   "SIGNAL_RED": 2
+  },
+  "events": [
+   {
+    "t": 627.4774000000102,
+    "kind": "stop_line",
+    "detail": "green at 20.0 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 627.4774000000102,
+    "kind": "stop_line",
+    "detail": "green at 20.0 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.3,
+  "signal_samples": 50,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 214
+  },
+  "round_trip_ms": {
+   "median": 118,
+   "p95": 200
+  },
+  "browser": {
+   "fps": 30.49,
+   "frameCpuMs": 24.6,
+   "aiReadbackMs": 38.6,
+   "aiJpegMs": 27.2,
+   "lidarMs": 9.4
+  },
+  "pedestrian": {
+   "min_gap_m": 11.23,
+   "visible_samples": 217,
+   "detected_samples": 21,
+   "approx_recall": 0.097,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": -3.9
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "reverse",
+    "forward"
+   ],
+   "reasons": [
+    "reversing to make room",
+    "merging into lane"
+   ],
+   "reversed": true,
+   "recovered_after_s": 10.1,
+   "lane_after": "EW0+0",
+   "offset_after_m": 0.02,
+   "distance_after_m": 164.5,
+   "min_rear_clear_m_in_R": 24.17
+  },
+  "ai": {
+   "yolo_fps": 5.4,
+   "inference_ms": 51.9,
+   "sent": 4147,
+   "recv": 4147,
+   "skipped": 401
+  },
+  "speed_mode_1hz": [
+   [
+    0,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.1,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.8,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    2.1,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.1,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    6.8,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.9,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.6,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    16.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    21.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    26,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    35.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.8,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_boxed": {
+  "scenario": "rec_boxed",
+  "replies": 137,
+  "autopilot_replies": 137,
+  "sim_time_s": 21.8,
+  "distance_m": 0.0,
+  "speed_kmh": {
+   "mean": 0.0,
+   "max": 0.0
+  },
+  "lane_offset_m": null,
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "RECOVERY": 137
+  },
+  "alerts_reply_count": {
+   "RECOVERY_FAILED": 137,
+   "PERCEPTION_DEGRADED": 5
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": null,
+  "signal_samples": 0,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 170
+  },
+  "round_trip_ms": {
+   "median": 90,
+   "p95": 178
+  },
+  "browser": {
+   "fps": 44.27,
+   "frameCpuMs": 19.4,
+   "aiReadbackMs": 28.8,
+   "aiJpegMs": 21.1,
+   "lidarMs": 7.3
+  },
+  "pedestrian": null,
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": null,
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "failed"
+   ],
+   "reasons": [
+    "no safe recovery path (blocked by obstacles or kerbs)"
+   ],
+   "reversed": false,
+   "recovered_after_s": null,
+   "lane_after": null,
+   "offset_after_m": null,
+   "distance_after_m": 0,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 6.5,
+   "inference_ms": 42.8,
+   "sent": 4292,
+   "recv": 4292,
+   "skipped": 413
+  },
+  "speed_mode_1hz": [
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ]
+  ]
+ },
+ "rec_wrongway_traffic": {
+  "scenario": "rec_wrongway_traffic",
+  "replies": 407,
+  "autopilot_replies": 407,
+  "sim_time_s": 62.3,
+  "distance_m": 8.3,
+  "speed_kmh": {
+   "mean": -0.6,
+   "max": 0.0
+  },
+  "lane_offset_m": null,
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {
+   "RECOVERY": 407
+  },
+  "alerts_reply_count": {
+   "RECOVERY_FAILED": 121,
+   "PERCEPTION_DEGRADED": 3,
+   "PEDESTRIAN": 5,
+   "FORWARD_VEHICLE": 9
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": null,
+  "signal_samples": 0,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 80,
+   "p95": 400
+  },
+  "browser": {
+   "fps": 55.09,
+   "frameCpuMs": 16.5,
+   "aiReadbackMs": 20.5,
+   "aiJpegMs": 16,
+   "lidarMs": 6.6
+  },
+  "pedestrian": {
+   "min_gap_m": 30.78,
+   "visible_samples": 183,
+   "detected_samples": 44,
+   "approx_recall": 0.24,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": -2.6
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": null,
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "failed",
+    "waiting",
+    "reverse",
+    "waiting",
+    "failed",
+    "waiting",
+    "failed",
+    "waiting",
+    "failed",
+    "reverse",
+    "waiting",
+    "reverse",
+    "waiting",
+    "reverse",
+    "waiting",
+    "reverse",
+    "waiting",
+    "reverse",
+    "waiting",
+    "reverse",
+    "waiting",
+    "reverse",
+    "planning",
+    "failed"
+   ],
+   "reasons": [
+    "no safe recovery path (blocked by obstacles or kerbs)",
+    "waiting for motorcycle to pass",
+    "reversing to make room",
+    "waiting for car to pass",
+    "no safe recovery path (blocked by obstacles or kerbs)",
+    "waiting for motorcycle to pass",
+    "no safe recovery path (blocked by obstacles or kerbs)",
+    "waiting for car to pass"
+   ],
+   "reversed": true,
+   "recovered_after_s": null,
+   "lane_after": null,
+   "offset_after_m": null,
+   "distance_after_m": 0,
+   "min_rear_clear_m_in_R": 3.46
+  },
+  "ai": {
+   "yolo_fps": 8.5,
+   "inference_ms": 40.7,
+   "sent": 412,
+   "recv": 412,
+   "skipped": 81
+  },
+  "speed_mode_1hz": [
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    -2.3,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.7,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.8,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -0.3,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -0.1,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -0.2,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -1.1,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -1.1,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -2.2,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.6,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.8,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "planning"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ]
+  ]
+ },
+ "reverse_manual": {
+  "scenario": "reverse_manual",
+  "replies": 152,
+  "autopilot_replies": 0,
+  "sim_time_s": 21.5,
+  "distance_m": 8.8,
+  "speed_kmh": null,
+  "lane_offset_m": null,
+  "min_gap_to_vehicle_ahead_m": null,
+  "decision_states": {},
+  "alerts_reply_count": {
+   "REAR_OBSTACLE": 119,
+   "REAR_AEB": 3
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": null,
+  "signal_samples": 0,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 73,
+   "p95": 119
+  },
+  "browser": {
+   "fps": 39.34,
+   "frameCpuMs": 18.6,
+   "aiReadbackMs": 26.4,
+   "aiJpegMs": 20.1,
+   "lidarMs": 8.1
+  },
+  "pedestrian": {
+   "min_gap_m": 212.46,
+   "visible_samples": 115,
+   "detected_samples": 45,
+   "approx_recall": 0.391,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": -7.2
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW0+1",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [],
+   "reasons": [],
+   "reversed": true,
+   "recovered_after_s": null,
+   "lane_after": null,
+   "offset_after_m": null,
+   "distance_after_m": 0,
+   "min_rear_clear_m_in_R": 0.82
+  },
+  "ai": {
+   "yolo_fps": 5.8,
+   "inference_ms": 47.6,
+   "sent": 577,
+   "recv": 576,
+   "skipped": 81
+  },
+  "speed_mode_1hz": [
+   [
+    -3.9,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    -7.9,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    -10,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    -11.1,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ],
+   [
+    0,
+    "M",
+    "R",
+    ""
+   ]
+  ]
+ },
+ "rec_stress1": {
+  "scenario": "rec_stress1",
+  "replies": 300,
+  "autopilot_replies": 300,
+  "sim_time_s": 42.0,
+  "distance_m": 2.9,
+  "speed_kmh": {
+   "mean": -0.2,
+   "max": 0.0
+  },
+  "lane_offset_m": {
+   "mean": 0.562,
+   "p95": 0.579,
+   "max": 0.579
+  },
+  "min_gap_to_vehicle_ahead_m": 43.39,
+  "decision_states": {
+   "RECOVERY": 300
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 25,
+   "RECOVERY_FAILED": 276,
+   "SIGNAL_YELLOW": 39,
+   "SIGNAL_RED": 166,
+   "REAR_OBSTACLE": 219,
+   "PEDESTRIAN": 49,
+   "FORWARD_VEHICLE": 4
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.89,
+  "signal_samples": 300,
+  "signal_unsafe_green": 2,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 77,
+   "p95": 178
+  },
+  "browser": {
+   "fps": 50.32,
+   "frameCpuMs": 16.2,
+   "aiReadbackMs": 24.7,
+   "aiJpegMs": 18.3,
+   "lidarMs": 6.9
+  },
+  "pedestrian": {
+   "min_gap_m": 144.81,
+   "visible_samples": 258,
+   "detected_samples": 184,
+   "approx_recall": 0.713,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW120+1",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "reverse",
+    "planning",
+    "failed"
+   ],
+   "reasons": [
+    "manoeuvring (reverse step 1)",
+    "no safe recovery path (blocked by obstacles or kerbs)"
+   ],
+   "reversed": true,
+   "recovered_after_s": null,
+   "lane_after": null,
+   "offset_after_m": null,
+   "distance_after_m": 0,
+   "min_rear_clear_m_in_R": 2.16
+  },
+  "ai": {
+   "yolo_fps": 7.5,
+   "inference_ms": 40.1,
+   "sent": 884,
+   "recv": 884,
+   "skipped": 112
+  },
+  "speed_mode_1hz": [
+   [
+    -3.1,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.8,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.7,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "planning"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "failed"
+   ]
+  ]
+ },
+ "rec_stress2": {
+  "scenario": "rec_stress2",
+  "replies": 390,
+  "autopilot_replies": 390,
+  "sim_time_s": 42.1,
+  "distance_m": 187.7,
+  "speed_kmh": {
+   "mean": 16.8,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.105,
+   "p95": 0.479,
+   "max": 1.66
+  },
+  "min_gap_to_vehicle_ahead_m": 9.12,
+  "decision_states": {
+   "RECOVERY": 161,
+   "FOLLOW": 79,
+   "CRUISE": 150
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 31,
+   "FORWARD_VEHICLE": 174,
+   "SIGNAL_RED": 69,
+   "SIGNAL_YELLOW": 16
+  },
+  "events": [
+   {
+    "t": 96.25760000000184,
+    "kind": "stop_line",
+    "detail": "green at 12.6 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 96.25760000000184,
+    "kind": "stop_line",
+    "detail": "green at 12.6 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.695,
+  "signal_samples": 151,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 71,
+   "p95": 117
+  },
+  "browser": {
+   "fps": 58.04,
+   "frameCpuMs": 11.5,
+   "aiReadbackMs": 16.7,
+   "aiJpegMs": 13.8,
+   "lidarMs": 3.5
+  },
+  "pedestrian": {
+   "min_gap_m": 20.4,
+   "visible_samples": 301,
+   "detected_samples": 153,
+   "approx_recall": 0.508,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "CWEW-120-0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "waiting",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward"
+   ],
+   "reasons": [
+    "waiting for moving vehicle to pass",
+    "waiting for car to pass",
+    "waiting for truck to pass",
+    "merging into lane",
+    "waiting for truck to pass",
+    "merging into lane",
+    "waiting for moving vehicle to pass",
+    "merging into lane"
+   ],
+   "reversed": false,
+   "recovered_after_s": 17.8,
+   "lane_after": "EW-120-0",
+   "offset_after_m": 0.12,
+   "distance_after_m": 178.9,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 12.7,
+   "inference_ms": 36.1,
+   "sent": 590,
+   "recv": 590,
+   "skipped": 95
+  },
+  "speed_mode_1hz": [
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    1.2,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    3.9,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0.1,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    6,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.8,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    2.3,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    1.5,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    2.3,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    2.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    16.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    5.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.7,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress3": {
+  "scenario": "rec_stress3",
+  "replies": 366,
+  "autopilot_replies": 366,
+  "sim_time_s": 42.2,
+  "distance_m": 141.1,
+  "speed_kmh": {
+   "mean": 12.8,
+   "max": 38.5
+  },
+  "lane_offset_m": {
+   "mean": 0.227,
+   "p95": 1.009,
+   "max": 1.743
+  },
+  "min_gap_to_vehicle_ahead_m": 30.44,
+  "decision_states": {
+   "RECOVERY": 86,
+   "FOLLOW": 88,
+   "STOP_HOLD": 77,
+   "CRUISE": 115
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 99,
+   "FORWARD_VEHICLE": 22,
+   "SIGNAL_RED": 130
+  },
+  "events": [
+   {
+    "t": 143.8729000000087,
+    "kind": "stop_line",
+    "detail": "green at 7.5 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 143.8729000000087,
+    "kind": "stop_line",
+    "detail": "green at 7.5 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.561,
+  "signal_samples": 255,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 71,
+   "p95": 118
+  },
+  "browser": {
+   "fps": 55.09,
+   "frameCpuMs": 11.7,
+   "aiReadbackMs": 18.6,
+   "aiJpegMs": 14.5,
+   "lidarMs": 6.2
+  },
+  "pedestrian": {
+   "min_gap_m": 32.54,
+   "visible_samples": 41,
+   "detected_samples": 9,
+   "approx_recall": 0.22,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 7.6
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW120-1",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "waiting",
+    "forward",
+    "waiting",
+    "forward"
+   ],
+   "reasons": [
+    "waiting for moving vehicle to pass",
+    "merging into lane",
+    "waiting for moving vehicle to pass",
+    "merging into lane"
+   ],
+   "reversed": false,
+   "recovered_after_s": 11.4,
+   "lane_after": "EW120-1",
+   "offset_after_m": 0.12,
+   "distance_after_m": 135.3,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 10,
+   "inference_ms": 38.1,
+   "sent": 968,
+   "recv": 968,
+   "skipped": 125
+  },
+  "speed_mode_1hz": [
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0.5,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    6.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    10.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    21.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    1.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.2,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress4": {
+  "scenario": "rec_stress4",
+  "replies": 364,
+  "autopilot_replies": 364,
+  "sim_time_s": 41.9,
+  "distance_m": 32.7,
+  "speed_kmh": {
+   "mean": 2.6,
+   "max": 17.1
+  },
+  "lane_offset_m": {
+   "mean": 0.465,
+   "p95": 0.783,
+   "max": 1.606
+  },
+  "min_gap_to_vehicle_ahead_m": 21.01,
+  "decision_states": {
+   "RECOVERY": 272,
+   "FOLLOW": 84,
+   "AEB": 5,
+   "STOP_HOLD": 3
+  },
+  "alerts_reply_count": {
+   "FORWARD_VEHICLE": 50,
+   "SIGNAL_UNKNOWN": 35,
+   "OBSTACLE_AHEAD": 9,
+   "SIGNAL_YELLOW": 25,
+   "SIGNAL_RED": 98,
+   "AEB_ACTIVE": 14,
+   "COLLISION_RISK": 14
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.85,
+  "signal_samples": 220,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 70,
+   "p95": 100
+  },
+  "browser": {
+   "fps": 49.18,
+   "frameCpuMs": 14.7,
+   "aiReadbackMs": 21.4,
+   "aiJpegMs": 16.3,
+   "lidarMs": 7.1
+  },
+  "pedestrian": {
+   "min_gap_m": 33.74,
+   "visible_samples": 157,
+   "detected_samples": 63,
+   "approx_recall": 0.401,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": -3.6
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW-120-0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "waiting",
+    "reverse",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting"
+   ],
+   "reasons": [
+    "waiting for motorcycle to pass",
+    "reversing to make room",
+    "merging into lane",
+    "waiting for motorcycle to pass",
+    "merging into lane",
+    "waiting for moving vehicle to pass",
+    "merging into lane",
+    "waiting for moving vehicle to pass"
+   ],
+   "reversed": true,
+   "recovered_after_s": 30.9,
+   "lane_after": "EW-120-0",
+   "offset_after_m": 0.0,
+   "distance_after_m": 20.7,
+   "min_rear_clear_m_in_R": 6.35
+  },
+  "ai": {
+   "yolo_fps": 8.3,
+   "inference_ms": 39.3,
+   "sent": 1343,
+   "recv": 1342,
+   "skipped": 136
+  },
+  "speed_mode_1hz": [
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    -1.2,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.5,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    5.4,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    3.5,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    2.9,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.8,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    4.8,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    2.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.1,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    1.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    6.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    5.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    3.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    6.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    16.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    5.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress5": {
+  "scenario": "rec_stress5",
+  "replies": 336,
+  "autopilot_replies": 336,
+  "sim_time_s": 42.0,
+  "distance_m": 123.8,
+  "speed_kmh": {
+   "mean": 10.5,
+   "max": 32.8
+  },
+  "lane_offset_m": {
+   "mean": 0.149,
+   "p95": 1.133,
+   "max": 1.693
+  },
+  "min_gap_to_vehicle_ahead_m": 12.21,
+  "decision_states": {
+   "RECOVERY": 172,
+   "CRUISE": 62,
+   "FOLLOW": 102
+  },
+  "alerts_reply_count": {
+   "FORWARD_VEHICLE": 120,
+   "PEDESTRIAN": 11,
+   "SIGNAL_RED": 34
+  },
+  "events": [
+   {
+    "t": 238.4698000000284,
+    "kind": "stop_line",
+    "detail": "green at 18.0 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 238.4698000000284,
+    "kind": "stop_line",
+    "detail": "green at 18.0 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.811,
+  "signal_samples": 95,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 76,
+   "p95": 140
+  },
+  "browser": {
+   "fps": 51.15,
+   "frameCpuMs": 16.1,
+   "aiReadbackMs": 21.4,
+   "aiJpegMs": 17.5,
+   "lidarMs": 7.2
+  },
+  "pedestrian": {
+   "min_gap_m": 4.9,
+   "visible_samples": 374,
+   "detected_samples": 170,
+   "approx_recall": 0.455,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW-120-1",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "waiting",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward"
+   ],
+   "reasons": [
+    "waiting for moving vehicle to pass",
+    "merging into lane",
+    "waiting for person to pass",
+    "waiting for moving vehicle to pass",
+    "merging into lane",
+    "waiting for moving vehicle to pass",
+    "merging into lane",
+    "waiting for moving vehicle to pass"
+   ],
+   "reversed": false,
+   "recovered_after_s": 21.2,
+   "lane_after": "EW-120-1",
+   "offset_after_m": 0.04,
+   "distance_after_m": 112.5,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 6.8,
+   "inference_ms": 48.2,
+   "sent": 1693,
+   "recv": 1692,
+   "skipped": 147
+  },
+  "speed_mode_1hz": [
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    3.5,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    4.2,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    2.6,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.9,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.6,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.2,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    12.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    29.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    16.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.5,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress6": {
+  "scenario": "rec_stress6",
+  "replies": 391,
+  "autopilot_replies": 391,
+  "sim_time_s": 42.0,
+  "distance_m": 137.6,
+  "speed_kmh": {
+   "mean": 10.0,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.099,
+   "p95": 1.042,
+   "max": 1.715
+  },
+  "min_gap_to_vehicle_ahead_m": 17.76,
+  "decision_states": {
+   "RECOVERY": 36,
+   "FOLLOW": 76,
+   "CRUISE": 93,
+   "STOP_HOLD": 186
+  },
+  "alerts_reply_count": {
+   "FORWARD_VEHICLE": 21,
+   "SIGNAL_RED": 23,
+   "OBSTACLE_AHEAD": 7,
+   "SIGNAL_UNKNOWN": 33
+  },
+  "events": [
+   {
+    "t": 252.38030000003127,
+    "kind": "stop_line",
+    "detail": "green at 7.9 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 252.38030000003127,
+    "kind": "stop_line",
+    "detail": "green at 7.9 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.548,
+  "signal_samples": 73,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 64,
+   "p95": 124
+  },
+  "browser": {
+   "fps": 47.22,
+   "frameCpuMs": 13.5,
+   "aiReadbackMs": 19.3,
+   "aiJpegMs": 14.9,
+   "lidarMs": 1.7
+  },
+  "pedestrian": {
+   "min_gap_m": 53.45,
+   "visible_samples": 28,
+   "detected_samples": 4,
+   "approx_recall": 0.143,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 2.1
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "NS0-1",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "forward",
+    "waiting",
+    "forward"
+   ],
+   "reasons": [
+    "merging into lane",
+    "waiting for moving vehicle to pass",
+    "merging into lane"
+   ],
+   "reversed": false,
+   "recovered_after_s": 4.7,
+   "lane_after": "NS0-1",
+   "offset_after_m": 0.16,
+   "distance_after_m": 131.6,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 8.3,
+   "inference_ms": 53,
+   "sent": 2096,
+   "recv": 2095,
+   "skipped": 158
+  },
+  "speed_mode_1hz": [
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    1.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.6,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.5,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    10,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    6.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    7.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    35.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress7": {
+  "scenario": "rec_stress7",
+  "replies": 230,
+  "autopilot_replies": 230,
+  "sim_time_s": 42.6,
+  "distance_m": 31.6,
+  "speed_kmh": {
+   "mean": 0.3,
+   "max": 12.7
+  },
+  "lane_offset_m": {
+   "mean": 0.991,
+   "p95": 1.454,
+   "max": 1.715
+  },
+  "min_gap_to_vehicle_ahead_m": 125.04,
+  "decision_states": {
+   "RECOVERY": 204,
+   "FOLLOW": 17,
+   "DEGRADED": 4,
+   "CRUISE": 5
+  },
+  "alerts_reply_count": {
+   "PEDESTRIAN": 40,
+   "FORWARD_VEHICLE": 5,
+   "SIGNAL_UNKNOWN": 47,
+   "SIGNAL_RED": 65,
+   "PERCEPTION_DEGRADED": 4
+  },
+  "events": [
+   {
+    "t": 329.117900000048,
+    "kind": "stop_line",
+    "detail": "green at 4.4 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 329.117900000048,
+    "kind": "stop_line",
+    "detail": "green at 4.4 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.63,
+  "signal_samples": 119,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 217
+  },
+  "round_trip_ms": {
+   "median": 114,
+   "p95": 258
+  },
+  "browser": {
+   "fps": 33.44,
+   "frameCpuMs": 25.3,
+   "aiReadbackMs": 32.6,
+   "aiJpegMs": 24.6,
+   "lidarMs": 11.9
+  },
+  "pedestrian": {
+   "min_gap_m": 20.05,
+   "visible_samples": 335,
+   "detected_samples": 137,
+   "approx_recall": 0.409,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": -3.9
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW-120+0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "forward",
+    "planning",
+    "reverse",
+    "waiting",
+    "reverse",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "reverse",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward"
+   ],
+   "reasons": [
+    "manoeuvring (forward step 1)",
+    "reversing to make room",
+    "waiting for moving vehicle to pass",
+    "reversing to make room",
+    "merging into lane",
+    "waiting for truck to pass",
+    "merging into lane",
+    "waiting for person to pass"
+   ],
+   "reversed": true,
+   "recovered_after_s": 36.0,
+   "lane_after": "EW-120+0",
+   "offset_after_m": 0.15,
+   "distance_after_m": 11.2,
+   "min_rear_clear_m_in_R": 9.24
+  },
+  "ai": {
+   "yolo_fps": 6.1,
+   "inference_ms": 64.8,
+   "sent": 2334,
+   "recv": 2333,
+   "skipped": 181
+  },
+  "speed_mode_1hz": [
+   [
+    6.4,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    0.1,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    -0.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.4,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.8,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.8,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -0.3,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -1.4,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.6,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.8,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -2.6,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0.4,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    -0.8,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.4,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    5.4,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    5.3,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0.3,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    6.2,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    9.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    9.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    7.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    2.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    7.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    12.7,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress8": {
+  "scenario": "rec_stress8",
+  "replies": 289,
+  "autopilot_replies": 289,
+  "sim_time_s": 42.8,
+  "distance_m": 102.5,
+  "speed_kmh": {
+   "mean": 9.3,
+   "max": 36.4
+  },
+  "lane_offset_m": {
+   "mean": 0.051,
+   "p95": 0.099,
+   "max": 1.672
+  },
+  "min_gap_to_vehicle_ahead_m": 24.69,
+  "decision_states": {
+   "RECOVERY": 30,
+   "FOLLOW": 59,
+   "STOP_HOLD": 121,
+   "DEGRADED": 2,
+   "CRUISE": 75,
+   "AEB": 2
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 37,
+   "OBSTACLE_AHEAD": 5,
+   "FORWARD_VEHICLE": 42,
+   "SIGNAL_YELLOW": 39,
+   "SIGNAL_RED": 102,
+   "PEDESTRIAN": 24,
+   "AEB_ACTIVE": 5,
+   "COLLISION_RISK": 5
+  },
+  "events": [
+   {
+    "t": 361.9581000000551,
+    "kind": "stop_line",
+    "detail": "green at 6.7 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 361.9581000000551,
+    "kind": "stop_line",
+    "detail": "green at 6.7 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.629,
+  "signal_samples": 186,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 167
+  },
+  "round_trip_ms": {
+   "median": 93,
+   "p95": 164
+  },
+  "browser": {
+   "fps": 53.94,
+   "frameCpuMs": 16.2,
+   "aiReadbackMs": 25.8,
+   "aiJpegMs": 18.5,
+   "lidarMs": 9.4
+  },
+  "pedestrian": {
+   "min_gap_m": 4.26,
+   "visible_samples": 77,
+   "detected_samples": 31,
+   "approx_recall": 0.403,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 0.0
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW-120-0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "forward"
+   ],
+   "reasons": [
+    "merging into lane"
+   ],
+   "reversed": false,
+   "recovered_after_s": 5.0,
+   "lane_after": "EW-120-0",
+   "offset_after_m": 0.09,
+   "distance_after_m": 92.8,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 9.3,
+   "inference_ms": 49.9,
+   "sent": 2630,
+   "recv": 2629,
+   "skipped": 192
+  },
+  "speed_mode_1hz": [
+   [
+    6,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.1,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.4,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.9,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    10.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    7.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    2.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    16.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    16.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    26.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    29.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    33.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.3,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress9": {
+  "scenario": "rec_stress9",
+  "replies": 277,
+  "autopilot_replies": 277,
+  "sim_time_s": 42.1,
+  "distance_m": 112.6,
+  "speed_kmh": {
+   "mean": 8.8,
+   "max": 35.4
+  },
+  "lane_offset_m": {
+   "mean": 0.256,
+   "p95": 1.371,
+   "max": 1.746
+  },
+  "min_gap_to_vehicle_ahead_m": 66.82,
+  "decision_states": {
+   "RECOVERY": 108,
+   "CRUISE": 57,
+   "FOLLOW": 61,
+   "STOP_HOLD": 48,
+   "DEGRADED": 3
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 51,
+   "REAR_OBSTACLE": 9,
+   "SIGNAL_RED": 84,
+   "PERCEPTION_DEGRADED": 4
+  },
+  "events": [
+   {
+    "t": 415.1356000000664,
+    "kind": "stop_line",
+    "detail": "green at 6.9 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 415.1356000000664,
+    "kind": "stop_line",
+    "detail": "green at 6.9 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.748,
+  "signal_samples": 127,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 183
+  },
+  "round_trip_ms": {
+   "median": 97,
+   "p95": 210
+  },
+  "browser": {
+   "fps": 26.99,
+   "frameCpuMs": 24.1,
+   "aiReadbackMs": 24.7,
+   "aiJpegMs": 20,
+   "lidarMs": 9.5
+  },
+  "pedestrian": {
+   "min_gap_m": 7.78,
+   "visible_samples": 160,
+   "detected_samples": 62,
+   "approx_recall": 0.388,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 7.1
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW-120+1",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "reverse",
+    "waiting",
+    "reverse",
+    "forward",
+    "waiting",
+    "forward"
+   ],
+   "reasons": [
+    "reversing to make room",
+    "waiting for moving vehicle to pass",
+    "reversing to make room",
+    "merging into lane",
+    "waiting for moving vehicle to pass",
+    "merging into lane"
+   ],
+   "reversed": true,
+   "recovered_after_s": 14.4,
+   "lane_after": "EW-120+1",
+   "offset_after_m": 0.12,
+   "distance_after_m": 99.9,
+   "min_rear_clear_m_in_R": 1.36
+  },
+  "ai": {
+   "yolo_fps": 3.8,
+   "inference_ms": 97.5,
+   "sent": 2914,
+   "recv": 2914,
+   "skipped": 230
+  },
+  "speed_mode_1hz": [
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -2,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.5,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.8,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -1.6,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    2.4,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.1,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    5.2,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0.4,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    6.5,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.8,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    13.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    25.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    16.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    4.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    5.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    10.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress10": {
+  "scenario": "rec_stress10",
+  "replies": 387,
+  "autopilot_replies": 387,
+  "sim_time_s": 47.7,
+  "distance_m": 171.1,
+  "speed_kmh": {
+   "mean": 14.3,
+   "max": 38.0
+  },
+  "lane_offset_m": {
+   "mean": 0.174,
+   "p95": 0.814,
+   "max": 1.742
+  },
+  "min_gap_to_vehicle_ahead_m": 12.83,
+  "decision_states": {
+   "RECOVERY": 160,
+   "DEGRADED": 1,
+   "FOLLOW": 108,
+   "AEB": 5,
+   "CRUISE": 113
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 53,
+   "OBSTACLE_AHEAD": 10,
+   "FORWARD_VEHICLE": 171,
+   "SIGNAL_RED": 12,
+   "SIGNAL_YELLOW": 17,
+   "AEB_ACTIVE": 10,
+   "COLLISION_RISK": 10
+  },
+  "events": [
+   {
+    "t": 185.51130000002198,
+    "kind": "stop_line",
+    "detail": "green at 15.3 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 185.51130000002198,
+    "kind": "stop_line",
+    "detail": "green at 15.3 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.256,
+  "signal_samples": 133,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 76,
+   "p95": 141
+  },
+  "browser": {
+   "fps": 58.07,
+   "frameCpuMs": 12.4,
+   "aiReadbackMs": 17.8,
+   "aiJpegMs": 14,
+   "lidarMs": 5.1
+  },
+  "pedestrian": {
+   "min_gap_m": 20.59,
+   "visible_samples": 34,
+   "detected_samples": 0,
+   "approx_recall": 0.0,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 7.4
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW-120-0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward"
+   ],
+   "reasons": [
+    "merging into lane",
+    "waiting for moving vehicle to pass",
+    "waiting for truck to pass",
+    "waiting for moving vehicle to pass",
+    "waiting for bus to pass",
+    "merging into lane",
+    "waiting for moving vehicle to pass",
+    "merging into lane"
+   ],
+   "reversed": false,
+   "recovered_after_s": 23.0,
+   "lane_after": "EW-120-0",
+   "offset_after_m": 0.36,
+   "distance_after_m": 148.9,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 9.7,
+   "inference_ms": 44.1,
+   "sent": 1278,
+   "recv": 1278,
+   "skipped": 159
+  },
+  "speed_mode_1hz": [
+   [
+    5.3,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.2,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.6,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    4.7,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0.9,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.8,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    3.4,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    16.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    20.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    21.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    26.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    33.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    33.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.5,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress11": {
+  "scenario": "rec_stress11",
+  "replies": 298,
+  "autopilot_replies": 298,
+  "sim_time_s": 42.3,
+  "distance_m": 206.5,
+  "speed_kmh": {
+   "mean": 18.4,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.038,
+   "p95": 0.058,
+   "max": 1.626
+  },
+  "min_gap_to_vehicle_ahead_m": 5.97,
+  "decision_states": {
+   "RECOVERY": 30,
+   "CRUISE": 132,
+   "FOLLOW": 93,
+   "STOP_HOLD": 43
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 30,
+   "SIGNAL_RED": 68,
+   "FORWARD_VEHICLE": 36,
+   "OBSTACLE_AHEAD": 5
+  },
+  "events": [
+   {
+    "t": 490.0235000000826,
+    "kind": "stop_line",
+    "detail": "green at 7.0 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 490.0235000000826,
+    "kind": "stop_line",
+    "detail": "green at 7.0 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.748,
+  "signal_samples": 115,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 133
+  },
+  "round_trip_ms": {
+   "median": 83,
+   "p95": 163
+  },
+  "browser": {
+   "fps": 58.99,
+   "frameCpuMs": 13.4,
+   "aiReadbackMs": 23,
+   "aiJpegMs": 16.9,
+   "lidarMs": 3.5
+  },
+  "pedestrian": {
+   "min_gap_m": 16.39,
+   "visible_samples": 49,
+   "detected_samples": 25,
+   "approx_recall": 0.51,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 2.6
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "NS0-0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "forward"
+   ],
+   "reasons": [
+    "merging into lane"
+   ],
+   "reversed": false,
+   "recovered_after_s": 5.3,
+   "lane_after": "NS0-0",
+   "offset_after_m": 0.08,
+   "distance_after_m": 196.6,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 10,
+   "inference_ms": 44,
+   "sent": 3499,
+   "recv": 3498,
+   "skipped": 283
+  },
+  "speed_mode_1hz": [
+   [
+    5.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.1,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.8,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.6,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    9.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    33,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    3.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    35.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    33,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    24,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    11.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    4.2,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress12": {
+  "scenario": "rec_stress12",
+  "replies": 302,
+  "autopilot_replies": 302,
+  "sim_time_s": 42.5,
+  "distance_m": 225.2,
+  "speed_kmh": {
+   "mean": 18.6,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.089,
+   "p95": 0.652,
+   "max": 1.704
+  },
+  "min_gap_to_vehicle_ahead_m": 16.11,
+  "decision_states": {
+   "RECOVERY": 26,
+   "FOLLOW": 106,
+   "STOP_HOLD": 50,
+   "DEGRADED": 5,
+   "CRUISE": 114,
+   "AEB": 1
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 35,
+   "SIGNAL_RED": 102,
+   "AEB_ACTIVE": 3,
+   "COLLISION_RISK": 3,
+   "PERCEPTION_DEGRADED": 4
+  },
+  "events": [
+   {
+    "t": 527.7816000000685,
+    "kind": "stop_line",
+    "detail": "green at 7.4 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 527.7816000000685,
+    "kind": "stop_line",
+    "detail": "green at 7.4 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.769,
+  "signal_samples": 156,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 150
+  },
+  "round_trip_ms": {
+   "median": 90,
+   "p95": 184
+  },
+  "browser": {
+   "fps": 36.45,
+   "frameCpuMs": 18.3,
+   "aiReadbackMs": 23.9,
+   "aiJpegMs": 18.7,
+   "lidarMs": 5.6
+  },
+  "pedestrian": {
+   "min_gap_m": 19.23,
+   "visible_samples": 27,
+   "detected_samples": 6,
+   "approx_recall": 0.222,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 3.7
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "CEEW-120+0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "forward"
+   ],
+   "reasons": [
+    "merging into lane"
+   ],
+   "reversed": false,
+   "recovered_after_s": 2.7,
+   "lane_after": "EW-120+0",
+   "offset_after_m": 0.15,
+   "distance_after_m": 220.2,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 2.7,
+   "inference_ms": 135.7,
+   "sent": 3812,
+   "recv": 3811,
+   "skipped": 330
+  },
+  "speed_mode_1hz": [
+   [
+    7.4,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    12.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    5.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    1.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    3.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    9.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    18.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    35.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    25.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    26.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    33.1,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress13": {
+  "scenario": "rec_stress13",
+  "replies": 338,
+  "autopilot_replies": 338,
+  "sim_time_s": 41.6,
+  "distance_m": 77.6,
+  "speed_kmh": {
+   "mean": 6.5,
+   "max": 33.6
+  },
+  "lane_offset_m": {
+   "mean": 0.487,
+   "p95": 1.352,
+   "max": 1.354
+  },
+  "min_gap_to_vehicle_ahead_m": 77.46,
+  "decision_states": {
+   "RECOVERY": 233,
+   "FOLLOW": 59,
+   "CRUISE": 45,
+   "AEB": 1
+  },
+  "alerts_reply_count": {
+   "REAR_OBSTACLE": 7,
+   "FORWARD_VEHICLE": 12,
+   "OBSTACLE_AHEAD": 49,
+   "COLLISION_RISK": 13,
+   "AEB_ACTIVE": 7,
+   "SIGNAL_UNKNOWN": 17,
+   "SIGNAL_YELLOW": 6
+  },
+  "events": [],
+  "collisions": [],
+  "stop_line_crossings": [],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.034,
+  "signal_samples": 59,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 72,
+   "p95": 155
+  },
+  "browser": {
+   "fps": 59.99,
+   "frameCpuMs": 12.2,
+   "aiReadbackMs": 17.1,
+   "aiJpegMs": 14.4,
+   "lidarMs": 6.1
+  },
+  "pedestrian": null,
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW-120-0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "reverse",
+    "waiting",
+    "reverse",
+    "waiting",
+    "reverse",
+    "waiting",
+    "reverse",
+    "waiting",
+    "reverse",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward",
+    "waiting",
+    "forward"
+   ],
+   "reasons": [
+    "reversing to make room",
+    "waiting for moving vehicle to pass",
+    "reversing to make room",
+    "waiting for moving vehicle to pass",
+    "reversing to make room",
+    "waiting for moving vehicle to pass",
+    "reversing to make room",
+    "waiting for moving vehicle to pass"
+   ],
+   "reversed": true,
+   "recovered_after_s": 29.7,
+   "lane_after": "EW-120-0",
+   "offset_after_m": 0.13,
+   "distance_after_m": 69.8,
+   "min_rear_clear_m_in_R": 0.49
+  },
+  "ai": {
+   "yolo_fps": 8.6,
+   "inference_ms": 49.3,
+   "sent": 1623,
+   "recv": 1622,
+   "skipped": 263
+  },
+  "speed_mode_1hz": [
+   [
+    -1.7,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -0.0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -0.0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -0.0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -0.0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -0.0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -0.0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -0.0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -0.0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -1.9,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.5,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -2.3,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -0.4,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "R",
+    "waiting"
+   ],
+   [
+    -2.4,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.4,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    "waiting"
+   ],
+   [
+    2.5,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.2,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    13.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    16.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    33.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27.4,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress14": {
+  "scenario": "rec_stress14",
+  "replies": 373,
+  "autopilot_replies": 373,
+  "sim_time_s": 42.4,
+  "distance_m": 263.6,
+  "speed_kmh": {
+   "mean": 22.6,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.045,
+   "p95": 0.089,
+   "max": 1.586
+  },
+  "min_gap_to_vehicle_ahead_m": 6.3,
+  "decision_states": {
+   "RECOVERY": 45,
+   "FOLLOW": 217,
+   "CRUISE": 110,
+   "AEB": 1
+  },
+  "alerts_reply_count": {
+   "SIGNAL_UNKNOWN": 50,
+   "SIGNAL_RED": 25,
+   "OBSTACLE_AHEAD": 14,
+   "FORWARD_VEHICLE": 269,
+   "SIGNAL_YELLOW": 26,
+   "AEB_ACTIVE": 6,
+   "COLLISION_RISK": 6
+  },
+  "events": [
+   {
+    "t": 260.62910000003757,
+    "kind": "stop_line",
+    "detail": "green at 20.2 km/h"
+   },
+   {
+    "t": 274.62630000004066,
+    "kind": "stop_line",
+    "detail": "yellow at 26.8 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 260.62910000003757,
+    "kind": "stop_line",
+    "detail": "green at 20.2 km/h"
+   },
+   {
+    "t": 274.62630000004066,
+    "kind": "stop_line",
+    "detail": "yellow at 26.8 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.638,
+  "signal_samples": 149,
+  "signal_unsafe_green": 1,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 74,
+   "p95": 115
+  },
+  "browser": {
+   "fps": 60.0,
+   "frameCpuMs": 11.5,
+   "aiReadbackMs": 19.1,
+   "aiJpegMs": 14.9,
+   "lidarMs": 4.6
+  },
+  "pedestrian": {
+   "min_gap_m": 26.41,
+   "visible_samples": 93,
+   "detected_samples": 6,
+   "approx_recall": 0.065,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": 2.8
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "EW120-0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "forward"
+   ],
+   "reasons": [
+    "merging into lane"
+   ],
+   "reversed": false,
+   "recovered_after_s": 5.2,
+   "lane_after": "EW120-0",
+   "offset_after_m": 0.02,
+   "distance_after_m": 253.2,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 15.3,
+   "inference_ms": 33.1,
+   "sent": 2006,
+   "recv": 2006,
+   "skipped": 295
+  },
+  "speed_mode_1hz": [
+   [
+    7.9,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.3,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    6.8,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    2.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    2.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    4.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    9.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    26.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    26.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    29.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    25.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    30.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    21.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    27.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    35.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    31.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    22.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.8,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress15": {
+  "scenario": "rec_stress15",
+  "replies": 360,
+  "autopilot_replies": 360,
+  "sim_time_s": 42.3,
+  "distance_m": 169.7,
+  "speed_kmh": {
+   "mean": 14.1,
+   "max": 38.7
+  },
+  "lane_offset_m": {
+   "mean": 0.042,
+   "p95": 0.069,
+   "max": 1.698
+  },
+  "min_gap_to_vehicle_ahead_m": 11.95,
+  "decision_states": {
+   "RECOVERY": 85,
+   "FOLLOW": 146,
+   "STOP_HOLD": 11,
+   "CRUISE": 118
+  },
+  "alerts_reply_count": {
+   "SIGNAL_RED": 98,
+   "SIGNAL_UNKNOWN": 53,
+   "FORWARD_VEHICLE": 7,
+   "SIGNAL_YELLOW": 9
+  },
+  "events": [
+   {
+    "t": 313.06030000004915,
+    "kind": "stop_line",
+    "detail": "green at 4.4 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 313.06030000004915,
+    "kind": "stop_line",
+    "detail": "green at 4.4 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.694,
+  "signal_samples": 219,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 70,
+   "p95": 127
+  },
+  "browser": {
+   "fps": 55.08,
+   "frameCpuMs": 12,
+   "aiReadbackMs": 19.7,
+   "aiJpegMs": 15,
+   "lidarMs": 6.4
+  },
+  "pedestrian": {
+   "min_gap_m": 66.26,
+   "visible_samples": 26,
+   "detected_samples": 12,
+   "approx_recall": 0.462,
+   "collisions": [],
+   "min_speed_while_ped_in_corridor_kmh": -3.7
+  },
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "NS-120-0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "reverse",
+    "forward"
+   ],
+   "reasons": [
+    "reversing to make room",
+    "merging into lane"
+   ],
+   "reversed": true,
+   "recovered_after_s": 10.5,
+   "lane_after": "NS-120-0",
+   "offset_after_m": 0.05,
+   "distance_after_m": 153.9,
+   "min_rear_clear_m_in_R": 18.65
+  },
+  "ai": {
+   "yolo_fps": 9.1,
+   "inference_ms": 42.9,
+   "sent": 2378,
+   "recv": 2377,
+   "skipped": 323
+  },
+  "speed_mode_1hz": [
+   [
+    -3.1,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.7,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    -3.7,
+    "AP",
+    "R",
+    "reverse"
+   ],
+   [
+    1.6,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.5,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.4,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    6.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    14.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    9.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    4.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    3.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    3.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    3.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    3.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    12.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    25.3,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    29.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    34.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    29.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    21.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    2.3,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ },
+ "rec_stress16": {
+  "scenario": "rec_stress16",
+  "replies": 502,
+  "autopilot_replies": 502,
+  "sim_time_s": 41.7,
+  "distance_m": 147.8,
+  "speed_kmh": {
+   "mean": 11.0,
+   "max": 38.8
+  },
+  "lane_offset_m": {
+   "mean": 0.031,
+   "p95": 0.043,
+   "max": 1.723
+  },
+  "min_gap_to_vehicle_ahead_m": 25.9,
+  "decision_states": {
+   "RECOVERY": 20,
+   "FOLLOW": 107,
+   "CRUISE": 101,
+   "STOP_HOLD": 274
+  },
+  "alerts_reply_count": {
+   "SIGNAL_RED": 7,
+   "FORWARD_VEHICLE": 5,
+   "SIGNAL_UNKNOWN": 35
+  },
+  "events": [
+   {
+    "t": 341.46190000005555,
+    "kind": "stop_line",
+    "detail": "green at 23.4 km/h"
+   }
+  ],
+  "collisions": [],
+  "stop_line_crossings": [
+   {
+    "t": 341.46190000005555,
+    "kind": "stop_line",
+    "detail": "green at 23.4 km/h"
+   }
+  ],
+  "red_light_violations": [],
+  "disengagements": [],
+  "signal_state_agreement": 0.237,
+  "signal_samples": 59,
+  "signal_unsafe_green": 0,
+  "perception_age_ms": {
+   "median": 0,
+   "p95": 0
+  },
+  "round_trip_ms": {
+   "median": 51,
+   "p95": 91
+  },
+  "browser": {
+   "fps": 54.99,
+   "frameCpuMs": 12,
+   "aiReadbackMs": 17.8,
+   "aiJpegMs": 14,
+   "lidarMs": 1.2
+  },
+  "pedestrian": null,
+  "turn": {
+   "state_sequence": [
+    ":idle"
+   ],
+   "final_lane": "NS0-0",
+   "yield_replies": 0
+  },
+  "recovery": {
+   "states": [
+    "forward"
+   ],
+   "reasons": [
+    "merging into lane"
+   ],
+   "reversed": false,
+   "recovered_after_s": 2.6,
+   "lane_after": "NS0-0",
+   "offset_after_m": 0.14,
+   "distance_after_m": 142.9,
+   "min_rear_clear_m_in_R": null
+  },
+  "ai": {
+   "yolo_fps": 13.3,
+   "inference_ms": 34.3,
+   "sent": 2891,
+   "recv": 2891,
+   "skipped": 335
+  },
+  "speed_mode_1hz": [
+   [
+    7.7,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    7.2,
+    "AP",
+    "D",
+    "forward"
+   ],
+   [
+    8.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    12.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    17.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    19.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    23.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    28.5,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    32.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    36.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.6,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    38.8,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    37.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    29.2,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    21.7,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    15.1,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    8.4,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    1.9,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ],
+   [
+    0,
+    "AP",
+    "D",
+    ""
+   ]
+  ]
+ }
+}

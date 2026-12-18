@@ -57,15 +57,43 @@ def obb_overlap(a, b):
     return True
 
 
-def run(x, y, h, boxes=(), t_max=60.0, dt=0.05):
+def perceived(x, y, h, v, movers, t):
+    """Tracks as fusion reports them: nearest point of each moving vehicle in the ego frame, ego-relative
+    velocity (no identities or full boxes)."""
+    out, c, s = [], math.cos(h), math.sin(h)
+    for (x0, y0, bh, sp, hl, hw) in movers:
+        bx, by = x0 + math.cos(bh) * sp * t, y0 + math.sin(bh) * sp * t
+        cb, sb = math.cos(bh), math.sin(bh)
+        lx, ly = (x - bx) * cb + (y - by) * sb, -(x - bx) * sb + (y - by) * cb
+        lx, ly = max(-hl, min(hl, lx)), max(-hw, min(hw, ly))            # nearest point of the box to the ego
+        nx, ny = bx + lx * cb - ly * sb, by + lx * sb + ly * cb
+        if math.hypot(nx - x, ny - y) > 50:
+            continue
+        ex, ey = (nx - x) * c + (ny - y) * s, -(nx - x) * s + (ny - y) * c
+        gvx, gvy = math.cos(bh) * sp, math.sin(bh) * sp
+        rvx, rvy = gvx * c + gvy * s - v, -gvx * s + gvy * c
+        out.append({"x": ex, "y": ey, "rel_vx": rvx, "rel_vy": rvy, "class": "car", "speed_mps": sp,
+                    "extent_m": 2 * hl})
+    return out
+
+
+def run(x, y, h, boxes=(), t_max=60.0, dt=0.05, movers=()):
+    """movers: (x0, y0, heading, speed, half_length, half_width) vehicles driving straight at constant speed
+    that never yield (worst case: the planner alone must keep clear of them)."""
     m = ThreeMap(_grid_map())
     rp = RecoveryPlanner(m, WB, MAX_STEER)
     v, steer, gear, t, hits, states = 0.0, 0.0, "D", 0.0, [], []
     lid = None
+    static = list(boxes)
     for k in range(int(t_max / dt)):
+        boxes = static + [(x0 + math.cos(bh) * sp * t, y0 + math.sin(bh) * sp * t, bh, hl, hw)
+                          for (x0, y0, bh, sp, hl, hw) in movers]
+        if movers and any(obb_overlap((x, y, h, L_CAR / 2, W_CAR / 2), b) for b in boxes[len(static):]):
+            hits.append(("struck by traffic", round(t, 2)))
+            return rp, states, hits, (x, y, h)
         if k % 2 == 0:                                                  # 10 Hz perception / control
             lid = lidar_scan(x, y, h, boxes)
-            act, st = rp.step(t, x, y, h, v, gear, lid, [], None)
+            act, st = rp.step(t, x, y, h, v, gear, lid, perceived(x, y, h, v, movers, t), None)
             if not states or states[-1] != st["state"]:
                 states.append(st["state"])
             if st["state"] == "done":
@@ -131,3 +159,23 @@ def test_recovery_path_never_enters_a_junction():
     rp, states, hits, (x, y, h) = run(-105.0, 5.25, math.pi)
     assert not hits and rp.state == "done", (states, rp.reason)
     assert rp.target.id.startswith("EW0") and x > -120 + 8.5, (rp.target.id, x)
+
+
+def test_recovery_keeps_clear_of_moving_traffic():
+    # across the road between two kerb-lane streams of traffic that do not yield (9 m/s, 22 m apart): the car must
+    # only pull into a lane when the predicted gap is clear, and never be hit or hit anything
+    movers = [(-60.0 + 25.0 + 22.0 * i, -5.25, math.pi, 9.0, 2.3, 0.95) for i in range(6)] + \
+             [(-60.0 - 25.0 - 22.0 * i, 5.25, 0.0, 9.0, 2.3, 0.95) for i in range(6)]
+    rp, states, hits, (x, y, h) = run(-60.0, 0.0, math.pi / 2, movers=movers, t_max=40.0)
+    assert not hits, (hits, states, rp.reason)
+    assert rp.state == "done", (states, rp.reason)
+
+
+def test_merges_into_a_gap_in_a_dense_stream():
+    # facing the wrong way in the eastbound inner lane; the westbound inner lane beside it carries a non-yielding
+    # stream (8 m/s, a vehicle every 30 m). Moving vehicles must not count as static walls: the car waits for a
+    # predicted gap and merges without contact
+    movers = [(-60.0 + 20.0 + 30.0 * i, -1.75, math.pi, 8.0, 2.3, 0.95) for i in range(10)]
+    rp, states, hits, (x, y, h) = run(-60.0, 1.75, math.pi, movers=movers, t_max=60.0)
+    assert not hits, (hits, states, rp.reason)
+    assert rp.state == "done", (states, rp.reason)

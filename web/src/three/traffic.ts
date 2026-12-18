@@ -55,15 +55,26 @@ export class Traffic {
   }
 
   /** advance traffic; ego = player's car footprint for "stop for the player" */
-  step(dt: number, t: number, ego: { x: number; z: number; L: number }, peds: { x: number; z: number }[] = []) {
+  step(dt: number, t: number, ego: { x: number; z: number; h: number; L: number; W: number; v: number }, peds: { x: number; z: number }[] = []) {
     const byLane = new Map<Lane, Car[]>();
     for (const l of allLanes) byLane.set(l, []);
     for (const c of this.cars) if (c.visible) byLane.get(c.lane)!.push(c);     // hidden cars (staged scenarios) are frozen
     for (const list of byLane.values()) list.sort((a, b) => a.s - b.s);
+    // the player's car body (corners), so drivers also stop for a car that is angled across / straddling their lane
+    const fx = Math.cos(ego.h), fz = -Math.sin(ego.h), lx = fz, lz = -fx;
+    const egoCorners = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) =>
+      [ego.x + fx * a * ego.L / 2 + lx * b * ego.W / 2, ego.z + fz * a * ego.L / 2 + lz * b * ego.W / 2]);
     for (const [lane, list] of byLane) {
       if (!list.length) continue;
       const stops = stopLines(lane);
       const e = laneLocal(lane, ego.x, ego.z), egoLocal = { s: e.s, off: e.offLeft };
+      // ego footprint in this lane's frame (bounding box of the corners): s range and lateral range
+      let sMin = 1e9, sMax = -1e9, oMin = 1e9, oMax = -1e9;
+      for (const [cx, cz] of egoCorners) {
+        const q = laneLocal(lane, cx, cz);
+        sMin = Math.min(sMin, q.s); sMax = Math.max(sMax, q.s); oMin = Math.min(oMin, q.offLeft); oMax = Math.max(oMax, q.offLeft);
+      }
+      const egoAlong = Math.max(0, ego.v * Math.cos(ego.h - laneHeading(lane, Math.min(Math.max(e.s, 0), lane.length))));
       const nextList = lane.next ? byLane.get(lane.next)! : null;
       // pedestrians on (or stepping into) this lane: drivers yield to them
       const pedS: number[] = [];
@@ -80,6 +91,11 @@ export class Traffic {
         if (Math.abs(egoLocal.off) < lane.width * 0.75) {
           const ge = egoLocal.s - c.s - (ego.L + c.L) / 2;
           if (ge > -1 && ge < gap) { gap = Math.max(ge, 0.1); dv = c.v; }
+        }
+        // any part of the player's car inside this car's path (its body width + 0.45 m) ahead of it
+        if (oMax > c.offLeft - c.W / 2 - 0.45 && oMin < c.offLeft + c.W / 2 + 0.45 && sMax > c.s) {
+          const ge = sMin - c.s - c.L / 2;
+          if (ge > -c.L && ge < gap) { gap = Math.max(ge, 0.1); dv = c.v - egoAlong; }
         }
         for (const ps of pedS) {
           const g = ps - c.s - c.L / 2 - 1.5;

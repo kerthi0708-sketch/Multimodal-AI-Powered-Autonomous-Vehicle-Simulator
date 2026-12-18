@@ -106,3 +106,39 @@ Screenshots are in `reports/threejs_stage8/`:
 - **Planning pauses.** Each re-plan holds the car at standstill for 0.1–0.3 s.
 - **Rear sensing.** The rear check is LiDAR-only; there is no rear camera.
 - **Dense traffic.** The known dense-traffic limitation from the earlier stages remains. These changes do not address it.
+
+## Update: collisions during lane recovery in traffic (fixed)
+
+**Root causes.**
+1. **Traffic ignored the car.** Traffic yielded to the player's car only when the car's *centre* was in its lane. A car angled across or straddling lanes was driven into. These strikes also went uncounted, because only collisions caused by the player's car's own motion were recorded.
+2. **Moving traffic was checked only once.** The recovery planner checked moving traffic only before a forward merge, never for reverse or three-point-turn steps and never while moving. It also treated each vehicle as a single point.
+3. **Moving cars counted as static walls.** Planning treated the current LiDAR returns of moving cars as fixed obstacles. In flowing traffic it then found no path, or waited indefinitely.
+4. **Rear braking was late under load.** It ignored the network round trip.
+
+**Fixes.**
+- **`traffic.ts`.** Drivers stop for any part of the player's car body inside their path; the full footprint is passed in.
+- **Collision counting.** A traffic vehicle striking the car is now logged as a collision and disengages the autopilot.
+- **`recovery.py`.**
+  - Every manoeuvre (forward, reverse, three-point-turn step) is checked against moving traffic before it starts, using predicted positions and vehicle bodies along their direction of travel, with 1.2 m clearance.
+  - While moving, the next ~4 s are re-checked every tick with 0.8 m clearance. Vehicles following behind in the same direction are ignored.
+  - Planning excludes LiDAR returns that belong to tracked moving vehicles; the per-tick stop check still uses every return.
+  - Hand-over goals end at least 6 m before a junction.
+  - Re-planning after waiting for traffic happens after 1 s.
+- **Rear braking.** A frame-rate rear AEB in the browser takes the last LiDAR rear clearance, subtracts the odometry driven since that scan was taken, and compares it with the stopping distance.
+
+**Results (headless Edge, live YOLO26s and LiDAR).** All ran with 0 collisions (including strikes by traffic) and 0 red-light crossings.
+
+| Run | Result |
+|---|---|
+| `rec_stress1`–`16` (seeded bad poses in live traffic) | 13 recovered (2.6–36 s); `rec_stress1` and `rec_wrongway_traffic` held safely with the reason shown |
+| `rec_stress7`, old traffic behaviour | **5 traffic vehicles struck the stationary car at 27–38 km/h** |
+| `rec_stress7`, fixed | 0 collisions |
+| `reverse_manual` | stopped 0.82 m from the parked car (before the rear-braking fix: 0.01 m and a 2 km/h contact under load) |
+| `rec_angle`, `rec_wrongway`, `rec_perp`, `rec_junction`, `rec_blocked`, `rec_boxed` | unchanged behaviour |
+| `traffic`, `turn_right_traffic`, `stopped`, `manual_aeb`, `ped_cross`, `straight` | 0 collisions |
+
+**Tests.** `tests/test_recovery.py` adds two tests. Each passes now and fails against the previous planner:
+- moving traffic that never yields;
+- a merge into a gap in a dense stream.
+
+**Remaining limitation.** In very dense traffic, recovery can wait a long time for a safe gap (up to 30–40 s, sometimes longer). It holds at a standstill with the reason shown instead of forcing a gap.

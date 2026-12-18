@@ -6,7 +6,8 @@ or scripting the motion. It outputs ordinary {steer, throttleBrake, gear} action
 vehicle physics, collision detection and kerb checks as manual driving.
 
 Perception only, no simulator ground truth:
-  * static clearance: the 360-degree LiDAR returns of the current packet (vehicles, pedestrians, buildings, poles);
+  * static clearance: the 360-degree LiDAR returns of the current packet (vehicles, pedestrians, buildings, poles),
+    minus the returns of tracked moving vehicles when planning (their future positions are predicted instead);
   * moving traffic and pedestrians: fused tracks (camera + LiDAR) with their estimated velocities;
   * road surface: the static map (lanes cover the carriageway; kerbs and footpaths are off-limits).
 
@@ -18,8 +19,9 @@ Planning (re-planned whenever a manoeuvre ends, traffic blocks it or the scene c
      the steering limit, the inflated footprint stays on the road, and no LiDAR return lies inside it.
   3. Otherwise a short reverse arc (with LiDAR rear clearance) followed by a forward merge.
   4. Otherwise one K-turn step (forward or reverse arc) that brings the car closest to a lane, then re-plan.
-  5. A merge path that is statically clear is only started if no tracked moving object will come within
-     3.5 m of the car while it follows the path. Otherwise the car waits.
+  5. Every manoeuvre (forward, reverse, K-turn step) is only started if no tracked moving object is predicted
+     within 1.2 m of the car body while it follows the path, and the next ~4 s are re-checked every tick
+     (0.8 m) while moving. Otherwise the car stops and waits for the gap.
   If nothing is feasible the car holds with the brake on and reports why, retrying every 2 s.
 Execution uses pure pursuit at walking pace (forward 8 km/h, reverse 4.3 km/h). A per-tick LiDAR check of the next
 metres of the swept path in the direction of travel brakes the car if anything appears (front and rear AEB).
@@ -182,9 +184,11 @@ class RecoveryPlanner:
                 if st > ln.length - 1.0:
                     continue
                 p = np.asarray(ln.position(st, 0.0), float)
-                if self._in_junction(p):
+                th = float(ln.heading_theta_at(st))
+                ahead = p + 6.0 * np.array([math.cos(th), math.sin(th)])
+                if self._in_junction(p) or self._in_junction(ahead):   # >= 6 m to react to a signal ahead
                     continue
-                out.append((ln, st, p, float(ln.heading_theta_at(st))))
+                out.append((ln, st, p, th))
         return out
 
     def _merge(self, x, y, h, goals, pts, prev_lane, budget: int = 60):
@@ -227,14 +231,22 @@ class RecoveryPlanner:
             best = min(best, 0.35 * abs(lat) + 3.0 * herr)
         return best
 
-    def _traffic_conflict(self, poses, objects, ego_xy, ego_h, ego_v, speed):
-        """A tracked moving object predicted within 3.5 m of the car while it follows `poses` (time-aware)."""
-        if not objects:
+    def _traffic_conflict(self, poses, objects, ego_xy, ego_h, ego_v, speed, tail: float = 3.0,
+                          ignore_followers: int = 0, clearance: float = 1.2):
+        """A tracked moving object predicted near the car's body while it follows `poses` (time-aware).
+        Objects are LiDAR / camera points on the near face of a vehicle, so the test is the distance from the
+        predicted point to the car rectangle, which is the real body-to-body gap; `clearance` covers the
+        prediction error (traffic passing in the next lane, ~1.7 m away, is not a conflict)."""
+        if not objects or len(poses) == 0:
             return None
         seg = np.hypot(*np.diff(poses[:, :2], axis=0).T)
         s_cum = np.concatenate([[0.0], np.cumsum(seg)])
-        T = s_cum[-1] / speed + 3.0
+        T = s_cum[-1] / speed + tail
         c, s = math.cos(ego_h), math.sin(ego_h)
+        ts = np.arange(0.0, T + 1e-6, 0.25)
+        k = np.minimum(np.searchsorted(s_cum, speed * ts), len(poses) - 1)
+        px, py, ph = poses[k, 0], poses[k, 1], poses[k, 2]
+        cph, sph = np.cos(ph), np.sin(ph)
         for o in objects:
             if o.get("x") is None or o.get("rel_vx") is None or o.get("unconfirmed"):
                 continue
@@ -242,13 +254,46 @@ class RecoveryPlanner:
             wx, wy = ego_xy[0] + c * ox - s * oy, ego_xy[1] + s * ox + c * oy
             vx, vy = o["rel_vx"] + ego_v, o["rel_vy"]                     # ego-frame velocity over ground
             gvx, gvy = c * vx - s * vy, s * vx + c * vy
-            if math.hypot(gvx, gvy) < 0.6:
+            sp = math.hypot(gvx, gvy)
+            if sp < 0.6:
                 continue                                                   # static: covered by the LiDAR check
-            for t in np.arange(0.0, T + 1e-6, 0.5):
-                k = min(int(np.searchsorted(s_cum, speed * t)), len(poses) - 1)
-                if math.hypot(wx + gvx * t - poses[k, 0], wy + gvy * t - poses[k, 1]) < 3.5:
-                    return o.get("class") or "moving object"
+            if ignore_followers:
+                # once the car is committed to a manoeuvre, traffic behind it moving the same way follows it
+                # (and yields to it), so it is not a reason to stop in the middle of the road
+                ux, uy = ignore_followers * c, ignore_followers * s
+                if (wx - ego_xy[0]) * ux + (wy - ego_xy[1]) * uy < -L_CAR / 2 and (gvx * ux + gvy * uy) / sp > 0.7:
+                    continue
+            # the body behind / ahead of the measured near point, along the direction of travel
+            ext = float(np.clip(o.get("extent_m") or 4.0, 2.0, 12.0))
+            for off in (-ext, -ext / 2, 0.0, ext / 2):
+                bx, by = wx + off * gvx / sp, wy + off * gvy / sp
+                qx, qy = bx + gvx * ts - px, by + gvy * ts - py            # object relative to the car pose at t
+                lx, ly = qx * cph + qy * sph, -qx * sph + qy * cph
+                dx = np.maximum(np.abs(lx) - L_CAR / 2, 0.0)
+                dy = np.maximum(np.abs(ly) - W_CAR / 2, 0.0)
+                if (np.hypot(dx, dy) < clearance).any():
+                    return o.get("class") or "moving vehicle"
         return None
+
+    @staticmethod
+    def _static_points(pts, objects, x, y, h):
+        """LiDAR returns for the static clearance check of a plan: returns that belong to a tracked moving
+        vehicle (speed >= 1 m/s, within its measured cluster extent of its near point) are left to the
+        time-aware traffic check, which predicts where that vehicle will be. The per-tick stop check while
+        moving still uses every return."""
+        if not len(pts) or not objects:
+            return pts
+        c, s = math.cos(h), math.sin(h)
+        keep = np.ones(len(pts), bool)
+        for o in objects:
+            if o.get("x") is None or (o.get("speed_mps") or 0.0) < 1.0 or o.get("unconfirmed"):
+                continue
+            ext = o.get("extent_m")
+            if ext is None:
+                continue
+            wx, wy = x + c * o["x"] - s * o["y"], y + s * o["x"] + c * o["y"]
+            keep &= np.hypot(pts[:, 0] - wx, pts[:, 1] - wy) > min(float(ext), 13.0) + 0.3
+        return pts[keep]
 
     # ------------------------------------------------------------------ planning
     def _plan(self, x, y, h, pts, objects, v, prev_lane, now):
@@ -285,9 +330,18 @@ class RecoveryPlanner:
                     if step_best is None or hv < step_best[0]:
                         step_best = (hv, direction, arc)
         if best is not None:
+            who = self._traffic_conflict(best[1], objects, (x, y), h, v, V_REV, tail=1.5)
+            if who:
+                self.state, self.reason, self.plan, self.t_wait = "waiting", f"waiting for {who} to pass", [], now
+                return
             self._set_plan([(-1, best[1]), (1, best[2][1])], best[2][2], "reversing to make room")
             return
         if step_best is not None and step_best[0] < h0 - 0.05 and self.k_steps < 14:
+            who = self._traffic_conflict(step_best[2], objects, (x, y), h, v,
+                                         V_REV if step_best[1] < 0 else V_FWD, tail=1.5)
+            if who:
+                self.state, self.reason, self.plan, self.t_wait = "waiting", f"waiting for {who} to pass", [], now
+                return
             self.k_steps += 1
             self._set_plan([(step_best[1], step_best[2])], None,
                            f"manoeuvring ({'reverse' if step_best[1] < 0 else 'forward'} step {self.k_steps})")
@@ -323,10 +377,11 @@ class RecoveryPlanner:
         if abs(v) > 2.6 and self.state in ("idle", "planning"):          # slow to manoeuvring speed first
             self.state, self.reason = "planning", "slowing down"
             return {**hold, "throttleBrake": -0.45}, self.status()
-        if self.state in ("idle", "planning") or (self.state in ("waiting", "failed") and now - self.t_wait > 2.0):
+        retry = 1.0 if self.state == "waiting" else 2.0                 # traffic gaps open quickly
+        if self.state in ("idle", "planning") or (self.state in ("waiting", "failed") and now - self.t_wait > retry):
             if abs(v) > 0.3:
                 return hold, self.status()
-            self._plan(x, y, h, pts, objects, v, prev_lane, now)
+            self._plan(x, y, h, self._static_points(pts, objects, x, y, h), objects, v, prev_lane, now)
         if not self.plan:
             return hold, self.status()
 
@@ -341,7 +396,7 @@ class RecoveryPlanner:
         remaining = (len(poses) - 1 - self.progress) * 0.25
         # per-tick safety: LiDAR inside the next metres of the swept path, plus moving objects about to cut in
         speed = abs(v)
-        look = max(1.2, speed * speed / 4.0 + 0.9)
+        look = max(1.2, speed * 0.4 + speed * speed / 4.0 + 0.9)      # 0.4 s link / perception latency
         nxt = poses[self.progress: self.progress + int(look / 0.25) + 1]
         ext = (L_CAR / 2, 0.0) if direction > 0 else (0.0, L_CAR / 2)      # leading half of the car only
         m = np.minimum(TRACK_MARGIN, 0.05 + 0.2 * _arclen(nxt)) if len(nxt) else TRACK_MARGIN
@@ -349,11 +404,19 @@ class RecoveryPlanner:
             self.state, self.reason, self.plan, self.t_wait = "waiting", (
                 "obstacle behind" if direction < 0 else "obstacle ahead") + ": stopped, re-planning", [], now
             return {**hold, "throttleBrake": -1.0}, self.status()
-        if direction > 0 and self.seg_i == 0 and self.progress < 4:
-            who = self._traffic_conflict(poses[self.progress:], objects, (x, y), h, v, V_FWD)
-            if who:
-                self.state, self.reason, self.plan, self.t_wait = "waiting", f"waiting for {who} to pass", [], now
-                return {**hold, "throttleBrake": -1.0}, self.status()
+        # moving traffic: the whole segment before it starts (and the next segment start after a gear change),
+        # then the next ~4 s of the path every tick (traffic that appears mid-manoeuvre)
+        vref = V_REV if direction < 0 else V_FWD
+        if self.progress < 4:
+            who = self._traffic_conflict(poses[self.progress:], objects, (x, y), h, v, vref,
+                                         tail=3.0 if direction > 0 else 1.5)
+        else:
+            who = self._traffic_conflict(poses[self.progress: self.progress + int(vref * 4.0 / 0.25) + 1],
+                                         objects, (x, y), h, v, max(speed, 0.5), tail=0.5,
+                                         ignore_followers=direction, clearance=0.8)
+        if who:
+            self.state, self.reason, self.plan, self.t_wait = "waiting", f"waiting for {who} to pass", [], now
+            return {**hold, "throttleBrake": -1.0}, self.status()
         if remaining < 0.35:
             if speed > 0.2:
                 return {**hold, "throttleBrake": -0.8}, self.status()
