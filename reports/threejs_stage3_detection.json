@@ -1,0 +1,524 @@
+{
+  "frames": 200,
+  "eligible_vehicles_by_type": {
+    "suv": 81,
+    "bus": 24,
+    "auto_rickshaw": 116,
+    "pickup": 39,
+    "hatchback": 144,
+    "motorcycle": 89,
+    "sedan": 142,
+    "truck": 30
+  },
+  "criteria": {
+    "recall_iou": 0.5,
+    "precision_iou": 0.3,
+    "eligible_vehicle": "visible box >= 12 px tall, >= 80 px, <= 70 m, visible ratio >= 0.45",
+    "eligible_signal": "lamp side facing the camera, box >= 10 px tall, <= 60 m"
+  },
+  "signal_classifier_on_gt_boxes": {
+    "n": 453,
+    "accuracy": 0.583,
+    "per_state_recall": {
+      "red": 0.601,
+      "yellow": 0.8,
+      "green": 0.487
+    },
+    "unsafe_green_errors": 17,
+    "confusion": {
+      "green->green": 78,
+      "green->unknown": 66,
+      "green->yellow": 16,
+      "red->green": 17,
+      "red->red": 146,
+      "red->unknown": 59,
+      "red->yellow": 21,
+      "yellow->unknown": 10,
+      "yellow->yellow": 40
+    }
+  },
+  "signal_classifier_on_gt_boxes_facing_45deg": {
+    "n": 237,
+    "accuracy": 0.916,
+    "per_state_recall": {
+      "red": 0.966,
+      "yellow": 1.0,
+      "green": 0.82
+    },
+    "unsafe_green_errors": 0,
+    "confusion": {
+      "green->green": 73,
+      "green->unknown": 9,
+      "green->yellow": 7,
+      "red->red": 112,
+      "red->yellow": 4,
+      "yellow->yellow": 32
+    }
+  },
+  "coco@0.25": {
+    "model": "YOLO26s pretrained COCO (default)",
+    "precision": 0.942,
+    "detections": 1029,
+    "vehicle_recall": 0.785,
+    "vehicles_eligible": 665,
+    "vehicle_recall_by_dist": {
+      "0-20": 0.927,
+      "20-40": 0.833,
+      "40-70": 0.675
+    },
+    "category_accuracy": 0.99,
+    "signal_recall": 0.684,
+    "signals_eligible": 453,
+    "signal_state_accuracy_on_detected": 0.694,
+    "signal_state_confusion": {
+      "green->green": 63,
+      "green->unknown": 16,
+      "green->yellow": 26,
+      "red->red": 122,
+      "red->unknown": 14,
+      "red->yellow": 37,
+      "yellow->unknown": 2,
+      "yellow->yellow": 30
+    },
+    "signal_recall_facing_45deg": 0.916,
+    "signals_facing_45deg": 237,
+    "signal_state_accuracy_facing_45deg": 0.876,
+    "signal_state_confusion_facing_45deg": {
+      "green->green": 63,
+      "green->unknown": 8,
+      "green->yellow": 8,
+      "red->red": 101,
+      "red->yellow": 11,
+      "yellow->yellow": 26
+    },
+    "per_type": {
+      "sedan": {
+        "recall": 0.951,
+        "n": 142,
+        "recall_by_dist": {
+          "0-20": 0.969,
+          "20-40": 0.981,
+          "40-70": 0.914
+        },
+        "class_accuracy": 0.948,
+        "classes": {
+          "car": 128,
+          "truck": 7
+        }
+      },
+      "hatchback": {
+        "recall": 0.979,
+        "n": 144,
+        "recall_by_dist": {
+          "0-20": 0.864,
+          "20-40": 1.0,
+          "40-70": 1.0
+        },
+        "class_accuracy": 0.894,
+        "classes": {
+          "car": 126,
+          "truck": 11,
+          "bus": 4
+        }
+      },
+      "suv": {
+        "recall": 0.926,
+        "n": 81,
+        "recall_by_dist": {
+          "0-20": 0.875,
+          "20-40": 1.0,
+          "40-70": 0.871
+        },
+        "class_accuracy": 1.0,
+        "classes": {
+          "car": 60,
+          "truck": 15
+        }
+      },
+      "pickup": {
+        "recall": 0.923,
+        "n": 39,
+        "recall_by_dist": {
+          "0-20": 1.0,
+          "20-40": 0.933,
+          "40-70": 0.867
+        },
+        "class_accuracy": 1.0,
+        "classes": {
+          "truck": 26,
+          "car": 10
+        }
+      },
+      "truck": {
+        "recall": 0.933,
+        "n": 30,
+        "recall_by_dist": {
+          "0-20": 1.0,
+          "20-40": 1.0,
+          "40-70": 0.846
+        },
+        "class_accuracy": 0.821,
+        "classes": {
+          "truck": 23,
+          "bus": 5
+        }
+      },
+      "bus": {
+        "recall": 0.833,
+        "n": 24,
+        "recall_by_dist": {
+          "0-20": 1.0,
+          "20-40": 1.0,
+          "40-70": 0.5
+        },
+        "class_accuracy": 0.4,
+        "classes": {
+          "truck": 12,
+          "bus": 8
+        }
+      },
+      "auto_rickshaw": {
+        "recall": 0.379,
+        "n": 116,
+        "recall_by_dist": {
+          "0-20": 0.889,
+          "20-40": 0.417,
+          "40-70": 0.16
+        },
+        "class_accuracy": null,
+        "classes": {
+          "bus": 25,
+          "truck": 14,
+          "car": 5
+        }
+      },
+      "motorcycle": {
+        "recall": 0.483,
+        "n": 89,
+        "recall_by_dist": {
+          "0-20": 0.938,
+          "20-40": 0.588,
+          "40-70": 0.205
+        },
+        "class_accuracy": 0.884,
+        "classes": {
+          "motorcycle": 38,
+          "car": 5
+        }
+      }
+    },
+    "latency_ms": {
+      "median": 30.5,
+      "p95": 66.7
+    }
+  },
+  "coco@0.15": {
+    "model": "YOLO26s pretrained COCO (default)",
+    "precision": 0.901,
+    "detections": 1234,
+    "vehicle_recall": 0.83,
+    "vehicles_eligible": 665,
+    "vehicle_recall_by_dist": {
+      "0-20": 0.96,
+      "20-40": 0.867,
+      "40-70": 0.736
+    },
+    "category_accuracy": 0.986,
+    "signal_recall": 0.755,
+    "signals_eligible": 453,
+    "signal_state_accuracy_on_detected": 0.667,
+    "signal_state_confusion": {
+      "green->green": 70,
+      "green->unknown": 21,
+      "green->yellow": 29,
+      "red->green": 1,
+      "red->red": 124,
+      "red->unknown": 22,
+      "red->yellow": 39,
+      "yellow->unknown": 2,
+      "yellow->yellow": 34
+    },
+    "signal_recall_facing_45deg": 0.966,
+    "signals_facing_45deg": 237,
+    "signal_state_accuracy_facing_45deg": 0.873,
+    "signal_state_confusion_facing_45deg": {
+      "green->green": 68,
+      "green->unknown": 9,
+      "green->yellow": 9,
+      "red->red": 103,
+      "red->yellow": 11,
+      "yellow->yellow": 29
+    },
+    "per_type": {
+      "sedan": {
+        "recall": 0.965,
+        "n": 142,
+        "recall_by_dist": {
+          "0-20": 0.969,
+          "20-40": 0.981,
+          "40-70": 0.948
+        },
+        "class_accuracy": 0.949,
+        "classes": {
+          "car": 130,
+          "truck": 7
+        }
+      },
+      "hatchback": {
+        "recall": 1.0,
+        "n": 144,
+        "recall_by_dist": {
+          "0-20": 1.0,
+          "20-40": 1.0,
+          "40-70": 1.0
+        },
+        "class_accuracy": 0.889,
+        "classes": {
+          "car": 128,
+          "truck": 13,
+          "bus": 3
+        }
+      },
+      "suv": {
+        "recall": 0.926,
+        "n": 81,
+        "recall_by_dist": {
+          "0-20": 0.875,
+          "20-40": 1.0,
+          "40-70": 0.871
+        },
+        "class_accuracy": 1.0,
+        "classes": {
+          "car": 58,
+          "truck": 17
+        }
+      },
+      "pickup": {
+        "recall": 0.974,
+        "n": 39,
+        "recall_by_dist": {
+          "0-20": 1.0,
+          "20-40": 0.933,
+          "40-70": 1.0
+        },
+        "class_accuracy": 1.0,
+        "classes": {
+          "truck": 27,
+          "car": 11
+        }
+      },
+      "truck": {
+        "recall": 0.933,
+        "n": 30,
+        "recall_by_dist": {
+          "0-20": 1.0,
+          "20-40": 1.0,
+          "40-70": 0.846
+        },
+        "class_accuracy": 0.821,
+        "classes": {
+          "truck": 23,
+          "bus": 5
+        }
+      },
+      "bus": {
+        "recall": 0.875,
+        "n": 24,
+        "recall_by_dist": {
+          "0-20": 1.0,
+          "20-40": 1.0,
+          "40-70": 0.625
+        },
+        "class_accuracy": 0.429,
+        "classes": {
+          "truck": 12,
+          "bus": 9
+        }
+      },
+      "auto_rickshaw": {
+        "recall": 0.543,
+        "n": 116,
+        "recall_by_dist": {
+          "0-20": 0.944,
+          "20-40": 0.562,
+          "40-70": 0.38
+        },
+        "class_accuracy": null,
+        "classes": {
+          "truck": 28,
+          "bus": 25,
+          "car": 10
+        }
+      },
+      "motorcycle": {
+        "recall": 0.517,
+        "n": 89,
+        "recall_by_dist": {
+          "0-20": 0.938,
+          "20-40": 0.647,
+          "40-70": 0.231
+        },
+        "class_accuracy": 0.826,
+        "classes": {
+          "motorcycle": 38,
+          "car": 8
+        }
+      }
+    },
+    "latency_ms": {
+      "median": 23.0,
+      "p95": 36.7
+    }
+  },
+  "best@0.15": {
+    "model": "best.pt (fine-tuned)",
+    "precision": 0.773,
+    "detections": 467,
+    "vehicle_recall": 0.316,
+    "vehicles_eligible": 665,
+    "vehicle_recall_by_dist": {
+      "0-20": 0.669,
+      "20-40": 0.356,
+      "40-70": 0.119
+    },
+    "category_accuracy": 0.995,
+    "signal_recall": 0.002,
+    "signals_eligible": 453,
+    "signal_state_accuracy_on_detected": 0.0,
+    "signal_state_confusion": {
+      "red->yellow": 1
+    },
+    "signal_recall_facing_45deg": 0.004,
+    "signals_facing_45deg": 237,
+    "signal_state_accuracy_facing_45deg": 0.0,
+    "signal_state_confusion_facing_45deg": {
+      "red->yellow": 1
+    },
+    "per_type": {
+      "sedan": {
+        "recall": 0.458,
+        "n": 142,
+        "recall_by_dist": {
+          "0-20": 0.906,
+          "20-40": 0.538,
+          "40-70": 0.138
+        },
+        "class_accuracy": 0.815,
+        "classes": {
+          "car": 53,
+          "auto_rickshaw": 6,
+          "tempo": 6
+        }
+      },
+      "hatchback": {
+        "recall": 0.5,
+        "n": 144,
+        "recall_by_dist": {
+          "0-20": 0.818,
+          "20-40": 0.661,
+          "40-70": 0.238
+        },
+        "class_accuracy": 0.889,
+        "classes": {
+          "car": 64,
+          "auto_rickshaw": 4,
+          "tempo": 3,
+          "truck": 1
+        }
+      },
+      "suv": {
+        "recall": 0.481,
+        "n": 81,
+        "recall_by_dist": {
+          "0-20": 0.938,
+          "20-40": 0.559,
+          "40-70": 0.161
+        },
+        "class_accuracy": 0.641,
+        "classes": {
+          "car": 25,
+          "tempo": 10,
+          "auto_rickshaw": 4
+        }
+      },
+      "pickup": {
+        "recall": 0.128,
+        "n": 39,
+        "recall_by_dist": {
+          "0-20": 0.444,
+          "20-40": 0.0,
+          "40-70": 0.067
+        },
+        "class_accuracy": 1.0,
+        "classes": {
+          "car": 2,
+          "truck": 2,
+          "tempo": 1
+        }
+      },
+      "truck": {
+        "recall": 0.433,
+        "n": 30,
+        "recall_by_dist": {
+          "0-20": 1.0,
+          "20-40": 0.455,
+          "40-70": 0.154
+        },
+        "class_accuracy": 0.692,
+        "classes": {
+          "truck": 9,
+          "tempo": 2,
+          "auto_rickshaw": 1,
+          "car": 1
+        }
+      },
+      "bus": {
+        "recall": 0.125,
+        "n": 24,
+        "recall_by_dist": {
+          "0-20": 0.6,
+          "20-40": 0.0,
+          "40-70": 0.0
+        },
+        "class_accuracy": null,
+        "classes": {
+          "tempo": 3
+        }
+      },
+      "auto_rickshaw": {
+        "recall": 0.095,
+        "n": 116,
+        "recall_by_dist": {
+          "0-20": 0.389,
+          "20-40": 0.042,
+          "40-70": 0.04
+        },
+        "class_accuracy": 0.455,
+        "classes": {
+          "auto_rickshaw": 5,
+          "tempo": 3,
+          "car": 2,
+          "truck": 1
+        }
+      },
+      "motorcycle": {
+        "recall": 0.022,
+        "n": 89,
+        "recall_by_dist": {
+          "0-20": 0.062,
+          "20-40": 0.029,
+          "40-70": 0.0
+        },
+        "class_accuracy": 0.5,
+        "classes": {
+          "motorcycle": 1,
+          "car": 1
+        }
+      }
+    },
+    "latency_ms": {
+      "median": 21.1,
+      "p95": 37.7
+    }
+  }
+}

@@ -21,6 +21,12 @@ CLASS_TO_CATEGORY = {
     "animal": VRU,
     "traffic_signal": TRAFFIC_CONTROL,
     "traffic_sign": TRAFFIC_CONTROL,
+    # pretrained COCO model (Three.js adapter default)
+    "bus": VEHICLE,
+    "train": VEHICLE,
+    "person": VRU,
+    "traffic light": TRAFFIC_CONTROL,
+    "stop sign": TRAFFIC_CONTROL,
 }
 
 

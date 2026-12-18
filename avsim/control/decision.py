@@ -57,6 +57,16 @@ class DecisionParams:
     mrm_decel_cmd: float = -0.3
     throttle_max: float = 0.5
     lateral_law: str = "pure_pursuit"     # "pure_pursuit" | "colab" (1.5 x heading error; valid <= ~20 km/h)
+    stop_decel_mps2: float = 2.0          # stop-line approach profile (camera-perceived signals, road end)
+    # Optional kinematic ACC cap: target <= v_lead + sqrt(2 a (range - gap)); the lead counts as stationary
+    # until its fused speed is known. None = original range-only law (MetaDrive default).
+    lead_comfort_decel_mps2: float | None = None
+    # Optional path-aware LiDAR safety net: raw returns within this half-width of the planned path's arc
+    # (instead of the straight +-safety_sector_deg cone, which looks across the inside of tight curves).
+    safety_net_path_half_width_m: float | None = None
+    stop_margin_m: float = 1.5
+    # Speed-tracking lag allowance for the stop profile: v*t_lag + v^2/(2a) = d - margin. 0 = original profile.
+    stop_lag_s: float = 0.0
     # Stopping-distance AEB on CLOSING speed (fall back to ego speed when unknown). With ego speed, the
     # ACC following gap lies inside the AEB envelope above ~30 km/h and normal following triggers AEB.
     aeb_relative_speed: bool = True
@@ -91,6 +101,29 @@ def vru_like(o: dict) -> bool:
         return False
     lateral_motion = o.get("rel_vy") is not None and abs(o["rel_vy"]) > 0.5
     return 0.5 < sp < 3.0 or (lateral_motion and sp < 6.0)
+
+
+def path_net_range(cloud: np.ndarray, path_ego: np.ndarray, half_width: float, max_range: float) -> float:
+    """Nearest raw LiDAR return inside the planned path's swept corridor. The path is approximated by the
+    circular arc through the ego origin (tangent to its heading) and the path point ~15 m ahead."""
+    n = len(cloud)
+    idx = np.nonzero(cloud < 0.999)[0]
+    if not len(idx):
+        return max_range
+    d = cloud[idx] * max_range
+    a = idx * (2 * np.pi / n)
+    x, y = d * np.cos(a), d * np.sin(a)
+    pd = np.hypot(path_ego[:, 0], path_ego[:, 1])
+    px, py = path_ego[int(np.argmin(np.abs(pd - 15.0)))]
+    k = 2 * py / max(px * px + py * py, 1e-6)
+    if abs(k) < 1e-4:
+        inside = (x > 0) & (np.abs(y) <= half_width)
+    else:
+        r = 1.0 / k                                     # signed radius; centre (0, r)
+        lat = np.abs(np.hypot(x, y - r) - abs(r))
+        ang = np.arctan2(x, np.sign(r) * (r - y))       # angle travelled along the arc
+        inside = (lat <= half_width) & (ang > 0) & (ang < np.pi / 2)
+    return float(d[inside].min()) if inside.any() else max_range
 
 
 def path_max_curvature(path_ego: np.ndarray, within_m: float) -> float:
@@ -165,7 +198,9 @@ class DecisionEngine:
 
     # ------------------------------------------------------------------ main
     def act(self, agent, lane, scene: dict | None, path_ego, lidar_cloud, perception_age_s: float | None,
-            dt: float) -> tuple[tuple[float, float], dict]:
+            dt: float, stop_constraint: tuple[float, str] | None = None) -> tuple[tuple[float, float], dict]:
+        """stop_constraint: optional (distance to a stop line from the front bumper in m, reason), e.g. from
+        the camera signal planner; the target speed follows a comfortable stopping profile to that line."""
         p = self.p
         self.ctrl.set_dt(dt)
         nav = agent.navigation
@@ -175,6 +210,12 @@ class DecisionEngine:
         steer, sdbg = self._steer(agent, v, nav.current_lane, next_lane)
 
         target, reason = self.cruise_target_kmh(lane, path_ego, v)
+        if stop_constraint is not None:
+            d_stop, why = stop_constraint
+            a, tl = p.stop_decel_mps2, p.stop_lag_s
+            v_stop = (math.sqrt((a * tl) ** 2 + 2 * a * max(d_stop - p.stop_margin_m, 0.0)) - a * tl) * 3.6
+            if v_stop < target:
+                target, reason = v_stop, why
         lead = self.select_lead(scene)                              # ACC (includes cut-ins)
         hazard = self.select_lead(scene, include_cut_ins=False)    # AEB (in-path only)
         lead_range = float("inf")
@@ -184,6 +225,11 @@ class DecisionEngine:
             gap = p.vru_min_gap_m if is_vru else p.min_gap_m
             lead_range = float(lead["range_m"])
             follow = float(np.clip((lead_range - gap) / p.time_headway_s * 3.6, 0.0, target))
+            if p.lead_comfort_decel_mps2:
+                closing = lead.get("closing_mps")
+                v_lead = max(v - closing, 0.0) if closing is not None else 0.0
+                v_kin = (v_lead + math.sqrt(2 * p.lead_comfort_decel_mps2 * max(lead_range - gap, 0.0))) * 3.6
+                follow = min(follow, v_kin)
             if follow < target:
                 target, reason = follow, ("cut_in" if lead.get("cut_in") and lead["zone"] != IN_PATH
                                           else "lead_vru" if is_vru else "lead")
@@ -226,9 +272,12 @@ class DecisionEngine:
 
         # independent raw-LiDAR safety net (narrow sector straight ahead)
         cloud = np.asarray(lidar_cloud, dtype=float)
-        from avsim.control.baseline import sector_rays
-        left, right = sector_rays(len(cloud), p.safety_sector_deg)
-        net_range = float(np.concatenate([cloud[-right:], cloud[:left]]).min() * p.baseline.lidar_range_m)
+        if p.safety_net_path_half_width_m and path_ego is not None and len(path_ego) > 2:
+            net_range = path_net_range(cloud, path_ego, p.safety_net_path_half_width_m, p.baseline.lidar_range_m)
+        else:
+            from avsim.control.baseline import sector_rays
+            left, right = sector_rays(len(cloud), p.safety_sector_deg)
+            net_range = float(np.concatenate([cloud[-right:], cloud[:left]]).min() * p.baseline.lidar_range_m)
         aeb_range = min(hazard_range, net_range)
         # the safety-net return also bounds the ACC target (prevents brake/accelerate chatter)
         if net_range < p.baseline.lidar_range_m * 0.999:
@@ -282,7 +331,8 @@ class DecisionEngine:
             self.state = state
         elif v < 0.3 and target < 0.5:
             self.state = STOP_HOLD
-        elif reason.startswith("lead") or reason in ("vru_near_path", "yield_vru", "cut_in", "lidar_safety_net"):
+        elif reason.startswith("lead") or reason.startswith("signal") or reason in (
+                "vru_near_path", "yield_vru", "cut_in", "lidar_safety_net", "road_end"):
             self.state = FOLLOW
         else:
             self.state = CRUISE

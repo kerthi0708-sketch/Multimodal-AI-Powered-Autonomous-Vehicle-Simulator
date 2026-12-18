@@ -28,6 +28,7 @@ from avsim.config.scenarios import PRESETS, build_session
 from avsim.paths import RECORDINGS_DIR, WEB_DIST_DIR
 from avsim.recording.recorder import Recorder, list_recordings
 from avsim.server.session import SessionManager
+from avsim.server.threejs_bridge import ThreeJsAISession, _json_safe
 
 JPEG_QUALITY = 82
 CLIENT_CMDS = {"input", "toggle_autopilot", "set_mode", "set_view", "pause", "restart", "set_speed", "set_gap",
@@ -223,6 +224,66 @@ async def ws_endpoint(ws: WebSocket):
         hub.clients.discard(ws)
         # safety: release controls when a client disconnects
         hub.manager.send({"type": "input", "throttle": False, "brake": False, "left": False, "right": False})
+
+
+# ---------------------------------------------------------------- Three.js simulator <-> AI stack
+THREE = {"session": None}
+three_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="three-ai")   # ordered, one GPU session
+
+
+@app.websocket("/ws/three")
+async def ws_three(ws: WebSocket):
+    """Protocol: client text {"type":"hello", map, camera, vehicle, model, set_kmh} -> server text
+    {"type":"status","state":"loading"|"ready"|"error"}; then client binary packets
+    [uint32 LE json length][json sensor meta][JPEG] -> server text {"type":"ai", ...} (one reply per packet);
+    client text {"type":"reset"} clears tracker/fusion/decision state (scenario restart)."""
+    await ws.accept()
+    loop = asyncio.get_running_loop()
+    sess = None
+    try:
+        hello = json.loads(await ws.receive_text())
+        if hello.get("type") != "hello":
+            await ws.close(code=1002)
+            return
+        old, THREE["session"] = THREE["session"], None
+        if old is not None:
+            await loop.run_in_executor(three_pool, old.close)
+        await ws.send_text(dumps({"type": "status", "state": "loading", "model": hello.get("model", "coco")}))
+        sess = await loop.run_in_executor(three_pool, ThreeJsAISession, hello)
+        info = await loop.run_in_executor(three_pool, sess.wait_ready)
+        THREE["session"] = sess
+        await ws.send_text(dumps({"type": "status", "state": "ready", **info}))
+        while True:
+            msg = await ws.receive()
+            if msg["type"] == "websocket.disconnect":
+                break
+            if msg.get("bytes") is not None:
+                data = msg["bytes"]
+                n = struct.unpack_from("<I", data, 0)[0]
+                meta = json.loads(data[4:4 + n])
+                try:
+                    reply = await loop.run_in_executor(three_pool, sess.step, meta, data[4 + n:])
+                except Exception as e:          # report, keep the link (the browser treats it as stale perception)
+                    reply = {"type": "error", "seq": meta.get("seq"), "text": f"{type(e).__name__}: {e}"}
+                await ws.send_text(json.dumps(_json_safe(reply), separators=(",", ":")))
+            elif msg.get("text"):
+                cmd = json.loads(msg["text"])
+                if cmd.get("type") == "reset":
+                    await loop.run_in_executor(three_pool, sess.reset)
+    except (WebSocketDisconnect, RuntimeError):
+        pass
+    except Exception as e:
+        import traceback
+        try:
+            await ws.send_text(dumps({"type": "status", "state": "error", "text": f"{type(e).__name__}: {e}",
+                                      "traceback": traceback.format_exc()[-2000:]}))
+        except Exception:
+            pass
+    finally:
+        if sess is not None:
+            if THREE["session"] is sess:
+                THREE["session"] = None
+            await loop.run_in_executor(three_pool, sess.close)
 
 
 if WEB_DIST_DIR.exists():

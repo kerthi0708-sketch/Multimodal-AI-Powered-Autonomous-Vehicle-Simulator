@@ -16,3 +16,13 @@ reports/threejs_feasibility/
 web/public/assets/vehicle_candidates/
 reports/vehicle_assets/frames/
 reports/vehicle_assets/showroom/
+reports/threejs_stage3/frames/
+# Three.js autopilot eval: keep logs, final results and a few screenshots
+reports/threejs_stage45/*.png
+!reports/threejs_stage45/straight_13s.png
+!reports/threejs_stage45/stopped_23s.png
+!reports/threejs_stage45/traffic_60s.png
+!reports/threejs_stage45/curve_40s.png
+!reports/threejs_stage45/curve_traffic_40s.png
+!reports/threejs_stage45/manual_aeb_09s.png
+reports/threejs_stage45/summary.json

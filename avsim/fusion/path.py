@@ -32,29 +32,33 @@ def kinematic_rollout(speed_mps: float, steer_cmd: float, max_steer_deg: float, 
 
 def point_to_path(path: np.ndarray, pt) -> tuple[float, float]:
     """Return (s along path, signed lateral distance, + = left) of a point relative to the polyline.
-    Points beyond the end are measured against the extension of the last segment."""
+    Points beyond the end are measured against the extension of the last segment.
+    (Vectorised; same result as the per-segment loop: nearest segment, first one on ties.)"""
     p = np.asarray(pt, dtype=float)
-    best_s, best_d, best_sign = 0.0, float("inf"), 1.0
-    s_acc = 0.0
+    path = np.asarray(path, dtype=float)
     nseg = len(path) - 1
-    for i in range(nseg):
-        a, b = path[i], path[i + 1]
-        seg = b - a
-        L = float(np.hypot(*seg))
-        if L < 1e-6:
-            continue
-        u = seg / L
-        t = float(np.dot(p - a, u))
-        lo = -np.inf if i == 0 else 0.0            # first segment extends backwards
-        hi = np.inf if i == nseg - 1 else L         # last segment extends forwards
-        t = min(max(t, lo), hi)
-        rel = p - (a + u * t)
-        d = float(np.hypot(*rel))
-        if d < best_d:
-            cross = u[0] * rel[1] - u[1] * rel[0]
-            best_s, best_d, best_sign = s_acc + t, d, (1.0 if cross >= 0 else -1.0)
-        s_acc += L
-    return best_s, best_sign * best_d
+    if nseg < 1:
+        return 0.0, float("inf")
+    a, b = path[:-1], path[1:]
+    seg = b - a
+    L = np.hypot(seg[:, 0], seg[:, 1])
+    ok = L >= 1e-6
+    if not ok.any():
+        return 0.0, float("inf")
+    u = seg / np.where(ok, L, 1.0)[:, None]
+    t = ((p - a) * u).sum(axis=1)
+    lo = np.zeros(nseg)
+    hi = L.copy()
+    lo[0] = -np.inf                      # first segment extends backwards
+    hi[-1] = np.inf                      # last segment extends forwards
+    t = np.minimum(np.maximum(t, lo), hi)
+    rel = p - (a + u * t[:, None])
+    d = np.hypot(rel[:, 0], rel[:, 1])
+    d[~ok] = np.inf
+    i = int(np.argmin(d))
+    s_acc = float(np.concatenate([[0.0], np.cumsum(np.where(ok, L, 0.0))])[i])
+    cross = u[i, 0] * rel[i, 1] - u[i, 1] * rel[i, 0]
+    return s_acc + float(t[i]), (1.0 if cross >= 0 else -1.0) * float(d[i])
 
 
 def offset_polyline(path: np.ndarray, offset_left: float) -> np.ndarray:

@@ -9,19 +9,26 @@ export const LANE_W = 3.5, HALF = 7.5, WALK = 3.5, KERB_H = 0.15;
 export const STOP = 13.5;             // stop line distance from intersection centre
 const ZEBRA0 = 9.0, ZEBRA1 = 12.5;
 
+export interface Arc { cx: number; cz: number; r: number; phi0: number; sgn: 1 | -1; ang: number }  // phi CCW in (x, -z)
 export interface Lane {
   id: string; axis: 0 | 1;            // 0: along x (E-W road), 1: along z (N-S road)
   road: number;                       // road centre coordinate (z for axis 0, x for axis 1)
   dir: 1 | -1;                        // +1: +x / +z direction
   idx: 0 | 1;                         // 0 inner (overtaking), 1 kerb lane
-  heading: number;
+  heading: number;                    // heading at s = 0
   start: THREE.Vector2;               // (x, z) at s = 0
   fwd: THREE.Vector2; left: THREE.Vector2; length: number; width: number;
+  seg: string;                        // road segment (lanes of one road + direction)
+  arc?: Arc;                          // curved lane (circular arc)
+  next?: Lane;                        // successor (circuit roads); lanes without one wrap at the city edge
 }
 export interface Signal { i: number; j: number; axis: 0 | 1; dir: 1 | -1; x: number; z: number; ry: number; far: boolean }
 export interface Collider { cx: number; cz: number; hx: number; hz: number; h: number } // axis-aligned box (buildings, poles)
 
-export const lanes: Lane[] = [];
+export const lanes: Lane[] = [];        // straight lanes (grid)
+export const arcLanes: Lane[] = [];     // curved lanes joining the z = 0 and z = -120 avenues into a circuit
+export const allLanes: Lane[] = [];
+export const CURVE_R = 60, CURVE_CZ = -60;   // curve road centre radius; curve centres at (+-EXT, CURVE_CZ)
 export const signals: Signal[] = [];
 export const colliders: Collider[] = [];
 
@@ -35,23 +42,59 @@ function buildLanes() {
     const c = axis === 0 ? new THREE.Vector2(-dir * EXT, road) : new THREE.Vector2(road, -dir * EXT);
     const start = c.clone().add(left.clone().multiplyScalar(off));
     const heading = Math.atan2(-fwd.y, fwd.x);
-    lanes.push({ id: `${axis ? "NS" : "EW"}${road}${dir > 0 ? "+" : "-"}${idx}`, axis, road, dir, idx, heading, start,
-      fwd, left, length: 2 * EXT, width: LANE_W });
+    const seg = `${axis ? "NS" : "EW"}${road}${dir > 0 ? "+" : "-"}`;
+    lanes.push({ id: `${seg}${idx}`, axis, road, dir, idx, heading, start, fwd, left, length: 2 * EXT, width: LANE_W, seg });
   }
+  // Circuit: 180-degree curves (centre radius CURVE_R) beyond both ends of the z = 0 and z = -120 avenues.
+  // Lane radius = CURVE_R -+ offset; keep-left: the kerb lane is on the left of travel.
+  arcLanes.length = 0;
+  const L = (id: string) => lanes.find((l) => l.id === id)!;
+  for (const [side, sgnX] of [["E", 1], ["W", -1]] as const) {
+    const cx = sgnX * EXT, cz = CURVE_CZ;
+    // left turn (inner, CCW for E): z=0 -> z=-120 on the east side; z=-120 -> z=0 on the west side
+    // right turn (outer): the opposite carriageways
+    const turns: [string, string, 1 | -1, number][] = side === "E"
+      ? [["EW0+", "EW-120-", 1, -Math.PI / 2], ["EW-120+", "EW0-", -1, Math.PI / 2]]
+      : [["EW-120-", "EW0+", 1, Math.PI / 2], ["EW0-", "EW-120+", -1, -Math.PI / 2]];
+    for (const [from, to, sgn, phi0] of turns) for (const idx of [0, 1] as const) {
+      const off = idx === 0 ? 1.75 : 5.25, r = sgn > 0 ? CURVE_R - off : CURVE_R + off;    // CCW: centre on the left
+      const arc: Arc = { cx, cz, r, phi0, sgn, ang: Math.PI };
+      const seg = `C${side}${from}`;
+      const st = new THREE.Vector2(cx + r * Math.cos(phi0), cz - r * Math.sin(phi0));
+      const h0 = phi0 + sgn * Math.PI / 2;
+      const lane: Lane = { id: `${seg}${idx}`, axis: 0, road: 0, dir: 1, idx, heading: h0, start: st,
+        fwd: new THREE.Vector2(Math.cos(h0), -Math.sin(h0)), left: new THREE.Vector2(-Math.sin(h0), -Math.cos(h0)),
+        length: r * Math.PI, width: LANE_W, seg, arc };
+      L(from + idx).next = lane; lane.next = L(to + idx);
+      arcLanes.push(lane);
+    }
+  }
+  allLanes.length = 0; allLanes.push(...lanes, ...arcLanes);
 }
 export function lanePoint(l: Lane, s: number, offLeft = 0) {
+  if (l.arc) {
+    const a = l.arc, phi = a.phi0 + a.sgn * s / a.r, r = a.r - a.sgn * offLeft;
+    return new THREE.Vector2(a.cx + r * Math.cos(phi), a.cz - r * Math.sin(phi));
+  }
   return new THREE.Vector2(l.start.x + l.fwd.x * s + l.left.x * offLeft, l.start.y + l.fwd.y * s + l.left.y * offLeft);
 }
+export function laneHeading(l: Lane, s: number) { return l.arc ? l.arc.phi0 + l.arc.sgn * (s / l.arc.r + Math.PI / 2) : l.heading; }
+const wrapPi = (a: number) => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
 export function laneLocal(l: Lane, x: number, z: number) {
+  if (l.arc) {
+    const a = l.arc, X = x - a.cx, Y = a.cz - z, r = Math.hypot(X, Y);
+    const mid = a.phi0 + a.sgn * a.ang / 2, dphi = a.sgn * wrapPi(Math.atan2(Y, X) - mid) + a.ang / 2;
+    return { s: dphi * a.r, offLeft: a.sgn * (a.r - r) };
+  }
   const dx = x - l.start.x, dz = z - l.start.y;
   return { s: dx * l.fwd.x + dz * l.fwd.y, offLeft: dx * l.left.x + dz * l.left.y };
 }
 export function laneAt(x: number, z: number, heading?: number): Lane | null {
   let best: Lane | null = null, bd = 1e9;
-  for (const l of lanes) {
+  for (const l of allLanes) {
     const { s, offLeft } = laneLocal(l, x, z);
     if (s < 0 || s > l.length || Math.abs(offLeft) > l.width / 2) continue;
-    if (heading !== undefined) { const d = Math.abs(((heading - l.heading + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI); if (d > 1.2) continue; }
+    if (heading !== undefined && Math.abs(wrapPi(heading - laneHeading(l, s))) > 1.2) continue;
     if (Math.abs(offLeft) < bd) { bd = Math.abs(offLeft); best = l; }
   }
   return best;
@@ -59,6 +102,7 @@ export function laneAt(x: number, z: number, heading?: number): Lane | null {
 /** distances along a lane to the stop lines it meets (for signals) */
 export function stopLines(l: Lane): { s: number; i: number; j: number }[] {
   const out: { s: number; i: number; j: number }[] = [];
+  if (l.arc) return out;
   ROADS.forEach((c, k) => {
     const centreS = (c - (l.axis === 0 ? l.start.x : l.start.y)) * l.dir;
     const i = l.axis === 0 ? k : ROADS.indexOf(l.road), j = l.axis === 0 ? ROADS.indexOf(l.road) : k;
@@ -68,6 +112,7 @@ export function stopLines(l: Lane): { s: number; i: number; j: number }[] {
 }
 export function onRoad(x: number, z: number) {
   for (const c of ROADS) if ((Math.abs(z - c) <= HALF && Math.abs(x) <= EXT) || (Math.abs(x - c) <= HALF && Math.abs(z) <= EXT)) return true;
+  if (Math.abs(x) >= EXT) { const r = Math.hypot(Math.abs(x) - EXT, z - CURVE_CZ); if (r >= CURVE_R - HALF && r <= CURVE_R + HALF) return true; }
   return false;
 }
 export function inIntersection(x: number, z: number, margin = 0) {
@@ -101,6 +146,21 @@ function boxM(b: Batch, key: string, color: number, cx: number, y0: number, cz: 
   }
   b.add(key, g, color, cx, y0 + sy / 2, cz);
 }
+/** Flat ring sector in the x-z plane; angle phi is CCW in (x, -z) like the lane arcs. UVs in world metres / tile. */
+function ringXZ(b: Batch, key: string, color: number, cx: number, cz: number, r0: number, r1: number, t0: number, t1: number, y: number, uvScale = 0, seg = 64) {
+  const g = new THREE.RingGeometry(r0, r1, seg, 1, t0, t1 - t0); g.rotateX(-Math.PI / 2); g.translate(cx, y, cz);
+  if (uvScale) { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / uvScale, p.getZ(i) / uvScale); }
+  b.add(key, g, color);
+}
+/** Vertical kerb face along an arc (faces away from the centre when out = true). */
+function arcWall(b: Batch, key: string, color: number, cx: number, cz: number, r: number, t0: number, t1: number, y0: number, y1: number, out: boolean, seg = 64) {
+  const pos: number[] = [], idx: number[] = [];
+  for (let k = 0; k <= seg; k++) { const t = t0 + ((t1 - t0) * k) / seg, x = cx + r * Math.cos(t), z = cz - r * Math.sin(t); pos.push(x, y0, z, x, y1, z); }
+  for (let k = 0; k < seg; k++) { const a = 2 * k; if (out) idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); else idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(new Array((pos.length / 3) * 2).fill(0), 2)); g.setIndex(idx); g.computeVertexNormals();
+  b.add(key, g, color);
+}
 const BOX = new THREE.BoxGeometry(1, 1, 1), CYL = new THREE.CylinderGeometry(1, 1, 1, 12);
 /** Local frame (building / furniture): put() places unit shapes in frame coordinates. */
 class Frame {
@@ -128,7 +188,7 @@ export function buildWorld(scene: THREE.Scene): World {
   signals.length = 0; colliders.length = 0;
   const group = new THREE.Group(); scene.add(group);
   const b = new Batch();
-  quadXZ(b, "paving", 0xd6d2ca, -EXT - 60, -EXT - 60, EXT + 60, EXT + 60, -0.02, 4);
+  quadXZ(b, "paving", 0xd6d2ca, -EXT - 90, -EXT - 90, EXT + 90, EXT + 90, -0.02, 4);
   for (const c of ROADS) {
     quadXZ(b, "asphalt", 0xffffff, -EXT, c - HALF, EXT, c + HALF, 0.0, 9);
     quadXZ(b, "asphalt", 0xffffff, c - HALF, -EXT, c + HALF, EXT, 0.001, 9);
@@ -181,8 +241,9 @@ export function buildWorld(scene: THREE.Scene): World {
   }
   // ---- footpaths: paver blocks, kerbs painted black/yellow near junctions, corner squares, bollards ----
   for (const axis of [0, 1]) for (const c of ROADS) for (const sgn of [1, -1]) {
-    let a = -EXT - 60;
-    const ends = [...ROADS.map((x) => [x - HALF - WALK, x + HALF + WALK]), [EXT + 60, EXT + 60]];
+    const circuit = axis === 0 && (c === 0 || c === -120);           // these avenues continue into the curves
+    let a = circuit ? -EXT : -EXT - 60;
+    const ends = [...ROADS.map((x) => [x - HALF - WALK, x + HALF + WALK]), circuit ? [EXT, EXT] : [EXT + 60, EXT + 60]];
     for (const [e0, e1] of ends) {
       const a0 = a, a1 = e0;
       if (a1 > a0 + 0.5) {
@@ -240,6 +301,30 @@ export function buildWorld(scene: THREE.Scene): World {
       busShelter(b, x, z, face);
       colliders.push({ cx: x, cz: z, hx: axis === 0 ? 2.1 : 0.9, hz: axis === 0 ? 0.9 : 2.1, h: 2.6 });
     }
+  }
+  // ---- circuit curves (180 deg, centre radius CURVE_R) at both city ends ----
+  for (const sx of [1, -1]) {
+    const cx = sx * EXT, cz = CURVE_CZ, t0 = sx > 0 ? -Math.PI / 2 : Math.PI / 2, t1 = t0 + Math.PI, R = CURVE_R;
+    ringXZ(b, "asphalt", 0xffffff, cx, cz, R - HALF, R + HALF, t0, t1, 0.0, 9, 96);
+    ringXZ(b, "mark", Y, cx, cz, R - 0.24, R - 0.12, t0, t1, mk, MUV, 96); ringXZ(b, "mark", Y, cx, cz, R + 0.12, R + 0.24, t0, t1, mk, MUV, 96);
+    ringXZ(b, "mark", W, cx, cz, R - HALF + 0.28, R - HALF + 0.43, t0, t1, mk, MUV, 96); ringXZ(b, "mark", W, cx, cz, R + HALF - 0.43, R + HALF - 0.28, t0, t1, mk, MUV, 96);
+    for (const rr of [R - 3.5, R + 3.5]) for (let d = 1; d < Math.PI * rr - 3; d += 9) ringXZ(b, "mark", W, cx, cz, rr - lw / 2, rr + lw / 2, t0 + d / rr, t0 + (d + 3) / rr, mk, MUV, 4);
+    // kerbs (top + road-facing face), footpaths, inner park
+    const kIn = R - HALF, kOut = R + HALF;
+    ringXZ(b, "plaster", 0xb5b2aa, cx, cz, kIn - 0.22, kIn, t0, t1, KERB_H + 0.02, 0, 96); arcWall(b, "plaster", 0xb5b2aa, cx, cz, kIn, t0, t1, 0, KERB_H + 0.02, true, 96);
+    ringXZ(b, "plaster", 0xb5b2aa, cx, cz, kOut, kOut + 0.22, t0, t1, KERB_H + 0.02, 0, 96); arcWall(b, "plaster", 0xb5b2aa, cx, cz, kOut, t0, t1, 0, KERB_H + 0.02, false, 96);
+    ringXZ(b, "paving", 0xffffff, cx, cz, kIn - WALK, kIn - 0.22, t0, t1, KERB_H, 4, 96);
+    ringXZ(b, "paving", 0xffffff, cx, cz, kOut + 0.22, kOut + WALK, t0, t1, KERB_H, 4, 96);
+    ringXZ(b, "grass", 0xffffff, cx, cz, 0, kIn - WALK, t0, t1, KERB_H - 0.01, 6, 48);
+    for (let d = 10; d < Math.PI * (kOut + 2); d += 26) {                  // trees + street lights on the outer footpath
+      const t = t0 + d / (kOut + 2), tx = cx + (kOut + WALK - 1.0) * Math.cos(t), tz = cz - (kOut + WALK - 1.0) * Math.sin(t);
+      tree(b, tx, tz); colliders.push({ cx: tx, cz: tz, hx: 0.25, hz: 0.25, h: 3 });
+    }
+    for (let d = 6; d < Math.PI * (kIn - 2); d += 30) {                    // poles on the inner footpath
+      const t = t0 + d / (kIn - 2), px = cx + (kIn - 0.6) * Math.cos(t), pz = cz - (kIn - 0.6) * Math.sin(t);
+      b.add("metal", poleG, 0x6a6e74, px, 4 + KERB_H, pz); colliders.push({ cx: px, cz: pz, hx: 0.15, hz: 0.15, h: 8 });
+    }
+    for (let k = 0; k < 9; k++) { const t = t0 + 0.2 + rnd() * (Math.PI - 0.4), r = 8 + rnd() * 34; tree(b, cx + r * Math.cos(t), cz - r * Math.sin(t)); }
   }
   // ---- buildings ----
   const edges = [-EXT, ...ROADS, EXT];
@@ -405,4 +490,25 @@ export function skyTexture() {
     const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#5b8fd1"); g.addColorStop(0.55, "#a9c7e6"); g.addColorStop(1, "#dfe7ee");
     x.fillStyle = g; x.fillRect(0, 0, w, h);
   }, true, false);
+}
+
+// ---------------- map export for the AI backend (HD-map assumption: static road layout only) ----------------
+// World -> backend frame: X = x, Y = -z (right-handed, heading CCW). Lanes of a segment are listed leftmost first
+// (keep-left: kerb lane first). Signal heads are static infrastructure positions (their state is NOT exported).
+export function mapJson() {
+  const segs = new Map<string, Lane[]>();
+  for (const l of allLanes) { if (!segs.has(l.seg)) segs.set(l.seg, []); segs.get(l.seg)!.push(l); }
+  const lane = (l: Lane) => l.arc
+    ? { id: l.id, kind: "arc", width: l.width, length: l.length, center: [l.arc.cx, -l.arc.cz], radius: l.arc.r, phi0: l.arc.phi0, dir: l.arc.sgn, angle: l.arc.ang }
+    : { id: l.id, kind: "straight", width: l.width, length: l.length, start: [l.start.x, -l.start.y], heading: l.heading };
+  const out = [];
+  for (const [id, ls] of segs) {
+    ls.sort((a, b) => b.idx - a.idx);                                   // idx 1 (kerb) = leftmost
+    const l0 = ls[0];
+    const stops = stopLines(l0).filter((st) => st.s > 0 && st.s < l0.length).map((st) => ({
+      s: st.s, heads: signals.filter((g) => g.i === st.i && g.j === st.j && g.axis === l0.axis && g.dir === l0.dir)
+        .map((g) => [g.x, -g.z, 4.2 + KERB_H]) }));
+    out.push({ id, lanes: ls.map(lane), next: l0.next ? l0.next.seg : null, stops });
+  }
+  return { version: 1, frame: "X=x, Y=-z", segments: out };
 }

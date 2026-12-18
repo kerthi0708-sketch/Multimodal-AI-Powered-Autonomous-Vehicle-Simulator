@@ -1,14 +1,16 @@
 // Traffic: vehicles follow the lane graph with the Intelligent Driver Model, stop at red/amber stop lines,
-// keep their distance from each other and from the player, and wrap around at the city edge (hidden by fog).
+// keep their distance from each other and from the player, continue onto successor lanes (circuit curves)
+// and otherwise wrap around at the city edge (hidden by fog).
 // Rendering: instanced GLB fleet (fleet.ts).
 import * as THREE from "three";
-import { lanes, lanePoint, signalState, stopLines, type Lane } from "./street";
+import { allLanes, laneHeading, laneLocal, lanePoint, signalState, stopLines, type Lane } from "./street";
 import { rnd } from "./kit";
 import type { FleetModel, GlbFleet } from "./fleet";
 
 export interface Car {
   id: number; type: string; model: FleetModel; lane: Lane; s: number; v: number; v0: number; L: number; W: number;
   paint: THREE.Color; inst: number; offLeft: number; x: number; z: number; h: number; visible: boolean;
+  parked?: boolean;          // scenario obstacle: stays where it was placed (test scenarios only)
 }
 const MIX: [string, number][] = [["sedan", 0.22], ["hatchback", 0.22], ["suv", 0.12], ["auto_rickshaw", 0.14],
   ["motorcycle", 0.15], ["pickup", 0.05], ["truck", 0.05], ["bus", 0.05]];
@@ -37,7 +39,7 @@ export class Traffic {
 
   constructor(public fleet: GlbFleet, count: number) {
     let id = 0;
-    for (const lane of lanes) {
+    for (const lane of allLanes) {
       let s = 10 + rnd() * 20;
       while (s < lane.length - 10 && this.cars.length < count) {
         const type = pickType(), models = fleet.byType[type];
@@ -55,17 +57,23 @@ export class Traffic {
   /** advance traffic; ego = player's car footprint for "stop for the player" */
   step(dt: number, t: number, ego: { x: number; z: number; L: number }) {
     const byLane = new Map<Lane, Car[]>();
-    for (const c of this.cars) { if (!byLane.has(c.lane)) byLane.set(c.lane, []); byLane.get(c.lane)!.push(c); }
+    for (const l of allLanes) byLane.set(l, []);
+    for (const c of this.cars) if (c.visible) byLane.get(c.lane)!.push(c);     // hidden cars (staged scenarios) are frozen
+    for (const list of byLane.values()) list.sort((a, b) => a.s - b.s);
     for (const [lane, list] of byLane) {
-      list.sort((a, b) => a.s - b.s);
+      if (!list.length) continue;
       const stops = stopLines(lane);
-      const egoLocal = { s: (ego.x - lane.start.x) * lane.fwd.x + (ego.z - lane.start.y) * lane.fwd.y,
-        off: (ego.x - lane.start.x) * lane.left.x + (ego.z - lane.start.y) * lane.left.y };
+      const e = laneLocal(lane, ego.x, ego.z), egoLocal = { s: e.s, off: e.offLeft };
+      const nextList = lane.next ? byLane.get(lane.next)! : null;
       for (let k = 0; k < list.length; k++) {
-        const c = list[k], lead = list[(k + 1) % list.length];
-        let gap = ((lead.s - c.s + lane.length) % lane.length) - (lead.L + c.L) / 2;
-        let dv = c.v - lead.v;
-        if (list.length === 1) { gap = 1e9; dv = 0; }
+        const c = list[k];
+        let gap: number, dv: number;
+        if (k + 1 < list.length) { const lead = list[k + 1]; gap = lead.s - c.s - (lead.L + c.L) / 2; dv = c.v - lead.v; }
+        else if (nextList) {        // leader on the successor lane (or free road)
+          const lead = nextList[0];
+          if (lead) { gap = lane.length - c.s + lead.s - (lead.L + c.L) / 2; dv = c.v - lead.v; } else { gap = 1e9; dv = 0; }
+        } else if (list.length > 1) { const lead = list[0]; gap = lead.s + lane.length - c.s - (lead.L + c.L) / 2; dv = c.v - lead.v; }
+        else { gap = 1e9; dv = 0; }
         if (Math.abs(egoLocal.off) < lane.width * 0.75) {
           const ge = egoLocal.s - c.s - (ego.L + c.L) / 2;
           if (ge > -1 && ge < gap) { gap = Math.max(ge, 0.1); dv = c.v; }
@@ -77,14 +85,14 @@ export class Traffic {
           const canStop = (c.v * c.v) / (2 * 3.5) < d + 1;
           if (st === 0 || (st === 1 && canStop)) { if (d < gap) { gap = Math.max(d, 0.1); dv = c.v; } }
         }
-        const a = 1.6, bc = 2.2, s0 = 2.2, T = 1.3;
+        const a = 1.6, bc = 2.2, s0 = 2.2, T = 1.3, v0 = lane.arc ? Math.min(c.v0, 10) : c.v0;
         const sStar = s0 + Math.max(0, c.v * T + (c.v * dv) / (2 * Math.sqrt(a * bc)));
-        const acc = a * (1 - Math.pow(c.v / c.v0, 4) - Math.pow(sStar / Math.max(gap, 0.1), 2));
+        const acc = c.parked ? -8 : a * (1 - Math.pow(c.v / v0, 4) - Math.pow(sStar / Math.max(gap, 0.1), 2));
         c.v = Math.max(0, c.v + Math.max(-8, acc) * dt);
         c.s += c.v * dt;
-        if (c.s > lane.length) c.s -= lane.length;
-        const p = lanePoint(lane, c.s, c.offLeft);
-        c.x = p.x; c.z = p.y; c.h = lane.heading;
+        if (c.s > lane.length) { c.s -= lane.length; if (lane.next) c.lane = lane.next; }
+        const p = lanePoint(c.lane, c.s, c.offLeft);
+        c.x = p.x; c.z = p.y; c.h = laneHeading(c.lane, c.s);
       }
     }
   }
