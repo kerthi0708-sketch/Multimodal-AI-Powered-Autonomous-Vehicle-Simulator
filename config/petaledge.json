@@ -1,0 +1,24 @@
+{
+  "runtime": { "python": ".venv-petaledge/Scripts/python.exe", "face_threads": 4, "audio_stride_ms": 250 },
+  "models": {
+    "face": "C:/Users/Admin/Downloads/petaledge_face (2).pxe",
+    "gesture": "C:/Users/Admin/Downloads/hand-gesture-tflite-1 (2).pe",
+    "audio": "C:/Users/Admin/Downloads/sound-recognition-tflite-1.pe"
+  },
+  "auth": {
+    "mode": "enforce",
+    "min_similarity": 0.45,
+    "min_margin": 0.08,
+    "min_eye_px": 36,
+    "frames_needed": 3,
+    "frames_window": 5,
+    "window_s": 8.0
+  },
+  "mappings": {
+    "gesture": { "ON": "autopilot_on", "OFF": "emergency_brake" },
+    "audio": { "backward": "reverse", "on": "autopilot_on", "noise": "ignore", "left": "turn_left", "off": "autopilot_off",
+               "forward": "forward", "stop": "stop", "right": "turn_right", "happy": "blink_headlights" }
+  },
+  "gesture": { "agree": 3, "min_confidence": null, "min_margin": null, "fps": 20 },
+  "voice": { "min_confidence": 0.95, "movement_min_confidence": 0.98, "safety_min_confidence": 0.85, "agree": 2, "cooldown_ms": 1500 }
+}

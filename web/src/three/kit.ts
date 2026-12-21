@@ -88,9 +88,22 @@ function down(c: HTMLCanvasElement, s: number) { const d = cv(s, s); d.getContex
 // Facade styles. One texture tile = 4 bays (3.2 m) x 4 floors (3.4 m) = 12.8 m x 13.6 m; UVs are in metres.
 export const FACADE_KINDS = ["office", "brick", "flat", "apartment", "plaster", "ribbon", "arched"] as const;
 export type FacadeKind = (typeof FACADE_KINDS)[number];
+/** materials whose emissive glow the day/night system turns up at night (lit windows, shop signs) */
+export const NIGHT_MATS = { windows: [] as THREE.MeshStandardMaterial[], signs: [] as THREE.MeshStandardMaterial[] };
 function facade(kind: FacadeKind): THREE.MeshStandardMaterial {
   const S = 1024, N = 4, u = S / N;
   const cm = cv(S, S), cr = cv(S, S), x = cm.getContext("2d")!, r = cr.getContext("2d")!;
+  // night: emissive mask of lit windows (deterministic hash, so the seeded random sequence is unchanged)
+  const ce = cv(S / 2, S / 2), e = ce.getContext("2d")!; e.fillStyle = "#000"; e.fillRect(0, 0, S / 2, S / 2);
+  const litWin = (gx: number, gy: number, gw: number, gh: number) => {
+    let hsh = (Math.round(gx) * 374761393 + Math.round(gy) * 668265263 + kind.length * 2246822519) | 0;   // integer hash (no visible pattern)
+    hsh = Math.imul(hsh ^ (hsh >>> 15), 2246822507); hsh = Math.imul(hsh ^ (hsh >>> 13), 3266489909); hsh = (hsh ^ (hsh >>> 16)) >>> 0;
+    if (hsh % 100 >= 30) return;                                                  // ~30 % of windows lit
+    const warm = ["#ffcf80", "#ffe2a8", "#e8e4d6", "#ffbf66", "#cfe0ff"][hsh % 5];
+    const ix = Math.min(gw * 0.12, 6), iy = Math.min(gh * 0.12, 6);              // lit glass inside the frame
+    e.fillStyle = warm; e.globalAlpha = 0.3 + ((hsh >>> 8) % 45) / 100;
+    e.fillRect((gx + ix) / 2, (gy + iy) / 2, (gw - 2 * ix) / 2, (gh - 2 * iy) / 2); e.globalAlpha = 1;
+  };
   r.fillStyle = "rgb(0,232,0)"; r.fillRect(0, 0, S, S);                       // G roughness, B metalness
   const base = { office: "#70767d", brick: "#a9a19a", flat: "#e6e3dc", apartment: "#efede8", plaster: "#ebe6dc", ribbon: "#a9a59d", arched: "#efe7d6" }[kind];
   x.fillStyle = base; x.fillRect(0, 0, S, S);
@@ -102,7 +115,7 @@ function facade(kind: FacadeKind): THREE.MeshStandardMaterial {
   // glass pane: reflective gradient + roughness/metal mask
   const glass = (gx: number, gy: number, gw: number, gh: number, top: string, bot: string, shiny = true) => {
     const g = x.createLinearGradient(gx, gy, gx + gw * 0.3, gy + gh); g.addColorStop(0, top); g.addColorStop(1, bot);
-    x.fillStyle = g; x.fillRect(gx, gy, gw, gh);
+    x.fillStyle = g; x.fillRect(gx, gy, gw, gh); litWin(gx, gy, gw, gh);
     if (rnd() < 0.5) { x.fillStyle = `rgba(230,235,240,${(0.05 + rnd() * 0.12).toFixed(2)})`; x.beginPath(); x.moveTo(gx, gy + gh); x.lineTo(gx + gw * 0.5, gy); x.lineTo(gx + gw * 0.8, gy); x.lineTo(gx + gw * 0.3, gy + gh); x.fill(); }
     r.fillStyle = shiny ? "rgb(0,45,150)" : "rgb(0,90,40)"; r.fillRect(gx, gy, gw, gh);
   };
@@ -165,8 +178,10 @@ function facade(kind: FacadeKind): THREE.MeshStandardMaterial {
     const g = x.createRadialGradient(0, 0, 4, 0, 0, 120 + rnd() * 120); g.addColorStop(0, `rgba(70,62,50,${(0.04 + rnd() * 0.06).toFixed(3)})`); g.addColorStop(1, "rgba(70,62,50,0)");
     x.save(); x.translate(rnd() * S, rnd() * S); x.fillStyle = g; x.fillRect(-240, -240, 480, 480); x.restore();
   }
-  return new THREE.MeshStandardMaterial({ map: tex(cm), roughnessMap: tex(down(cr, 512), false), metalnessMap: tex(down(cr, 512), false),
-    metalness: 1, roughness: 1, vertexColors: true });
+  const m = new THREE.MeshStandardMaterial({ map: tex(cm), roughnessMap: tex(down(cr, 512), false), metalnessMap: tex(down(cr, 512), false),
+    metalness: 1, roughness: 1, vertexColors: true, emissiveMap: tex(ce), emissive: 0xffffff, emissiveIntensity: 0 });
+  NIGHT_MATS.windows.push(m);
+  return m;
 }
 
 // Ground-floor shopfront atlas: 4 x 5 cells, one cell = one ~5 m shop unit, 4.2 m high. Generic names only.
@@ -206,8 +221,11 @@ function shopAtlas(): THREE.MeshStandardMaterial {
     }
     x.fillStyle = "#8d877c"; x.fillRect(X, Y + ch - 12, cw, 12);
   });
-  return new THREE.MeshStandardMaterial({ map: tex(c, true, false), roughnessMap: tex(down(cr, 1024), false, false),
-    metalnessMap: tex(down(cr, 1024), false, false), roughness: 1, metalness: 1 });
+  const map = tex(c, true, false);
+  const m = new THREE.MeshStandardMaterial({ map, roughnessMap: tex(down(cr, 1024), false, false),
+    metalnessMap: tex(down(cr, 1024), false, false), roughness: 1, metalness: 1, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0 });
+  NIGHT_MATS.signs.push(m);
+  return m;
 }
 function glassShop(x: CanvasRenderingContext2D, r: CanvasRenderingContext2D, ox: number, oy: number, ow: number, oh: number) {
   const g = x.createLinearGradient(0, oy, 0, oy + oh); g.addColorStop(0, "#d9d4c8"); g.addColorStop(0.15, "#a59c8c"); g.addColorStop(1, "#5d564c");

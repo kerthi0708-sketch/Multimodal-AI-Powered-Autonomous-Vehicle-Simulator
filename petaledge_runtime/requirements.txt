@@ -1,0 +1,7 @@
+# CPU-only PetalEdge runtime (own environment: .venv-petaledge). The simulator environment is not touched.
+# numpy / onnxruntime / opencv match the versions PetalEdge itself runs.
+numpy==1.26.4
+onnxruntime==1.23.2
+opencv-python-headless==4.9.0.80
+ai-edge-litert
+scipy

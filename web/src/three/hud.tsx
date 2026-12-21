@@ -1,6 +1,7 @@
 // Live AI HUD (React): vehicle state + command buttons + event log (left), AI / planner panel (right).
 // The simulator pushes a snapshot ~5 times a second; buttons call the same command() as the keyboard and the
 // HTTP command API, so every control path follows one set of rules.
+import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { create } from "zustand";
 
@@ -92,7 +93,7 @@ function Controls({ s }: { s: HudSnapshot }) {
 
 function EventLog({ s }: { s: HudSnapshot }) {
   return (
-    <div style={{ ...card, maxHeight: 210, overflow: "hidden" }}>
+    <div style={{ ...card, maxHeight: 210, minHeight: 44, flex: "0 1 auto", overflow: "hidden" }}>
       <div style={{ ...k, fontWeight: 700, letterSpacing: ".08em", fontSize: 10 }}>EVENT LOG</div>
       {s.events.slice(0, 10).map((e, i) => (
         <div key={i} style={{ fontSize: 11, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
@@ -106,7 +107,7 @@ function EventLog({ s }: { s: HudSnapshot }) {
 function AiPanel({ s }: { s: HudSnapshot }) {
   const a = s.ai;
   return (
-    <div style={{ ...card, pointerEvents: "none", width: 272 }}>
+    <div style={{ ...card, pointerEvents: "none" }}>
       <div style={{ font: "800 15px Inter, sans-serif", letterSpacing: ".08em", color: s.mode === "AUTOPILOT" ? C.cyan : C.text }}>{s.mode}</div>
       <div><span style={k}>AI link</span> {a.link}{a.detail ? ` · ${a.detail}` : ""}</div>
       <div><span style={k}>Perception</span> {a.fps} FPS · infer {a.inferMs ?? "-"} ms · age {a.ageMs ?? "-"} ms · RTT {a.rttMs.toFixed(0)} ms</div>
@@ -126,10 +127,8 @@ function Hud() {
   if (!s) return null;
   return (
     <>
-      <div style={{ position: "fixed", left: 12, top: 12, width: 232, display: "flex", flexDirection: "column", gap: 6, pointerEvents: "none" }}>
-        <Vehicle s={s} /><Controls s={s} /><EventLog s={s} />
-      </div>
-      <div style={{ position: "fixed", right: 12, top: 292 }}><AiPanel s={s} /></div>
+      {createPortal(<><Vehicle s={s} /><Controls s={s} /><EventLog s={s} /></>, document.getElementById("hudleft")!)}
+      {createPortal(<AiPanel s={s} />, document.getElementById("hudright")!)}
     </>
   );
 }

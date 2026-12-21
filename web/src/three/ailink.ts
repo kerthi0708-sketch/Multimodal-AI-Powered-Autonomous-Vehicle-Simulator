@@ -22,6 +22,7 @@ export interface AIReply {
   signal: { active: boolean; state: string | null; frame_state?: string; decision: string; reason?: string; distance_m?: number; heads?: { bbox: number[]; state: string }[] } | null;
   lane: Record<string, unknown> | null; path: number[][]; set_kmh: number; model: string;
   turn?: { state: string; direction: string | null; reason: string; yielding: boolean; junction: number[] | null };
+  nav?: import("./nav/nav").BackendNav | null;
   controlled_stop?: boolean; recording?: { active: boolean; id?: string; elapsed_s?: number };
   perception: { fps: number; inference_ms: number | null; end_to_end_ms: number | null; device: string | null } | null;
   timing_ms: Record<string, number>;

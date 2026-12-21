@@ -1,0 +1,52 @@
+/* Uses the HUD's own look: dark translucent cards, Inter, cyan for active. */
+.pe-lock, .pe-panel { font: 13px/1.45 Inter, system-ui, sans-serif; color: #e8ecf1; }
+.pe-lock { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5, 7, 10, .62); z-index: 20; }
+.pe-card { width: min(400px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; padding: 18px 20px 14px; border-radius: 12px; background: rgba(13, 16, 20, .95); }
+.pe-card header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.pe-card h1 { margin: 0; font-size: 20px; font-weight: 700; }
+.pe-card header span, .pe-card dt, .pe-card footer, .pe-drivers p { color: #8fa1b3; }
+.pe-cam { position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: #050709; }
+.pe-mirror { position: absolute; inset: 0; transform: scaleX(-1); }
+.pe-mirror video { width: 100%; height: 100%; object-fit: fill; display: block; }
+.pe-box { position: absolute; border: 2px solid #8fa1b3; border-radius: 6px; transition: all .12s linear; }
+.pe-box.good { border-color: #30d158; } .pe-box.bad { border-color: #ff5a4f; } .pe-box.warn { border-color: #f5a623; }
+.pe-camoff { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; }
+.pe-camoff span { color: #8fa1b3; } .pe-camoff button { margin-top: 8px; }
+.pe-status { margin: 12px 0 8px; font-size: 15px; font-weight: 600; text-align: center; min-height: 22px; }
+.good { color: #30d158; } .bad { color: #ff7a70; } .warn { color: #f5a623; }
+.pe-steps { display: flex; gap: 6px; margin-bottom: 12px; } .pe-steps i { flex: 1; height: 4px; border-radius: 2px; background: #2a323b; } .pe-steps i.on { background: #30d158; }
+.pe-card dl { display: grid; grid-template-columns: 90px 1fr; gap: 2px 8px; margin: 0 0 12px; } .pe-card dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pe-card footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; overflow-wrap: anywhere; }
+.pe-lock button, .pe-panel button { font: 600 12px Inter, system-ui, sans-serif; color: #e8ecf1; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); border-radius: 6px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.pe-lock button:hover, .pe-panel button:hover { background: rgba(255, 255, 255, .16); }
+.pe-lock button:focus-visible, .pe-panel button:focus-visible { outline: 2px solid #3dd6f5; outline-offset: 1px; }
+.pe-lock button.main, .pe-panel button.main { background: #3dd6f5; border-color: #3dd6f5; color: #06222a; } .pe-lock button:disabled, .pe-panel button:disabled { opacity: .45; cursor: default; }
+.pe-drivers p { margin: 0 0 8px; } .pe-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; max-height: 240px; overflow: auto; margin-bottom: 10px; }
+.pe-list label { display: flex; align-items: center; gap: 7px; padding: 3px 0; cursor: pointer; overflow-wrap: anywhere; } .pe-list input { accent-color: #3dd6f5; }
+.pe-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.pe-panel { position: fixed; right: 12px; bottom: 12px; width: 272px; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; background: rgba(10, 12, 15, .74); z-index: 10; }
+.pe-who { display: flex; justify-content: space-between; gap: 8px; } .pe-who b { font-size: 14px; overflow-wrap: anywhere; }
+.pe-car { display: flex; gap: 14px; margin: 2px 0 8px; color: #8fa1b3; } .pe-car b:not(.good, .bad) { color: #e8ecf1; }
+.pe-hint { margin: -2px 0 8px; color: #3dd6f5; }
+.pe-panel { width: 300px; }
+.pe-sec { margin: 8px 0; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.pe-pip { position: relative; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: #050709; margin-bottom: 6px; }
+.pe-pip canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pe-pipnote { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 8px; background: rgba(5, 7, 10, .7); color: #c9d3dd; font-size: 12px; }
+.pe-line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.pe-k { color: #8fa1b3; } .pe-dim { color: #8fa1b3; }
+.pe-meter { height: 4px; margin: 6px 0 2px; border-radius: 2px; background: #2a323b; overflow: hidden; } .pe-meter i { display: block; height: 100%; background: #3dd6f5; transition: width .1s linear; }
+.pe-sec button { margin-top: 6px; }
+.pe-cmd { margin: 8px 0; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .08); } .pe-msg { font-size: 12px; overflow-wrap: anywhere; }
+.pe-models { display: flex; gap: 12px; margin: 6px 0 8px; font-size: 12px; color: #8fa1b3; } .pe-models i { font-style: normal; margin-right: 4px; }
+.pe-alert { margin: 0 0 6px; padding: 5px 8px; border-radius: 6px; background: rgba(255, 90, 79, .18); color: #ff9d95; font-weight: 600; }
+.pe-line .pe-meter { flex: 1; } .pe-panel button.pe-small { padding: 2px 8px; font-size: 11px; margin-top: 4px; }
+.pe-hands { display: grid; grid-template-columns: 128px 1fr; gap: 10px; align-items: start; }
+.pe-hands .pe-pip { margin: 0; }
+.pe-row .pe-models { margin: 0 auto 0 0; align-self: center; }
+.pe-panel { background: rgba(10, 12, 15, .94); }
+
+/* docked in the left column (three.html #leftcol) under the vehicle panels */
+.pe-panel { position: relative; right: auto; bottom: auto; width: 100%; max-height: 100%; overflow-y: auto; pointer-events: auto; scrollbar-width: thin; }
+.pe-hands { grid-template-columns: 44% 1fr; }
+.pe-warn { margin: 4px 0 0; font-size: 11px; color: #ffc46b; }

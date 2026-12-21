@@ -21,7 +21,7 @@ import numpy as np
 
 from avsim.fusion.camera_model import CameraModel
 from avsim.fusion.lidar import cluster_points, lidar_points
-from avsim.fusion.path import point_to_path
+from avsim.fusion.path import point_to_path, points_lateral
 from avsim.fusion.tracking import TrackBank
 from avsim.perception.class_map import TRAFFIC_CONTROL, UNCLASSIFIED, VEHICLE, VRU
 from avsim.sim.lanes import LaneGeometry, ego_to_world
@@ -45,6 +45,12 @@ class FusionConfig:
     cut_in_horizon_s: float = 1.0
     min_track_hits_for_velocity: int = 5
     max_extra_closing_mps: float = 3.0   # in-path objects ahead cannot close faster than ego speed + this
+    # Optional: a LiDAR-measured object is IN_PATH only if a measured point of it lies inside the strip the car
+    # sweeps (ego_half_width + corridor_margin). The points are the vehicle's surface, so adding HALF_WIDTH to them
+    # counts its width twice and puts a bus that stays in the next lane into the path. Cut-ins are judged by the
+    # motion of that edge too: the mean measured point moves sideways when the view changes from a vehicle's rear
+    # to its side, although the vehicle keeps its lane. False = original rules.
+    measured_edge: bool = False
     track_alpha: float = 0.5
     track_beta: float = 0.15
 
@@ -61,9 +67,11 @@ class SceneFusion:
     def __init__(self, cfg: FusionConfig | None = None):
         self.cfg = cfg or FusionConfig()
         self.tracks = TrackBank(alpha=self.cfg.track_alpha, beta=self.cfg.track_beta)
+        self.edges: dict[str, tuple[float, float, float, int]] = {}    # key -> (t, edge, rate, hits)
 
     def reset(self) -> None:
         self.tracks.reset()
+        self.edges.clear()
 
     # ------------------------------------------------------------------ main
     def update(self, detections: list[dict], lidar_cloud, cam: CameraModel, lane: LaneGeometry,
@@ -135,7 +143,7 @@ class SceneFusion:
                 source = "camera_no_range"
             key = f"C{d['track_id']}" if d.get("track_id") is not None else None
             o = self._make(d.get("category", UNCLASSIFIED), source, pos, key, d, lane,
-                           ego_vel_world, path_ego, t, used_keys)
+                           ego_vel_world, path_ego, t, used_keys, surface=sel_pts if di in assignment else None)
             if di in assignment:
                 o["extent_m"] = _extent(sel_pts)
             objects.append(o)
@@ -150,11 +158,12 @@ class SceneFusion:
             world = ego_to_world(pos[None], lane.pos, heading)[0]
             key = self.tracks.match_lidar(world, t, used_keys)
             o = self._make(UNCLASSIFIED, "lidar", pos, key, None, lane, ego_vel_world, path_ego, t,
-                           used_keys, n_points=len(cl.ranges))
+                           used_keys, n_points=len(cl.ranges), surface=cl.pts)
             o["extent_m"] = _extent(cl.pts)
             objects.append(o)
 
         self.tracks.prune(t)
+        self.edges = {k: e for k, e in self.edges.items() if k in self.tracks.tracks and t - e[0] <= 1.0}
         ranked = [o for o in objects if o["zone"] == IN_PATH and o["x"] is not None and o["x"] > 0]
         lead = min(ranked, key=lambda o: o["path_s"]) if ranked else None
         return {
@@ -166,7 +175,7 @@ class SceneFusion:
 
     # ------------------------------------------------------------------ helpers
     def _make(self, category, source, pos, key, det, lane: LaneGeometry, ego_vel_world, path_ego, t,
-              used_keys: set, n_points: int | None = None) -> dict:
+              used_keys: set, n_points: int | None = None, surface: np.ndarray | None = None) -> dict:
         c = self.cfg
         obj = {
             "id": key or f"D{id(det) % 100000}", "source": source, "category": category,
@@ -210,7 +219,16 @@ class SceneFusion:
         s, lat = point_to_path(path_ego, (x, y))
         obj["path_s"], obj["path_lateral"] = round(s, 2), round(lat, 2)
         corridor = c.ego_half_width + c.corridor_margin + HALF_WIDTH.get(category, 0.5)
-        if s > 0 and abs(lat) <= corridor and x > 0:
+        inside, edge = abs(lat) <= corridor, None
+        if c.measured_edge and surface is not None:
+            ahead = surface[surface[:, 0] > 0]
+            e = points_lateral(path_ego, ahead) if len(ahead) else np.array([lat])
+            # nearest edge to the path centre; 0 if the object reaches across it
+            edge = 0.0 if e.min() < 0 < e.max() else float(np.abs(e).min())
+            inside = edge <= c.ego_half_width + c.corridor_margin
+            if key is not None:
+                toward_edge, edge_hits = self._edge_motion(key, edge, t)
+        if s > 0 and inside and x > 0:
             obj["zone"] = IN_PATH
         if obj["zone"] == IN_PATH and obj["closing_mps"] is not None:
             ego_speed = float(np.hypot(*ego_vel_world))
@@ -220,8 +238,25 @@ class SceneFusion:
             obj["ttc_s"] = round(rng / obj["closing_mps"], 2) if obj["closing_mps"] > c.ttc_min_closing_mps else None
         if obj["zone"] in (ADJ_L, ADJ_R) and obj["rel_vy"] is not None and key is not None \
                 and hits >= c.cut_in_min_hits and (obj["speed_mps"] or 0) >= c.cut_in_min_speed_mps:
-            toward = float(-np.sign(obj["path_lateral"]) * obj["rel_vy"])
-            predicted = abs(obj["path_lateral"]) - toward * c.cut_in_horizon_s
-            obj["cut_in"] = bool(toward > c.cut_in_lat_speed_mps and abs(obj["path_lateral"]) < 4.5
-                                 and predicted < corridor + 0.5 and x > 0)
+            if edge is not None:
+                toward, start, limit = toward_edge, edge, c.ego_half_width + c.corridor_margin
+                ok = edge_hits >= c.cut_in_min_hits
+            else:
+                toward = float(-np.sign(obj["path_lateral"]) * obj["rel_vy"])
+                start, limit, ok = abs(obj["path_lateral"]), corridor + 0.5, True
+            predicted = start - toward * c.cut_in_horizon_s
+            obj["cut_in"] = bool(ok and toward > c.cut_in_lat_speed_mps and abs(obj["path_lateral"]) < 4.5
+                                 and predicted < limit and x > 0)
         return obj
+
+    def _edge_motion(self, key: str, edge: float, t: float) -> tuple[float, int]:
+        """Smoothed speed (m/s) of an object's nearest edge towards the path centre, and the samples behind it."""
+        last = self.edges.get(key)
+        if last is None or abs(edge - last[1]) > 1.0:                  # new object, or another part of the scene
+            self.edges[key] = (t, edge, 0.0, 1)
+            return 0.0, 1
+        t0, e0, rate, hits = last
+        dt = max(t - t0, 1e-3)
+        r = edge - (e0 + rate * dt)
+        self.edges[key] = (t, e0 + rate * dt + self.cfg.track_alpha * r, rate + self.cfg.track_beta / dt * r, hits + 1)
+        return -self.edges[key][2], hits + 1

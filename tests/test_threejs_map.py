@@ -73,7 +73,8 @@ def test_rider_is_not_a_pedestrian_and_non_road_classes_dropped():
 def test_packet_schema_has_no_road_user_fields():
     # only ego sensors/pose, driver inputs, commands and cockpit state: never other road users or signal states
     assert PACKET_KEYS == {"seq", "t", "pose", "lidar", "mode", "driver", "set_kmh", "cmd", "vehicle"}
-    assert CMD_KEYS == {"turn", "stop"}
+    # "route" is the driver's navigation request (map legs: segment, lane, end s, exit): map data, not road users or signals
+    assert CMD_KEYS == {"turn", "stop", "route"}
     assert VEHICLE_KEYS == {"ignition", "headlights", "camera", "indicator", "horn", "recording", "gear"}
 
 

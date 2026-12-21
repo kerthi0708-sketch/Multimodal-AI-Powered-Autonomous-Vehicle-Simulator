@@ -26,3 +26,9 @@ reports/threejs_stage45/*.png
 !reports/threejs_stage45/curve_traffic_40s.png
 !reports/threejs_stage45/manual_aeb_09s.png
 reports/threejs_stage45/summary.json
+# PetalEdge runtime environment; who may drive this machine's car (personal data)
+.venv-petaledge/
+config/petaledge.local.json
+
+# MediaPipe files copied from PetalEdge by scripts/petaledge_assets.py
+web/public/mediapipe/

@@ -346,6 +346,8 @@ class RecoveryPlanner:
             self._set_plan([(step_best[1], step_best[2])], None,
                            f"manoeuvring ({'reverse' if step_best[1] < 0 else 'forward'} step {self.k_steps})")
             return
+        if self._back_into_junction(x, y, h, goals, pts, objects, v, prev_lane, now):
+            return
         self._fail("no safe recovery path (blocked by obstacles or kerbs)", now)
 
     def _set_plan(self, segments, lane, why):
@@ -354,6 +356,57 @@ class RecoveryPlanner:
 
     def _fail(self, why, now):
         self.state, self.reason, self.plan, self.t_wait = "failed", why, [], now
+
+    junction_plan = None                      # the current plan, if it backs into a junction
+
+    def _back_into_junction(self, x, y, h, goals, pts, objects, v, prev_lane, now) -> bool:
+        """Last resort, e.g. nose to nose with queued traffic just past a junction: the only free road is the
+        junction behind. Back into it by the shortest distance that allows a merge, if the LiDAR shows the way
+        clear and no tracked vehicle is predicted to cross the whole manoeuvre (checked again every tick)."""
+        for length in (3.0, 4.5, 6.0, 8.0, 10.0):
+            best = None
+            for frac in (0.0, -0.6, 0.6, -1.0, 1.0):
+                arc = arc_poses(x, y, h, -1, frac * self.kmax * 0.9, length)
+                m = np.minimum(0.3, 0.08 + 0.25 * _arclen(arc))
+                if not self._road_ok(arc) or footprint_hits(arc, pts, m, L_CAR / 2 - 0.3, L_CAR / 2).any():
+                    continue
+                mm = self._merge(*arc[-1], goals, pts, prev_lane, budget=12)
+                if mm is not None and (best is None or mm[0] < best[1][0]):
+                    best = (arc, mm)
+            if best is None:
+                continue
+            arc, mm = best
+            who = self._crossing(np.vstack([arc, mm[1]]), objects, (x, y), h, v)
+            if who:
+                self.state, self.reason, self.plan, self.t_wait = "waiting", f"waiting for {who} to pass", [], now
+                return True
+            self._set_plan([(-1, arc), (1, mm[1])], mm[2], "reversing into the junction to make room")
+            self.junction_plan, self.junction_start = self.plan, (x, y, h)
+            return True
+        return False
+
+    def _crossing(self, poses, objects, ego_xy, ego_h, ego_v, speed: float = V_REV, tail: float = 2.0):
+        """A moving vehicle whose predicted body comes within 1 m of the car body while it follows `poses`, with
+        1 s of timing error either way. Tracks are points on the vehicle's near side, so its body is taken as the
+        line from 2 m ahead of that point to 5 m behind it along its motion."""
+        ts = np.arange(0.0, float(_arclen(poses)[-1]) / speed + tail, 0.25)
+        q = poses[np.minimum(np.searchsorted(_arclen(poses), speed * ts), len(poses) - 1)]
+        cq, sq, c, s = np.cos(q[:, 2])[:, None], np.sin(q[:, 2])[:, None], math.cos(ego_h), math.sin(ego_h)
+        for o in objects or []:
+            if o.get("x") is None or o.get("rel_vx") is None or o.get("unconfirmed"):
+                continue
+            vx, vy = o["rel_vx"] + ego_v, o["rel_vy"]
+            sp = math.hypot(vx, vy)
+            if sp < 0.6:
+                continue
+            g = np.array([c * vx - s * vy, s * vx + c * vy])
+            p = np.array([ego_xy[0] + c * o["x"] - s * o["y"], ego_xy[1] + s * o["x"] + c * o["y"]])
+            along = np.concatenate([np.arange(-5.0, 2.1, 0.5) + sp * e for e in (-1.0, 0.0, 1.0)])
+            d = p[None, None] + g[None, None] * (ts[:, None, None] + along[None, :, None] / sp) - q[:, None, :2]
+            lx, ly = d[..., 0] * cq + d[..., 1] * sq, -d[..., 0] * sq + d[..., 1] * cq
+            if ((np.abs(lx) < L_CAR / 2 + 1.0) & (np.abs(ly) < W_CAR / 2 + 1.0)).any():
+                return o.get("class") or "moving vehicle"
+        return None
 
     # ------------------------------------------------------------------ control
     def step(self, now: float, x: float, y: float, h: float, v: float, gear: str, lidar: np.ndarray,
@@ -394,6 +447,12 @@ class RecoveryPlanner:
         d = np.hypot(poses[lo:, 0] - x, poses[lo:, 1] - y)
         self.progress = lo + int(np.argmin(d[: max(int(4.0 / 0.25), 2)]))
         remaining = (len(poses) - 1 - self.progress) * 0.25
+        if self.plan is self.junction_plan and direction < 0:              # crossing traffic while backing up
+            who = self._crossing(poses[self.progress:], objects, (x, y), h, v, max(abs(v), 0.5))
+            if who:                                                        # drive forward again, out of its way
+                back = np.vstack([poses[: self.progress + 1][::-1], self.junction_start])
+                self._set_plan([(1, back)], None, f"clearing the junction for {who}")
+                return {**hold, "throttleBrake": -1.0}, self.status()
         # per-tick safety: LiDAR inside the next metres of the swept path, plus moving objects about to cut in
         speed = abs(v)
         look = max(1.2, speed * 0.4 + speed * speed / 4.0 + 0.9)      # 0.4 s link / perception latency

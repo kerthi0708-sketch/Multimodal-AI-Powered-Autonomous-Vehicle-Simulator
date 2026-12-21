@@ -10,9 +10,21 @@
       #overlay { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
       #hud { position: fixed; bottom: 10px; left: 12px; color: #c9d2dc; font: 11px/1.45 Consolas, monospace; background: rgba(10,12,15,.55);
         padding: 6px 9px; border-radius: 8px; white-space: pre; pointer-events: none; }
-      #ai { position: fixed; right: 12px; top: 12px; width: 480px; height: 270px; border: 1px solid rgba(61,214,245,.6); border-radius: 8px; background: #000; }
-      #ailabel { position: fixed; right: 20px; top: 258px; color: #3dd6f5; font: 600 10px Inter, sans-serif; letter-spacing: .1em; text-shadow: 0 1px 2px #000; }
-      #radar { position: fixed; right: 292px; top: 292px; width: 200px; height: 200px; border-radius: 8px; background: rgba(10,12,15,.62); }
+      /* side columns: sizes follow the window so panels never overlap (left: vehicle + driver, right: AI + navigation) */
+      :root { --g: 12px; --lw: clamp(224px, 17vw, 292px); --rw: clamp(300px, 26vw, 480px); }
+      #leftcol, #rightcol { position: fixed; top: var(--g); bottom: var(--g); display: flex; flex-direction: column; gap: 6px; pointer-events: none; z-index: 10; }
+      #leftcol { left: var(--g); width: var(--lw); }
+      #rightcol { right: var(--g); width: var(--rw); gap: 8px; }
+      #hudleft { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1 1 auto; }
+      #petaledge { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+      #aibox { position: relative; width: 100%; aspect-ratio: 16 / 9; flex: none; }
+      #ai { display: block; width: 100%; height: 100%; box-sizing: border-box; border: 1px solid rgba(61,214,245,.6); border-radius: 8px; background: #000; }
+      #ailabel { position: absolute; right: 8px; bottom: 6px; color: #3dd6f5; font: 600 10px Inter, sans-serif; letter-spacing: .1em; text-shadow: 0 1px 2px #000; }
+      #airow { display: flex; gap: 8px; align-items: flex-start; min-height: 0; flex: 0 1 auto; }
+      #radar { flex: none; width: 40%; max-width: 200px; aspect-ratio: 1; height: auto; border-radius: 8px; background: rgba(10,12,15,.62); }
+      #hudright { flex: 1 1 auto; min-width: 0; }
+      #navslot { margin-top: auto; min-height: 0; }
+      @media (max-height: 640px) { #radar { width: 30%; } }
       #panel { position: fixed; right: 12px; top: 292px; width: 272px; color: #e8ecf1; font: 12px/1.5 Inter, system-ui, sans-serif; background: rgba(10,12,15,.72);
         padding: 10px 12px; border-radius: 8px; pointer-events: none; }
       #panel .mode { font: 800 15px Inter, sans-serif; letter-spacing: .08em; }
@@ -28,11 +40,15 @@
   <body>
     <canvas id="overlay"></canvas>
     <div id="hud"></div>
-    <canvas id="ai" width="960" height="540"></canvas><div id="ailabel">AI CAMERA · FRAME SENT TO YOLO</div>
-    <canvas id="radar" width="200" height="200"></canvas>
+    <div id="leftcol"><div id="hudleft"></div><div id="petaledge"></div></div>
+    <div id="rightcol">
+      <div id="aibox"><canvas id="ai" width="960" height="540"></canvas><div id="ailabel">AI CAMERA · FRAME SENT TO YOLO</div></div>
+      <div id="airow"><canvas id="radar" width="200" height="200"></canvas><div id="hudright"></div></div>
+      <div id="navslot"></div>
+    </div>
     <div id="hudroot"></div>
     <div id="banner"></div><div id="toast"></div>
     <div id="msg"></div>
-    <script type="module" src="/src/three/main.ts"></script>
+    <script type="module" src="/src/petaledge/main.ts"></script>
   </body>
 </html>

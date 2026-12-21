@@ -67,7 +67,7 @@ def main():
         time.sleep(2)
 
         code, cmds = http("/commands")
-        check("GET /commands lists the interface", code == 200 and len(cmds) == 15, f"{len(cmds)} commands")
+        check("GET /commands lists the interface", code == 200 and len(cmds) == 16, f"{len(cmds)} commands")
         cmd("status")
         cmd("ignition", on=False)
         cmd("autopilot", expect_ok=False)                    # refused: ignition off

@@ -26,6 +26,7 @@ from fastapi.staticfiles import StaticFiles
 
 from avsim.config.scenarios import PRESETS, build_session
 from avsim.paths import RECORDINGS_DIR, WEB_DIST_DIR
+from avsim.petaledge import api as petaledge
 from avsim.recording.recorder import Recorder, list_recordings
 from avsim.server.session import SessionManager
 from avsim.server.threejs_bridge import VEHICLE_COMMANDS, ThreeJsAISession, _json_safe
@@ -140,9 +141,11 @@ async def lifespan(app: FastAPI):
     hub._task.cancel()
     await asyncio.get_running_loop().run_in_executor(None, hub.stop_recording)
     await asyncio.get_running_loop().run_in_executor(None, hub.manager.stop)
+    await asyncio.get_running_loop().run_in_executor(None, petaledge.shutdown)
 
 
 app = FastAPI(title="AV Sim", lifespan=lifespan)
+app.include_router(petaledge.router)
 
 
 @app.get("/api/health")
@@ -253,6 +256,8 @@ async def three_command(body: dict):
     name = body.get("command")
     if name not in VEHICLE_COMMANDS:
         raise HTTPException(400, f"unknown command {name!r}; see GET /api/three/commands")
+    if petaledge.refuses(name, body.get("args")):
+        raise HTTPException(403, "vehicle locked: driver authentication required")
     THREE["next_id"] += 1
     cid = THREE["next_id"]
     fut = asyncio.get_running_loop().create_future()
@@ -335,7 +340,7 @@ async def ws_three(ws: WebSocket):
                 n = struct.unpack_from("<I", data, 0)[0]
                 meta = json.loads(data[4:4 + n])
                 try:
-                    reply = await loop.run_in_executor(three_pool, sess.step, meta, data[4 + n:])
+                    reply = petaledge.guard_reply(meta, await loop.run_in_executor(three_pool, sess.step, meta, data[4 + n:]))
                 except Exception as e:          # report, keep the link (the browser treats it as stale perception)
                     reply = {"type": "error", "seq": meta.get("seq"), "text": f"{type(e).__name__}: {e}"}
                 await send(json.dumps(_json_safe(reply), separators=(",", ":")))
@@ -379,6 +384,8 @@ async def ws_three(ws: WebSocket):
 
 if WEB_DIST_DIR.exists():
     app.mount("/assets", StaticFiles(directory=WEB_DIST_DIR / "assets"), name="assets")
+    if (WEB_DIST_DIR / "mediapipe").exists():         # PetalEdge hand tracking (scripts/petaledge_assets.py)
+        app.mount("/mediapipe", StaticFiles(directory=WEB_DIST_DIR / "mediapipe"), name="mediapipe")
 
     @app.get("/")
     def index():

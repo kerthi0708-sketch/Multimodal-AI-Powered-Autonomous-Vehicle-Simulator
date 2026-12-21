@@ -27,12 +27,13 @@ from avsim.control.baseline import BaselineController
 from avsim.control.decision import DecisionEngine, DecisionParams
 from avsim.control.signal_planner import SignalPlanner
 from avsim.control.turn_planner import TurnPlanner
+from avsim.control.route_follower import RouteFollower
 from avsim.control.recovery import RecoveryPlanner
 from avsim.control.supervisor import SafetySupervisor
 from avsim.fusion.camera_model import CameraModel
 from avsim.fusion.path import kinematic_rollout, planned_lane_path
 from avsim.fusion.lidar import lidar_points
-from avsim.fusion.scene import IN_PATH, OTHER, SceneFusion
+from avsim.fusion.scene import IN_PATH, OTHER, FusionConfig, SceneFusion
 from avsim.paths import MODEL_PATH, RECORDINGS_DIR
 from avsim.recording.recorder import Recorder
 from avsim.sim.lanes import world_to_ego
@@ -42,7 +43,8 @@ from avsim.sim.threejs_map import EgoAgent, Navigation, ThreeMap
 
 MODELS = {"coco": MODEL_PATH.parent / "yolo26s_coco.pt", "best": MODEL_PATH}
 PACKET_KEYS = {"seq", "t", "pose", "lidar", "mode", "driver", "set_kmh", "cmd", "vehicle"}
-CMD_KEYS = {"turn", "stop"}                     # autopilot requests: junction turn ("left"/"right"/None), controlled stop
+CMD_KEYS = {"turn", "stop", "route"}            # autopilot requests: junction turn ("left"/"right"/None), controlled stop,
+                                                # navigation route (v2 map: {id, legs})
 VEHICLE_KEYS = {"ignition", "headlights", "camera", "indicator", "horn", "recording", "gear"}   # cockpit state; gear P/R/N/D
 POSE_KEYS = {"x", "z", "h", "v", "steer"}
 DRIVER_KEYS = {"throttle", "brake", "steer", "steer_cmd", "tb_cmd", "indicator_left", "indicator_right"}
@@ -57,18 +59,21 @@ VEHICLE_COMMANDS = {
     "ignition": {"args": {"on": "bool (optional, toggles)"}, "doc": "Engine on/off. Off: autopilot disengages, no drive torque, parking brake"},
     "autopilot": {"args": {}, "doc": "Engage AUTOPILOT (needs ignition, a fresh AI result and a recognised lane)"},
     "manual": {"args": {}, "doc": "Disengage to MANUAL (driver in control)"},
-    "stop": {"args": {}, "doc": "Controlled stop: comfortable stop in lane, then hold (autopilot plans it; in manual a 2 m/s^2 assisted stop)"},
+    "stop": {"args": {"mode": "emergency (optional)"}, "doc": "Controlled stop: comfortable stop in lane, then hold (autopilot plans it; in manual a 2 m/s^2 assisted stop). mode=emergency: full braking, held until resume or autopilot activation"},
     "resume": {"args": {}, "doc": "Release a controlled stop / hold"},
     "set_speed": {"args": {"kmh": "number 10..50"}, "doc": "ACC set speed"},
     "turn_left": {"args": {}, "doc": "Autopilot: turn left at the next reachable junction (indicator on). Manual: indicator only"},
     "turn_right": {"args": {}, "doc": "Autopilot: turn right at the next reachable junction, yielding to oncoming traffic"},
     "cancel_turn": {"args": {}, "doc": "Cancel a pending turn (before the junction)"},
     "horn": {"args": {"duration_s": "number (optional, default 0.6)"}, "doc": "Sound the horn"},
-    "headlights": {"args": {"on": "bool (optional, toggles)"}, "doc": "Headlights on/off"},
+    "headlights": {"args": {"on": "bool (optional, toggles)", "blink": "1..10 (optional)"}, "doc": "Headlights on/off; blink=n flashes n times, then restores the previous state"},
+    "drive": {"args": {"direction": "forward | reverse", "distance_m": "1..15 (optional, default 6)"}, "doc": "Manual mode: move slowly (5 km/h) in the selected gear (D forward, R reverse) with the AEB assist, then hold"},
     "camera": {"args": {"view": "driver | chase | next (default next)"}, "doc": "Switch the camera view"},
     "gear": {"args": {"position": "P | R | N | D"}, "doc": "Select the gear (manual mode, at standstill). R = reverse, with LiDAR rear-obstacle braking"},
     "record": {"args": {"on": "bool (optional, toggles)"}, "doc": "Start/stop the session recording (annotated AI-camera MP4 + telemetry + events)"},
     "status": {"args": {}, "doc": "Current vehicle and controller state"},
+    "navigate": {"args": {"to": "place / area name (or x, z map point + optional name)"}, "doc": "Plan a route from the car to the destination; the autopilot follows it (junction paths, signals, stop / give-way / roundabouts) and stops at the destination"},
+    "cancel_navigation": {"args": {}, "doc": "Cancel the active route / destination"},
 }
 FRONT_M = 2.12                   # ego origin -> front bumper (car length 4.24 m)
 L_CAR, W_CAR = 4.24, 1.78
@@ -147,6 +152,15 @@ def _supervisor_view(scene: dict) -> dict:
     return {**scene, "objects": objs}
 
 
+def make_decision(set_kmh: float) -> DecisionEngine:
+    return DecisionEngine(DecisionParams(set_speed_kmh=set_kmh, lead_comfort_decel_mps2=1.5, stop_lag_s=0.6,
+                                         safety_net_path_half_width_m=1.2), dt=0.05)
+
+
+def make_fusion() -> SceneFusion:
+    return SceneFusion(FusionConfig(measured_edge=True))
+
+
 class ThreeJsAISession:
     def __init__(self, hello: dict):
         self.map = ThreeMap(hello["map"])
@@ -160,14 +174,18 @@ class ThreeJsAISession:
         self.model_key = hello.get("model", "coco") if hello.get("model") in MODELS else "coco"
         self.perception = PerceptionClient(self.cam.width, self.cam.height, model_path=MODELS[self.model_key])
         self.baseline = BaselineController()
-        self.decision = DecisionEngine(DecisionParams(set_speed_kmh=float(hello.get("set_kmh", 40)),
-                                                     lead_comfort_decel_mps2=1.5, stop_lag_s=0.6,
-                                                     safety_net_path_half_width_m=1.2), dt=0.05)
-        self.fusion = SceneFusion()
+        self.decision = make_decision(float(hello.get("set_kmh", 40)))
+        self.fusion = make_fusion()
         self.supervisor = SafetySupervisor()
         self.signals = SignalPlanner()
         self.turn = TurnPlanner()
         self.recovery = RecoveryPlanner(self.map, self.wheelbase, math.radians(self.max_steer_deg))
+        # v2 city map: navigation routes + junction turns over the mapped junction paths and controls
+        self.nav = RouteFollower(self.map, hello["map"]) if hello["map"].get("version") == 2 else None
+        if self.nav is not None:
+            self.recovery.junctions = sorted({tuple(j["centre"]) for j in hello["map"].get("junctions", [])})
+            self.seg_speed = {d["id"]: d.get("speed_kmh") for d in hello["map"]["segments"]}
+        self.set_kmh = float(hello.get("set_kmh", 40))
         self._rec_seen = ("idle", "")
         self.prev_scene: dict | None = None
         self.ctrl_stop: float | None = None     # remaining distance of a commanded controlled stop (m)
@@ -233,6 +251,16 @@ class ThreeJsAISession:
     def recording_status(self) -> dict:
         return self.recorder.status() if self.recorder is not None and self.recorder.active else {"active": False}
 
+    def _turn_status(self) -> dict:
+        """Junction-turn status for the HUD (v2 map: the route follower's single-turn mode)."""
+        if self.nav is None:
+            return self.turn.status()
+        if self.nav.kind == "nav" or (self.nav.kind is None and self.nav.direction is None):
+            return {"state": "idle", "direction": None, "reason": "", "yielding": False, "junction": None}
+        st = self.nav.status()
+        return {"state": st["state"] if st["state"] != "following" else "approach", "direction": st["direction"],
+                "reason": st["yield_reason"] or st["reason"], "yielding": st["yielding"], "junction": None}
+
     def _overlay_lanes(self, lg) -> dict:
         lanes = []
         for b in lg.lane_boundaries(ahead=40.0, behind=0.0, step=2.0):
@@ -250,6 +278,8 @@ class ThreeJsAISession:
         self.supervisor.reset()
         self.signals.reset()
         self.turn.reset()
+        if self.nav is not None:
+            self.nav.reset()
         self.prev_scene, self.ctrl_stop = None, None
         self.frames.clear()
         self.prev_lane, self.prev_t = None, None
@@ -293,6 +323,7 @@ class ThreeJsAISession:
         dt = 0.05 if self.prev_t is None else float(np.clip(t - self.prev_t, 0.02, 0.2))
         self.prev_t = t
         if "set_kmh" in meta:
+            self.set_kmh = float(meta["set_kmh"])
             self.decision.p.set_speed_kmh = float(np.clip(meta["set_kmh"], 10, self.decision.p.speed_limit_kmh))
 
         veh = meta.get("vehicle") or {}
@@ -319,7 +350,8 @@ class ThreeJsAISession:
         if not autopilot:
             if self.recovery.state != "idle":
                 self.recovery.reset()
-        elif self.turn.route is None and (self.recovery.active or self.recovery.needed((x, -z), h, ref_lane)):
+        elif self.turn.route is None and not (self.nav is not None and self.nav.covers((x, -z), h)) and \
+                (self.recovery.active or self.recovery.needed((x, -z), h, ref_lane)):
             if not self.recovery.active:
                 self.recovery.state = "planning"
         recovering = autopilot and self.recovery.active
@@ -329,12 +361,28 @@ class ThreeJsAISession:
             cmd["turn"] = None                  # junction turns start only after the car is back in a lane
         # junction turn: request / lane-change gap on the map lane, then drive the temporary route lane
         s_lane = lane.local_coordinates((x, -z))[0]
-        self.turn.request(cmd.get("turn"), self.map, seg, lane, s_lane, v, FRONT_M, autopilot)
-        if not autopilot and self.turn.state in ("gap", "approach", "turning"):
-            self.turn.state, self.turn.reason, self.turn.route = "cancelled", "autopilot disengaged", None
-        self.turn.update_gap(self.map, seg, lane, s_lane, v, FRONT_M, self.prev_scene, (x, -z), h)
-        if self.turn.route is not None:
-            seg, lane = self.turn.route.seg, self.turn.route.lane
+        nav_stops: list = []
+        if self.nav is not None:
+            # road speed limit of the mapped road (the set speed never exceeds it)
+            lim = self.seg_speed.get(seg.id)
+            if lim:
+                self.decision.p.set_speed_kmh = float(np.clip(min(self.set_kmh, lim), 10, self.decision.p.speed_limit_kmh))
+            if not recovering:
+                self.nav.set_route(cmd.get("route"), autopilot)
+                self.nav.request_turn(cmd.get("turn"), seg, lane, (x, -z), v, FRONT_M, autopilot)
+            was = self.nav.active
+            r = None if recovering else self.nav.update(t, (x, -z), h, v, loc, self.prev_scene, FRONT_M, autopilot)
+            if r is not None:
+                seg, lane, nav_stops = r
+            elif was and not self.nav.active:
+                self.prev_lane = None           # route / turn finished: re-localise on the map next packet
+        else:
+            self.turn.request(cmd.get("turn"), self.map, seg, lane, s_lane, v, FRONT_M, autopilot)
+            if not autopilot and self.turn.state in ("gap", "approach", "turning"):
+                self.turn.state, self.turn.reason, self.turn.route = "cancelled", "autopilot disengaged", None
+            self.turn.update_gap(self.map, seg, lane, s_lane, v, FRONT_M, self.prev_scene, (x, -z), h)
+            if self.turn.route is not None:
+                seg, lane = self.turn.route.seg, self.turn.route.lane
         nav = Navigation(seg, lane)
         agent = EgoAgent(x, z, h, v, nav, self.max_steer_deg, self.wheelbase)
         lg = LaneGeometry(agent)
@@ -351,7 +399,7 @@ class ThreeJsAISession:
 
         self.prev_scene = scene
         sig = self.signals.update(t, det_frame, det_objs, self.cam, seg, lg.s, lg.pos, lg.heading, v, FRONT_M)
-        stops = [sig["stop"]] if sig["stop"] is not None else []
+        stops = ([sig["stop"]] if sig["stop"] is not None else []) + nav_stops
         if self.turn.route is not None:
             s_r, lat_r = self.turn.route.lane.local_coordinates((x, -z))
             ty = self.turn.update(s_r, lat_r, scene, lg.pos, lg.heading, FRONT_M)
@@ -420,7 +468,8 @@ class ThreeJsAISession:
                   "segment": seg.id, "lane_id": lane.id, "s": _r(lg.s)},
             path=np.round(path[::2], 2).tolist(),
             set_kmh=self.decision.p.set_speed_kmh,
-            turn=self.turn.status(), controlled_stop=self.ctrl_stop is not None,
+            turn=self._turn_status(), nav=self.nav.status() if self.nav is not None else None,
+            controlled_stop=self.ctrl_stop is not None,
             perception=self.perception.status(seq),
             timing_ms={"fusion": _r((t4 - t3) * 1000, 1), "decide": _r((t5 - t4) * 1000, 1)},
         )
@@ -431,7 +480,14 @@ class ThreeJsAISession:
             if a["code"] in codes - self._alert_codes:
                 self.add_event(t, a["level"], a["code"], a.get("text", ""))
         self._alert_codes = codes
-        ts = self.turn.status()
+        ts = self._turn_status()
+        if self.nav is not None and self.nav.kind == "nav":
+            ns = self.nav.status()
+            nk = (ns["state"], ns["reason"], ns["yield_reason"])
+            if nk != getattr(self, "_nav_seen", None):
+                self._nav_seen = nk
+                self.add_event(t, "info", "NAV_" + ns["state"].upper(), " ".join(
+                    x for x in (f"route {ns['state']}", ns["reason"], ns["yield_reason"] and f"({ns['yield_reason']})") if x))
         if (ts["state"], ts["reason"]) != getattr(self, "_turn_seen", None):
             self._turn_seen = (ts["state"], ts["reason"])
             if ts["state"] != "idle":

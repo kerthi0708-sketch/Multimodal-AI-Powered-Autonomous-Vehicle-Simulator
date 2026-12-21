@@ -5,7 +5,8 @@
 import * as THREE from "three";
 import { Sky } from "three/examples/jsm/objects/Sky.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { makeMaterials, setSeed, rnd } from "./kit";
+import { makeMaterials, setSeed, rnd, M, NIGHT_MATS } from "./kit";
+import { DayNight, VehicleGlow } from "./daynight";
 import { buildCar } from "./petalCar";
 import { buildWorld, lanes, allLanes, laneAt, lanePoint, laneLocal, laneHeading, signals, signalState, stopLines, mapJson, ROADS, onRoad, inIntersection, type Lane } from "./street";
 import { Traffic, pickType, PAINTS } from "./traffic";
@@ -17,6 +18,9 @@ import { WB } from "./petalCar";
 import { Mirrors, drawCluster, drawCentre, type DashState } from "./cockpit";
 import { Pedestrians } from "./peds";
 import { mountHud, type HudEvent } from "./hud";
+import { nav, useNav } from "./nav/nav";
+import { mountNav, mountTime } from "./nav/NavUI";
+import { PLACES } from "./city/layout";
 
 // ---------------- quality presets ----------------
 const Q = new URLSearchParams(location.search);
@@ -33,14 +37,14 @@ renderer.shadowMap.autoUpdate = false;   // shadow map rendered once per frame, 
 document.body.prepend(renderer.domElement);
 
 export const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xcfd9e2, 140, 430);
+const fog = new THREE.Fog(0xcfd9e2, 140, 430); scene.fog = fog;
 const sky = new Sky(); sky.scale.setScalar(4000); scene.add(sky);
 const sun = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 38), THREE.MathUtils.degToRad(140));
 Object.assign(sky.material.uniforms.sunPosition.value, sun);
 sky.material.uniforms.turbidity.value = 4; sky.material.uniforms.rayleigh.value = 1.1;
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
-scene.add(new THREE.HemisphereLight(0xdfe9f5, 0x5d5a52, 0.9));
+const hemi = new THREE.HemisphereLight(0xdfe9f5, 0x5d5a52, 0.9); scene.add(hemi);
 const sunLight = new THREE.DirectionalLight(0xfff2df, 2.6);
 sunLight.position.copy(sun).multiplyScalar(120); sunLight.castShadow = PRESET.shadow > 0;
 if (PRESET.shadow) {
@@ -54,11 +58,15 @@ scene.add(sunLight); scene.add(sunLight.target);
 setSeed(7); makeMaterials();
 const world = buildWorld(scene);
 for (let i = 0; i < world.signalHeads.count; i++) world.signalHeads.setColorAt(i, new THREE.Color(1, 1, 1));
+// day / night from the local clock (?time=21.5 or the time control for a fixed hour)
+export const dayNight = new DayNight({ scene, renderer, sky, sunLight, hemi, fog, lampMat: M.lamp as THREE.MeshBasicMaterial, poolMat: M.pool as THREE.MeshBasicMaterial,
+  windowMats: NIGHT_MATS.windows, signMats: NIGHT_MATS.signs, lamps: world.lamps }, QUALITY === "low" ? 2 : 4);
 const loading = document.getElementById("msg")!; loading.textContent = "Loading vehicles…"; loading.style.display = "block"; loading.style.color = "#e8ecf1";
 const fleet = await GlbFleet.load(scene, 40);
 loading.style.display = "none"; loading.style.color = "";
 setSeed(11);
 export const traffic = new Traffic(fleet, PRESET.traffic);
+const glow = new VehicleGlow(scene, PRESET.traffic);
 loading.textContent = "Loading pedestrians…"; loading.style.display = "block"; loading.style.color = "#e8ecf1";
 setSeed(13);
 export const peds = await Pedestrians.load(scene, Number(Q.get("peds") ?? PRESET.peds));
@@ -182,7 +190,7 @@ function drawRadar() {
 // then async readback -> JPEG -> sensor packet to the AI stack (one packet in flight).
 let aiBusy = false, lastAi = 0, lastPreview = 0, aiPaused = false;   // aiPaused: test hook simulating a perception / link stall
 let aiSeq = 0;
-const AI_URL = Q.get("ai") === "0" ? null : Q.get("ai") || (location.port === "8090" ? `ws://${location.host}/ws/three` : "ws://127.0.0.1:8090/ws/three");
+const AI_URL = Q.get("ai") === "0" ? null : Q.get("ai") || (location.port !== "5173" ? `ws://${location.host}/ws/three` : "ws://127.0.0.1:8090/ws/three");
 export const link = AI_URL ? new AILink(AI_URL, () => ({ map: mapJson(), model: Q.get("model") === "best" ? "best" : "coco", set_kmh: setKmh,
   camera: { width: AI_W, height: AI_H, hfov_deg: AI_HFOV, vfov_deg: AI_VFOV, height_m: 1.32, forward_m: 0.45 },
   vehicle: { max_steer_deg: (ego.maxSteer * 180) / Math.PI, wheelbase_m: WB } })) : null;
@@ -204,7 +212,7 @@ async function aiTick(now: number) {
       link.send({ seq: aiSeq, t, pose, lidar: cloud, mode, set_kmh: setKmh,
         driver: { throttle: d.thr, brake: d.brk, steer: d.st, steer_cmd: act.steer, tb_cmd: act.throttleBrake,
           indicator_left: veh.indicator === "left", indicator_right: veh.indicator === "right" },
-        cmd: { turn: apEngaged ? veh.turnReq : null, stop: apEngaged && veh.stopReq },
+        cmd: { turn: apEngaged ? veh.turnReq : null, stop: apEngaged && veh.stopReq, route: apEngaged ? nav.packetRoute() : null },
         vehicle: { ignition: veh.ignition, headlights: veh.headlights, camera: view === "fpv" ? "driver" : "chase", indicator: veh.indicator,
           horn: veh.horn, recording: veh.recording, gear: ego.gear } }, buf, camWorld, bmp);
     } else if (now - lastPreview > 200) { lastPreview = now; const bmp = await createImageBitmap(blob); aiCtx.drawImage(bmp, 0, 0, AI_W, AI_H); bmp.close(); }
@@ -226,14 +234,14 @@ function engage(): string | null {
   if (!r.can_engage) { toast("Autopilot unavailable: outside the mapped road network"); return "outside the mapped road network"; }
   if (ego.gear === "P" || ego.gear === "N") { if (Math.abs(ego.v) < 0.3) ego.shift("D"); }
   const rec = !r.lane_ok || !!r.recovery?.active;
-  apEngaged = true; apNote = ""; veh.stopReq = false; toast(rec ? "AUTOPILOT ENGAGED · returning to a lane" : "AUTOPILOT ENGAGED");
+  apEngaged = true; apNote = ""; veh.stopReq = false; veh.emergency = false; veh.creep = null; toast(rec ? "AUTOPILOT ENGAGED · returning to a lane" : "AUTOPILOT ENGAGED");
   evalEvent("engage", "driver"); logEvent("info", "AUTOPILOT", rec ? "Autopilot engaged: lane recovery" : "Autopilot engaged");
   return null;
 }
 function disengage(reason: string) {
   if (!apEngaged) return;
   apEngaged = false; drv.st = lastAction.steer; drv.thr = Math.max(lastAction.throttleBrake, 0);       // bumpless hand-back
-  if (veh.turnReq) { veh.turnReq = null; veh.indicator = null; }
+  if (veh.turnReq) { veh.turnReq = null; veh.indicator = null; nav.endDriverTurn({ x: ego.x, z: ego.z, h: ego.h, v: ego.v }, simT); }
   toast(reason === "driver" ? "Autopilot disengaged" : `Autopilot disengaged (${reason})`); evalEvent("disengage", reason);
   logEvent(reason === "driver" || reason === "command" ? "info" : "warning", "MANUAL", `Autopilot disengaged (${reason})`);
 }
@@ -241,7 +249,18 @@ function disengage(reason: string) {
 // ---------------- vehicle state + reusable command interface (keyboard, HUD buttons, window.__avsim.command,
 // POST /api/three/command relayed over the AI link). Every path goes through command(): one set of rules. ----------------
 export const veh = { ignition: true, headlights: false, indicator: null as null | "left" | "right", horn: false,
-  turnReq: null as null | "left" | "right", stopReq: false, recording: false, manualStop: false, indicatorT: 0 };
+  turnReq: null as null | "left" | "right", stopReq: false, recording: false, manualStop: false, indicatorT: 0,
+  /** stop {mode:"emergency"}: full braking, then held; released only by resume / autopilot activation (or a fresh accelerator press in manual) */
+  emergency: false,
+  /** drive {direction}: manual low-speed move in the selected gear (R or D) over a set distance, with the AEB assist */
+  creep: null as null | { dir: 1 | -1; start: number; dist: number } };
+let blinkTimer: ReturnType<typeof setTimeout> | null = null;
+let autoLights = false, lightsOverride = false;           // automatic headlights at night (a driver's choice wins until daylight)
+function setHeadlights(on: boolean) {
+  veh.headlights = on;
+  for (const b of beams) b.intensity = on ? 60 : 0;
+  car.head.color.setRGB(on ? 3 : 1.5, on ? 2.8 : 1.35, on ? 2.4 : 1.1);
+}
 const events: HudEvent[] = [];
 function logEvent(level: "info" | "warning" | "critical", code: string, text: string, sendToBackend = true) {
   events.unshift({ t: simT, level, code, text }); if (events.length > 60) events.length = 60;
@@ -261,26 +280,47 @@ export function vehicleStatus() {
   return { ignition: veh.ignition, mode: control.mode(), speed_kmh: Math.round(Math.abs(ego.v) * 36) / 10, gear: ego.gear, set_kmh: setKmh, camera: view === "fpv" ? "driver" : "chase",
     recovery: r?.recovery ?? null,
     headlights: veh.headlights, indicator: veh.indicator, turn: r?.turn ?? null, turn_request: veh.turnReq, controlled_stop: veh.stopReq,
-    recording: veh.recording, ai_link: link?.state ?? "off", alerts: (r?.alerts ?? []).map((a) => a.code) };
+    recording: veh.recording, ai_link: link?.state ?? "off", emergency_brake: veh.emergency, drive: veh.creep ? (veh.creep.dir < 0 ? "reverse" : "forward") : null, alerts: (r?.alerts ?? []).map((a) => a.code) };
 }
 type CmdResult = { ok: boolean; message: string };
+/** Set by the driver-authentication layer (src/petaledge): returns why a command is refused, or null. */
+export const commandGate: { refuse: (name: string, args: Record<string, unknown>) => string | null } = { refuse: () => null };
 export function command(name: string, args: Record<string, unknown> = {}, source = "api"): CmdResult {
   const ok = (message: string): CmdResult => { logEvent("info", `CMD_${name.toUpperCase()}`, `${message} (${source})`); return { ok: true, message }; };
   const no = (message: string): CmdResult => { toast(message); logEvent("warning", `CMD_${name.toUpperCase()}`, `Rejected: ${message} (${source})`); return { ok: false, message }; };
   const onArg = (cur: boolean) => (typeof args.on === "boolean" ? args.on : !cur);
+  const refused = commandGate.refuse(name, args);
+  if (refused) return no(refused);
   switch (name) {
     case "ignition": {
       const on = onArg(veh.ignition);
       if (!on && Math.abs(ego.v) > 1.5) return no("Ignition off refused while moving (stop first)");
-      if (!on) { disengage("ignition off"); veh.stopReq = false; ego.shift("P"); }
+      if (!on) { disengage("ignition off"); veh.stopReq = false; veh.emergency = false; veh.creep = null; ego.shift("P"); }
       veh.ignition = on; toast(on ? "Ignition ON" : "Ignition OFF"); return ok(on ? "ignition on" : "ignition off");
     }
     case "autopilot": { if (apEngaged) return ok("autopilot already engaged"); const why = engage(); return why ? no(`Autopilot unavailable: ${why}`) : ok("autopilot engaged"); }
     case "manual": { if (!apEngaged) return ok("already manual"); disengage("command"); return ok("manual mode"); }
     case "stop": {
+      veh.creep = null;
+      if (args.mode === "emergency") {
+        veh.emergency = true; veh.stopReq = true; veh.manualStop = !apEngaged; emLifted = false; toast("EMERGENCY BRAKING");
+        logEvent("critical", "EMERGENCY_BRAKE", `Emergency braking (${source})`); return ok("emergency braking, then hold");
+      }
       veh.stopReq = true; veh.manualStop = !apEngaged; toast("Controlled stop"); return ok(apEngaged ? "controlled stop planned by the autopilot" : "assisted stop (manual)");
     }
-    case "resume": { veh.stopReq = false; veh.manualStop = false; toast("Resume"); return ok("resumed"); }
+    case "resume": { veh.stopReq = false; veh.manualStop = false; veh.emergency = false; toast("Resume"); return ok("resumed"); }
+    case "drive": {
+      const dir = args.direction === "reverse" ? -1 : args.direction === "forward" ? 1 : 0;
+      if (!dir) return no("drive needs direction forward or reverse");
+      if (apEngaged) return no("The autopilot is driving (disengage first)");
+      if (!veh.ignition) return no("Ignition off");
+      if (veh.emergency) return no("Emergency brake is holding (resume first)");
+      if (ego.gear !== (dir < 0 ? "R" : "D")) return no(`Select gear ${dir < 0 ? "R" : "D"} first`);
+      if (ego.v * dir < -0.3) return no("Stop the car before changing direction");
+      const dist = Math.max(1, Math.min(15, Number(args.distance_m ?? 6) || 6));
+      veh.stopReq = false; veh.manualStop = false; veh.creep = { dir, start: odo, dist };
+      toast(`${dir < 0 ? "Reversing" : "Moving forward"} slowly (${dist.toFixed(0)} m)`); return ok(`${dir < 0 ? "reverse" : "forward"} ${dist.toFixed(1)} m at walking pace`);
+    }
     case "set_speed": {
       const k = Number(args.kmh); if (!Number.isFinite(k)) return no("set_speed needs kmh");
       setKmh = Math.max(10, Math.min(50, Math.round(k))); toast(`Set speed ${setKmh} km/h`); return ok(`set speed ${setKmh} km/h`);
@@ -289,7 +329,9 @@ export function command(name: string, args: Record<string, unknown> = {}, source
       const dir = name === "turn_left" ? "left" : "right";
       veh.indicator = dir; veh.indicatorT = simT;
       if (!apEngaged) { toast(`Indicator ${dir}`); return ok(`indicator ${dir} (manual: driver steers)`); }
-      veh.turnReq = dir; toast(`Autopilot: ${dir} turn at the next junction`); return ok(`${dir} turn requested`);
+      const over = nav.beginDriverTurn();
+      veh.turnReq = dir; toast(`Autopilot: ${dir} turn at the next junction${over ? " (route will be recalculated)" : ""}`);
+      return ok(`${dir} turn requested${over ? " (navigation reroutes after the turn)" : ""}`);
     }
     case "gear": {
       const g = String(args.position ?? args.gear ?? "").toUpperCase() as Gear;
@@ -298,17 +340,43 @@ export function command(name: string, args: Record<string, unknown> = {}, source
       if (!veh.ignition && g !== "P") return no("Ignition off");
       if (g === ego.gear) return ok(`gear ${g}`);
       if (!ego.shift(g)) return no("Stop the car before changing gear");
-      toast(`Gear ${g}`); return ok(`gear ${g}`);
+      veh.creep = null; toast(`Gear ${g}`); return ok(`gear ${g}`);
     }
-    case "cancel_turn": { veh.turnReq = null; veh.indicator = null; toast("Turn cancelled"); return ok("turn cancelled"); }
+    case "navigate": {
+      // destination by name (place / area / road) or map point {x, z}; the route is planned from the car's lane
+      let x = Number(args.x), z = Number(args.z), name = args.name != null ? String(args.name) : undefined;
+      if (!Number.isFinite(x) || !Number.isFinite(z)) {
+        const q = String(args.to ?? "").trim().toLowerCase();
+        const hit = PLACES.find((p) => p.name.toLowerCase() === q) ?? PLACES.find((p) => p.name.toLowerCase().includes(q));
+        if (!q || !hit) return no(`Unknown destination "${String(args.to ?? "")}"`);
+        x = hit.x; z = hit.z; name = hit.name;
+      }
+      const why = nav.setDestination(x, z, name, { x: ego.x, z: ego.z, h: ego.h, v: ego.v });
+      if (why) return no(`Navigation: ${why}`);
+      const st = useNav.getState(); toast(`Route to ${st.dest?.name}: ${(st.route!.length / 1000).toFixed(1)} km`);
+      return ok(`route to ${st.dest?.name}: ${Math.round(st.route!.length)} m, ${Math.round(st.route!.eta_s / 60)} min, ${st.route!.legs.length} legs`);
+    }
+    case "cancel_navigation": { const had = useNav.getState().phase !== "idle"; nav.cancel(); if (had) toast("Navigation cancelled"); return ok(had ? "navigation cancelled" : "no active navigation"); }
+    case "cancel_turn": { veh.turnReq = null; veh.indicator = null; nav.endDriverTurn({ x: ego.x, z: ego.z, h: ego.h, v: ego.v }, simT); toast("Turn cancelled"); return ok("turn cancelled"); }
     case "horn": {
       const sec = Math.min(3, Math.max(0.1, Number(args.duration_s ?? 0.6)));
       veh.horn = true; hornSound(sec); setTimeout(() => { veh.horn = false; }, sec * 1000); return ok(`horn ${sec.toFixed(1)} s`);
     }
     case "headlights": {
-      veh.headlights = onArg(veh.headlights);
-      for (const b of beams) b.intensity = veh.headlights ? 60 : 0;
-      car.head.color.setRGB(veh.headlights ? 3 : 1.5, veh.headlights ? 2.8 : 1.35, veh.headlights ? 2.4 : 1.1);
+      if (args.blink != null) {                    // blink n times, then back to the state before
+        const n = Math.round(Number(args.blink));
+        if (!(n >= 1 && n <= 10)) return no("blink must be 1 to 10");
+        if (blinkTimer) return no("Headlights are already blinking");
+        const before = veh.headlights; let k = 0;
+        const step = () => {
+          k += 1; setHeadlights(k % 2 === 1 ? !before : before);
+          if (k < 2 * n) blinkTimer = setTimeout(step, 300);
+          else { blinkTimer = null; logEvent("info", "HEADLIGHTS_BLINKED", `Headlights blinked ${n} times, back ${before ? "on" : "off"}`); }
+        };
+        step(); return ok(`headlights blink ${n} times`);
+      }
+      if (blinkTimer) { clearTimeout(blinkTimer); blinkTimer = null; }
+      setHeadlights(onArg(veh.headlights)); lightsOverride = true; autoLights = false;
       return ok(veh.headlights ? "headlights on" : "headlights off");
     }
     case "camera": {
@@ -353,6 +421,7 @@ function autoAction(dt: number): Action {
     a.throttleBrake = Math.min(a.throttleBrake, -0.6);
     if (Math.abs(ego.v) < 0.3 && ego.shift(want)) logEvent("info", "GEAR", `Gear ${want} (autopilot)`);
   }
+  if (veh.emergency) a.throttleBrake = -1;            // emergency brake: full braking, then held until resume / activation
   return a;
 }
 let replySeen: unknown = null, replyOdo = 0;
@@ -375,9 +444,22 @@ function rearBrakeLocal(): boolean {
   const back = -ego.v, clearNow = r.rear.clear_m - (odo - replyOdo);
   return clearNow < (back * back) / 10 + 0.45 + back * 0.05;
 }
-let aebHold = false;
+let aebHold = false, emLifted = false;
+const CREEP_MS = 1.4;                                  // drive command: walking pace (5 km/h)
 function manualWithAssist(dt: number): Action {
   const a = manualAction(dt);
+  const pedal = keys.KeyW || keys.ArrowUp;
+  if (veh.creep) {
+    const c = veh.creep, driver = pedal || keys.KeyS || keys.ArrowDown || keys.Space || keys.KeyA || keys.KeyD || keys.ArrowLeft || keys.ArrowRight;
+    if (driver || ego.gear !== (c.dir < 0 ? "R" : "D") || !veh.ignition || veh.emergency || veh.stopReq) veh.creep = null;
+    else if (odo - c.start >= c.dist) {
+      veh.creep = null; veh.stopReq = true; veh.manualStop = true;
+      logEvent("info", "DRIVE_DONE", `Slow ${c.dir < 0 ? "reverse" : "forward"} move done (${c.dist.toFixed(0)} m), holding`);
+    } else {
+      const v = Math.abs(ego.v);
+      a.throttleBrake = v < CREEP_MS ? Math.min(0.35, 0.12 + (CREEP_MS - v) * 0.25) : -Math.min(0.4, (v - CREEP_MS) * 0.5);
+    }
+  }
   const fresh = !!link && link.age() < 300;
   const front = !!(link?.latest?.manual_aeb && fresh && ego.gear === "D");
   const rear = (!!(link?.latest?.rear?.brake && fresh) || rearBrakeLocal()) && ego.gear === "R";   // LiDAR rear-obstacle braking while reversing
@@ -388,6 +470,13 @@ function manualWithAssist(dt: number): Action {
   else if (aebHold && a.throttleBrake <= 0) aebHold = false;
   aebAssist = req || aebHold;
   if (aebAssist) a.throttleBrake = -1;
+  if (req && veh.creep) { veh.creep = null; veh.stopReq = true; veh.manualStop = true; logEvent("warning", "DRIVE_STOPPED", "Slow move stopped: obstacle"); }
+  // emergency brake in MANUAL: full braking and hold; only a fresh accelerator press (lifted first) hands control back
+  if (veh.emergency) {
+    if (!pedal) emLifted = true;
+    else if (emLifted) { veh.emergency = false; veh.stopReq = false; veh.manualStop = false; logEvent("info", "EMERGENCY_RELEASED", "Emergency brake released by the driver"); }
+    if (veh.emergency) a.throttleBrake = -1;
+  }
   // commanded controlled stop in MANUAL: 2.25 m/s^2 assisted stop, then hold; the accelerator releases it
   if (veh.stopReq && veh.manualStop) {
     if (keys.KeyW || keys.ArrowUp) { veh.stopReq = false; veh.manualStop = false; logEvent("info", "STOP_RELEASED", "Controlled stop released by the driver"); }
@@ -414,6 +503,7 @@ function frame(now: number) {
     simT += dt;
     peds.step(dt, simT, ego, freeCam ? freeCam.t : cam.position);
     traffic.step(dt, simT, { x: ego.x, z: ego.z, h: ego.h, L: ego.L, W: ego.W, v: ego.v }, peds.peds.filter((p) => p.active));
+    nav.tick({ x: ego.x, z: ego.z, h: ego.h, v: ego.v }, dt, simT, apEngaged);
     // a traffic vehicle driving into the (possibly stationary) player's car is a collision too
     const struck = new Set<number>();
     for (const c of traffic.cars) {
@@ -455,12 +545,18 @@ function frame(now: number) {
       throttle: Math.max(0, lastAction.throttleBrake), brake: Math.max(0, -lastAction.throttleBrake), alert: crashed ? "COLLISION" : control.alert,
       alertLevel: crashed ? 2 : control.alertLevel, odoKm: 1240 + odo / 1000, steerDeg: ego.steer * 57.3, aiStatus: control.aiStatus };
     drawCluster(car.cluster.canvas, ds); car.cluster.tex.needsUpdate = true;
-    drawCentre(car.centre.canvas, ego, ds); car.centre.tex.needsUpdate = true;
+    drawCentre(car.centre.canvas, ego, ds, useNav.getState()); car.centre.tex.needsUpdate = true;
   }
+  dayNight.update(dt, ego.x, ego.z); sun.copy(dayNight.sun);
+  glow.update(traffic.cars, ego.x, ego.z, dayNight.night);
+  if (dayNight.night > 0.55 && !veh.headlights && !lightsOverride && veh.ignition) { setHeadlights(true); autoLights = true; logEvent("info", "AUTO_HEADLIGHTS", "Headlights on automatically (night)"); }
+  else if (dayNight.night < 0.3) { if (autoLights && veh.headlights) { setHeadlights(false); logEvent("info", "AUTO_HEADLIGHTS", "Headlights off automatically (daylight)"); } autoLights = false; lightsOverride = false; }
+  car.tail.color.setRGB(0.56 + 1.6 * dayNight.night, 0.06 + 0.1 * dayNight.night, 0.06 + 0.08 * dayNight.night);
   sunLight.position.set(ego.x + sun.x * 120, sun.y * 120, ego.z + sun.z * 120); sunLight.target.position.set(ego.x, 0, ego.z);
   setCam(dt);
   if (freeCam) { cam.position.copy(freeCam.p); cam.lookAt(freeCam.t); if (cam.fov !== 50) { cam.fov = 50; cam.near = 0.2; cam.updateProjectionMatrix(); } }
   traffic.sync(freeCam ? freeCam.t : cam.position);
+  world.update(cam.position.x, cam.position.z);
   if (!capturing) {
     renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, cam);
@@ -500,7 +596,7 @@ if (link) {
     const ts = r.turn;
     if (ts && veh.turnReq && ts.direction === veh.turnReq && ["done", "rejected", "cancelled"].includes(ts.state)) {
       if (ts.state !== "done") toast(`Turn ${ts.state}: ${ts.reason}`);
-      veh.turnReq = null; veh.indicator = null;
+      veh.turnReq = null; veh.indicator = null; nav.endDriverTurn({ x: ego.x, z: ego.z, h: ego.h, v: ego.v }, simT);
     }
     const tk = ts ? `${ts.state}|${ts.reason}` : "";
     if (ts && tk !== turnSeen && ts.state !== "idle") logEvent(ts.state === "rejected" ? "warning" : "info", `TURN_${ts.state.toUpperCase()}`, `${ts.direction} turn ${ts.state}${ts.reason ? ": " + ts.reason : ""}`, false);
@@ -513,6 +609,7 @@ if (link) {
     const now = new Set(r.alerts.filter((a) => a.level !== "info").map((a) => a.code));
     for (const a of r.alerts) if (a.level !== "info" && !alertSeen.has(a.code)) logEvent(a.level, a.code, a.text, false);
     alertSeen = now;
+    nav.backendReply(r.nav);
     evalReply(r);
   };
   link.onMessage = (m) => {
@@ -560,6 +657,10 @@ function updateAIState() {
   });
 }
 const hudUpdate = mountHud(document.getElementById("hudroot")!, command);
+mountNav(() => ({ x: ego.x, z: ego.z, h: ego.h, v: ego.v }), () => control.mode(), command);
+mountTime({ get: () => ({ hour: dayNight.hour, mode: dayNight.mode, night: dayNight.night }), setManual: (h) => dayNight.setManual(h), setAuto: () => dayNight.setAuto() });
+// arrival under autopilot: the route (and its destination stop) ends, so hold the car with a controlled stop
+nav.onArrive(() => { if (apEngaged) command("stop", {}, "navigation"); logEvent("info", "NAV_ARRIVED", useNav.getState().msg); });
 
 // ---------------- evaluation log (SCORING ONLY: ground truth below never reaches the AI stack) ----------------
 interface EvalRow { t: number; x: number; z: number; h: number; v: number; mode: string; steer: number; tb: number; off: number | null; laneId: string | null;
@@ -598,7 +699,7 @@ function evalTrack() {
   const l = laneAt(ego.x, ego.z, ego.h); if (!l) { prevLane = null; return; }
   const s = laneLocal(l, ego.x, ego.z).s + ego.L / 2;
   if (prevLane && prevLane.lane === l) for (const st of stopLines(l)) if (prevLane.s < st.s && s >= st.s) {
-    const gt = ["red", "yellow", "green"][signalState(st.i, st.j, l.axis, simT)];
+    const gt = ["red", "yellow", "green"][signalState(st.jn, l.axis, simT)];
     evalEvent("stop_line", `${gt} at ${(ego.v * 3.6).toFixed(1)} km/h`);
   }
   prevLane = { lane: l, s };
@@ -618,7 +719,7 @@ function evalReply(r: AIReply) {
   let sigGt: string | null = null;
   if (r.signal?.active && l) {
     const se = laneLocal(l, ego.x, ego.z).s, st = stopLines(l).filter((q) => q.s - se > -3).sort((a, b) => a.s - b.s)[0];
-    if (st) sigGt = ["red", "yellow", "green"][signalState(st.i, st.j, l.axis, simT)];
+    if (st) sigGt = ["red", "yellow", "green"][signalState(st.jn, l.axis, simT)];
   }
   const d = (r.decision ?? {}) as Record<string, number | string | null>;
   evalRows.push({ t: simT, x: ego.x, z: ego.z, h: ego.h, v: ego.v, mode: control.mode(), steer: lastAction.steer, tb: lastAction.throttleBrake, off, laneId: l?.id ?? null,
@@ -832,7 +933,7 @@ async function captureFrame(seed: number) {
     const b = boxes.get(20000 + n); if (!b) return;
     const dd = Math.hypot(ego.x - s.x, ego.z - s.z), facingCos = (Math.sin(s.ry) * (ego.x - s.x) + Math.cos(s.ry) * (ego.z - s.z)) / dd;
     gt.push({ id: 20000 + n, kind: "signal", type: "traffic_signal", box: b.slice(0, 4), pixels: b[4], dist: dd, facing: facingCos > 0, facing_cos: facingCos,
-      state: ["red", "yellow", "green"][signalState(s.i, s.j, s.axis, signalTime)] });
+      state: ["red", "yellow", "green"][signalState(s.jn, s.axis, signalTime)] });
   });
   capturing = false;
   return { jpeg, gt, meta: { seed, ego: { x: ego.x, z: ego.z, h: ego.h } } };
@@ -875,4 +976,6 @@ window.__avsim = { captureFrame, stats, resetTraffic, keys, showroom, modelCount
   ai: () => ({ state: link?.state ?? "off", info: link?.info ?? {}, error: link?.error ?? "", latest: link?.latest ?? null, autopilot: apEngaged, setKmh, sent: link?.sent ?? 0, recv: link?.recv ?? 0, dropped: link?.dropped ?? 0, rtt: med(link?.rtt ?? []) }),
   engage, disengage: () => disengage("driver"), setSpeed: (k: number) => { setKmh = k; }, aiPause: (on: boolean) => { aiPaused = on; },
   freeView: (p: number[] | null, tg?: number[]) => { freeCam = p ? { p: new THREE.Vector3(p[0], p[1], p[2]), t: new THREE.Vector3(tg![0], tg![1], tg![2]) } : null; }, setView: (v: "fpv" | "chase") => { view = v; },
+  time: (h?: number | null) => { if (h == null) dayNight.setAuto(); else dayNight.setManual(h, true); return { hour: dayNight.hour, mode: dayNight.mode }; },
+  aerial: (on: boolean) => { world.setFar(on ? 1e5 : 470); scene.fog = on ? null : fog; },
   teleport: (laneId: string, s: number) => { const l = lanes.find((x) => x.id === laneId); if (l) spawn(l, s); }, lanes: () => lanes.map((l) => l.id) };
