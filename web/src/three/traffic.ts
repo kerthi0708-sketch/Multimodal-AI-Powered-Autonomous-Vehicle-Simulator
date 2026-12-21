@@ -256,12 +256,13 @@ export class Traffic {
     const eDir = ca > 0 ? 1 : -1; if (dir && eDir !== dir) return false;
     const sc = rd.axis === 0 ? j.x : j.z, along = rd.axis === 0 ? e.x : e.z, H = rd.axis === 0 ? j.hx : j.hz;
     const dd = (sc - along) * eDir, v = Math.max(0, e.v * Math.abs(ca));
-    return dd > -H && (dd < near + H || (v > 0.5 && dd / v < horizon && dd < 70));
+    return dd > -H && (dd < near + H || (v > 0.5 && dd / v < horizon && dd < 95));
   }
   /** vehicles on the priority road approaching the junction (within ~4.5 s or 12 m) */
   private priorityTraffic(c: Car, j: Junction, cars: Car[]) {
     const prd = j.prioAxis === 0 ? j.ew : j.ns;
-    if (prd && this.egoApproaching(prd, j, 0, 4.5, 12)) return true;
+    // the player's car gets a wider margin than AI traffic: a car pulling out from a stop line needs ~5 s to clear the box
+    if (prd && this.egoApproaching(prd, j, 0, 7.0, 20)) return true;
     return cars.some((q) => {
       if (q === c || q.conn || q.lane.axis !== j.prioAxis || q.lane.rd !== (j.prioAxis === 0 ? j.ew : j.ns)) return false;
       const sc = (j.prioAxis === 0 ? j.x : j.z), along = j.prioAxis === 0 ? q.x : q.z, dd = (sc - along) * q.lane.dir;
@@ -271,7 +272,7 @@ export class Traffic {
   }
   /** oncoming vehicles that a right turn would cross */
   private oncoming(c: Car, j: Junction, cars: Car[]) {
-    if (this.egoApproaching(c.lane.rd, j, (-c.lane.dir) as 1 | -1, 5.5, 8)) return true;
+    if (this.egoApproaching(c.lane.rd, j, (-c.lane.dir) as 1 | -1, 6.5, 12)) return true;
     return cars.some((q) => {
       if (q === c || q.conn || q.lane.rd !== c.lane.rd || q.lane.dir === c.lane.dir) return false;
       const sc = c.lane.axis === 0 ? j.x : j.z, along = c.lane.axis === 0 ? q.x : q.z, dd = (sc - along) * q.lane.dir;

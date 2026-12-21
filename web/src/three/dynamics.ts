@@ -3,6 +3,7 @@
 // Kinematic bicycle + steering-rate limit + friction-limited lateral acceleration + longitudinal forces.
 import { WB } from "./petalCar";
 import { colliders, onRoad } from "./street";
+import { gearbox } from "./gearbox";
 
 export type Gear = "P" | "R" | "N" | "D";
 /** gear: requested gear (autopilot); the car only shifts at standstill (see shift()) */
@@ -34,8 +35,12 @@ export class EgoDynamics {
     // longitudinal: D drives forward, R backward (slower, lower ratio), N/P no drive (P also holds the car)
     const tb = Math.max(-1, Math.min(1, a.throttleBrake));
     const rev = this.gear === "R", driven = this.gear === "D" || rev;
-    const vmax = rev ? 3.6 : 38;                                          // reverse tops out near 13 km/h
-    const drive = tb > 0 && driven ? (rev ? -1 : 1) * tb * (rev ? 2.2 : 3.4) * Math.max(0, 1 - Math.abs(this.v) / vmax) : 0;
+    // forward: modern sports car, traction-limited 6.8 m/s^2 then power-limited (~160 W/kg): 0-100 km/h in about 4.5 s
+    // at full pedal. The autopilot's throttle law tops out at 0.5 pedal, i.e. about 3.4 m/s^2 (brisk but comfortable).
+    // Reverse is unchanged: slow, tops out near 13 km/h.
+    const sp = Math.abs(this.v);
+    const drive = tb <= 0 || !driven ? 0 : rev ? -tb * 2.2 * Math.max(0, 1 - sp / 3.6)
+      : tb * Math.min(6.8, 160 / Math.max(sp, 1)) * gearbox.cut * Math.max(0, 1 - sp / 76);
     const brake = tb < 0 ? -tb * 9.0 : this.gear === "P" ? 9.0 : 0;
     const resist = 0.12 + 0.00045 * this.v * this.v;
     let acc = drive - Math.sign(this.v) * (brake + resist);

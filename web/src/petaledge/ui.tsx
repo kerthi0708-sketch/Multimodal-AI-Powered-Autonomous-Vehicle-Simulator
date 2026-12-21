@@ -75,7 +75,7 @@ const pct = (c: number | null) => (c == null ? "" : `${Math.round(c * 100)}%`);
 const MIC: Record<string, string> = { off: "Microphone off", asking: "Allow the microphone", none: "No microphone found", denied: "Microphone blocked for this site",
   busy: "Microphone in use by another program", error: "Microphone failed" };
 const ACTION_TEXT: Record<string, string> = { autopilot_on: "Autopilot on", emergency_brake: "Emergency brake", stop: "Stop", autopilot_off: "Autopilot off, stop",
-  turn_left: "Turn left", turn_right: "Turn right", forward: "Forward", reverse: "Reverse", blink_headlights: "Blink headlights ×5" };
+  turn_left: "Turn left", turn_right: "Turn right", forward: "Gear D", reverse: "Gear R", blink_headlights: "Flash high beam ×5" };
 
 function PredLine({ p, held }: { p: Pred | null; held?: string | null }) {
   if (!p || !p.label) return <span className="pe-dim">Nothing recognized</span>;

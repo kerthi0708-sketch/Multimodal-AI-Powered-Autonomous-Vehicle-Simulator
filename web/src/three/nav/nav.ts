@@ -85,9 +85,13 @@ export const nav = {
   reroute(ego: Ego, why: string, t: number) {
     const s = S.getState();
     if (!s.dest || t - lastReroute < 2.5) return;
+    // Recalculate only once the car is settled in a lane, heading along it: never while it is crossing a junction,
+    // mid lane change or angled after a recovery. The new route starts a little ahead, so it never asks for an
+    // immediate manoeuvre; the backend then changes lanes only into a traffic-free gap.
+    const loc = locateOnGraph(ego.x, ego.z, ego.h, true);
+    if (!loc) { S.setState({ msg: `Rerouting (${why}): waiting for a clear lane position` }); return; }
     lastReroute = t;
-    const from = locateOnGraph(ego.x, ego.z, ego.h);
-    if (!from) return;
+    const from = { lane: loc.lane, s: Math.min(loc.lane.length - 0.5, loc.s + Math.max(4, Math.abs(ego.v) * 1.5)) };
     const r = planRoute(from, { x: s.dest.x, z: s.dest.z, name: s.dest.name });
     if (!r) { S.setState({ msg: "Rerouting failed" }); return; }
     hint = 0; offT = 0; missedSeen = 0;

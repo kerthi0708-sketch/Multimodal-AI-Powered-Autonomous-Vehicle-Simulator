@@ -255,7 +255,7 @@ class ThreeJsAISession:
         """Junction-turn status for the HUD (v2 map: the route follower's single-turn mode)."""
         if self.nav is None:
             return self.turn.status()
-        if self.nav.kind == "nav" or (self.nav.kind is None and self.nav.direction is None):
+        if self.nav.kind in ("nav", "cruise") or (self.nav.kind is None and self.nav.direction is None):
             return {"state": "idle", "direction": None, "reason": "", "yielding": False, "junction": None}
         st = self.nav.status()
         return {"state": st["state"] if st["state"] != "following" else "approach", "direction": st["direction"],
@@ -370,6 +370,8 @@ class ThreeJsAISession:
             if not recovering:
                 self.nav.set_route(cmd.get("route"), autopilot)
                 self.nav.request_turn(cmd.get("turn"), seg, lane, (x, -z), v, FRONT_M, autopilot)
+                if not cmd.get("route"):
+                    self.nav.cruise(seg, lane, (x, -z), v, autopilot)   # no route: junction rules still apply
             was = self.nav.active
             r = None if recovering else self.nav.update(t, (x, -z), h, v, loc, self.prev_scene, FRONT_M, autopilot)
             if r is not None:
@@ -436,6 +438,10 @@ class ThreeJsAISession:
             if self.prev_mode != "AUTOPILOT":
                 self.decision.reset(steer=float(drv.get("steer_cmd", 0.0)), throttle=float(drv.get("tb_cmd", 0.0)))
             (steer, tb), dbg = self.decision.act(agent, lg, scene, path, lidar, age, dt, stop_constraint=stop)
+            # gentle acceleration (~1 m/s^2) while a pedestrian / cyclist is near the path or a junction yield is
+            # active: the car has strong acceleration, and a person beside the road can step out at any moment
+            if tb > 0 and ("vru" in str(dbg.get("reason", "")) or (self.nav is not None and self.nav.yielding)):
+                tb = min(tb, 0.15)
             action = {"steer": steer, "throttleBrake": tb, "gear": "D"}
         else:
             manual_aeb = self.supervisor.manual_aeb_needed(scene, v * 3.6, stop_d,

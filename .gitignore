@@ -32,3 +32,4 @@ config/petaledge.local.json
 
 # MediaPipe files copied from PetalEdge by scripts/petaledge_assets.py
 web/public/mediapipe/
+certs/

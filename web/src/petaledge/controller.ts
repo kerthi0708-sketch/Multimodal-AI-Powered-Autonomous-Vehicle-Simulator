@@ -4,7 +4,8 @@
 // Which label does what comes from config/petaledge.json "mappings" (label -> action name below).
 // Priority: emergency brake, stop and autopilot-off always run at once and cancel any step sequence in progress.
 // Autopilot activation is refused while an OFF hand gesture was seen in the last second (OFF has priority).
-// Forward / reverse never shift between D and R while the car moves: they stop it first, then change gear.
+// Forward / reverse select the gear only (D / R) and never accelerate. They never shift between D and R while the car
+// moves: they stop it first (controlled stop, then held), then change gear. Happy flashes the high beam five times.
 import { command, control, ego, veh } from "../three/main";
 import { isLocked, pe, type CmdEntry } from "./store";
 
@@ -13,7 +14,7 @@ export const ACTIONS = ["autopilot_on", "emergency_brake", "stop", "autopilot_of
 export type Action = (typeof ACTIONS)[number];
 const URGENT = new Set<string>(["emergency_brake", "stop", "autopilot_off"]);
 const OPPOSITE: Record<string, string> = { turn_left: "turn_right", turn_right: "turn_left", forward: "reverse", reverse: "forward" };
-const OFF_PRIORITY_MS = 1000, CONFLICT_MS = 1500, MAX_PER_S = 2, STANDSTILL = 0.3, REVERSE_M = 6;
+const OFF_PRIORITY_MS = 1000, CONFLICT_MS = 1500, MAX_PER_S = 2, STANDSTILL = 0.3;
 
 let seq = 0;                                          // a newer action ends any step sequence still waiting
 let lastOffWindow = -1e9;
@@ -55,26 +56,17 @@ async function run(action: string, src: string, token: number): Promise<[boolean
       const r = c("autopilot"); return [r.ok, r.message];
     }
     case "turn_left": case "turn_right": { const r = c(action); return [r.ok, r.message]; }
-    case "blink_headlights": { const r = c("headlights", { blink: 5 }); return [r.ok, r.message]; }
+    case "blink_headlights": { const r = c("headlights", { flash: 5 }); return [r.ok, r.message]; }
     case "reverse": {
-      if (ap()) c("manual");
-      if (ego.v > STANDSTILL) { c("stop"); if (!(await standstill(token))) return [false, "stopped waiting for a standstill"]; }
-      if (ego.gear !== "R") { const g = c("gear", { position: "R" }); if (!g.ok) return [false, g.message]; }
-      if (veh.stopReq || veh.emergency) c("resume");
-      const r = c("drive", { direction: "reverse", distance_m: REVERSE_M }); return [r.ok, r.ok ? `gear R, ${r.message}` : r.message];
+      if (ego.gear === "R" && ego.v <= STANDSTILL) return [true, "already in R"];
+      if (ap()) c("manual");                                        // the autopilot drives forward only
+      if (ego.v > STANDSTILL || veh.creep?.dir === 1) { c("stop"); if (!(await standstill(token))) return [false, "stopped waiting for a standstill"]; }
+      const g = c("gear", { position: "R" }); return [g.ok, g.ok ? "gear R selected (press the accelerator to move)" : g.message];
     }
     case "forward": {
-      if (ap()) {
-        if (veh.stopReq || veh.emergency) { const r = c("resume"); return [r.ok, `autopilot resumes: ${r.message}`]; }
-        return [true, "already driving forward on autopilot"];
-      }
+      if (ego.gear === "D" && ego.v >= -STANDSTILL && veh.creep?.dir !== -1) return [true, ap() ? "already in D (autopilot)" : "already in D"];
       if (ego.v < -STANDSTILL || veh.creep?.dir === -1) { c("stop"); if (!(await standstill(token))) return [false, "stopped waiting for a standstill"]; }
-      if (ego.gear !== "D") { const g = c("gear", { position: "D" }); if (!g.ok) return [false, g.message]; }
-      if (veh.stopReq || veh.emergency) c("resume");
-      const a = c("autopilot");
-      if (a.ok) return [true, `gear D, ${a.message}`];
-      const d = c("drive", { direction: "forward", distance_m: REVERSE_M });      // no autopilot here: walking pace with the AEB assist
-      return [d.ok, d.ok ? `gear D, ${d.message} (${a.message})` : `${a.message}; ${d.message}`];
+      const g = c("gear", { position: "D" }); return [g.ok, g.ok ? "gear D selected (press the accelerator or engage autopilot to move)" : g.message];
     }
     default: return [false, `unknown action ${action}`];
   }

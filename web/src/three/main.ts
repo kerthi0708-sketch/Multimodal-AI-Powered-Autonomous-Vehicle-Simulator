@@ -11,6 +11,7 @@ import { buildCar } from "./petalCar";
 import { buildWorld, lanes, allLanes, laneAt, lanePoint, laneLocal, laneHeading, signals, signalState, stopLines, mapJson, ROADS, onRoad, inIntersection, type Lane } from "./street";
 import { Traffic, pickType, PAINTS } from "./traffic";
 import { GlbFleet } from "./fleet";
+import { gearbox } from "./gearbox";
 import { EgoDynamics, obbOverlap, type Action, type Gear } from "./dynamics";
 import { AICamera, Lidar, EGO_LAYER, idColor, decodeId, AI_W, AI_H, AI_HFOV, AI_VFOV } from "./sensors";
 import { AILink, drawAIWindow, drawOverlay, drawRadarObjects, type AIReply } from "./ailink";
@@ -129,7 +130,7 @@ const drv = { thr: 0, brk: 0, st: 0 };
 export function manualAction(dt: number): Action {
   const up = keys.KeyW || keys.ArrowUp, dn = keys.KeyS || keys.ArrowDown, l = keys.KeyA || keys.ArrowLeft, r = keys.KeyD || keys.ArrowRight;
   const appr = (v: number, t: number, rate: number) => (v < t ? Math.min(t, v + rate * dt) : Math.max(t, v - rate * dt));
-  drv.thr = appr(drv.thr, up && veh.ignition ? 1 : 0, up ? 1.6 : 4); drv.brk = appr(drv.brk, dn ? 1 : 0, dn ? 3 : 6);
+  drv.thr = appr(drv.thr, up && veh.ignition ? 1 : 0, up ? 3.5 : 6); drv.brk = appr(drv.brk, dn ? 1 : 0, dn ? 3.5 : 6);   // sharp throttle response
   if (keys.Space) drv.brk = 1;
   const kmh = Math.abs(ego.v) * 3.6, lim = 1 - Math.min(kmh / 110, 1) * 0.7, dir = (l ? 1 : 0) - (r ? 1 : 0);
   if (dir) drv.st = appr(drv.st, dir * lim, Math.max(2.2 / (1 + kmh / 40), drv.st * dir < 0 ? 3.5 : 0));
@@ -190,7 +191,7 @@ function drawRadar() {
 // then async readback -> JPEG -> sensor packet to the AI stack (one packet in flight).
 let aiBusy = false, lastAi = 0, lastPreview = 0, aiPaused = false;   // aiPaused: test hook simulating a perception / link stall
 let aiSeq = 0;
-const AI_URL = Q.get("ai") === "0" ? null : Q.get("ai") || (location.port !== "5173" ? `ws://${location.host}/ws/three` : "ws://127.0.0.1:8090/ws/three");
+const AI_URL = Q.get("ai") === "0" ? null : Q.get("ai") || (location.port !== "5173" ? `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/three` : "ws://127.0.0.1:8090/ws/three");
 export const link = AI_URL ? new AILink(AI_URL, () => ({ map: mapJson(), model: Q.get("model") === "best" ? "best" : "coco", set_kmh: setKmh,
   camera: { width: AI_W, height: AI_H, hfov_deg: AI_HFOV, vfov_deg: AI_VFOV, height_m: 1.32, forward_m: 0.45 },
   vehicle: { max_steer_deg: (ego.maxSteer * 180) / Math.PI, wheelbase_m: WB } })) : null;
@@ -256,11 +257,14 @@ export const veh = { ignition: true, headlights: false, indicator: null as null 
   creep: null as null | { dir: 1 | -1; start: number; dist: number } };
 let blinkTimer: ReturnType<typeof setTimeout> | null = null;
 let autoLights = false, lightsOverride = false;           // automatic headlights at night (a driver's choice wins until daylight)
-function setHeadlights(on: boolean) {
-  veh.headlights = on;
-  for (const b of beams) b.intensity = on ? 60 : 0;
-  car.head.color.setRGB(on ? 3 : 1.5, on ? 2.8 : 1.35, on ? 2.4 : 1.1);
+let highBeam = false, flashTimer: ReturnType<typeof setTimeout> | null = null;
+function applyLights() {
+  const on = veh.headlights || highBeam;
+  for (const b of beams) { b.intensity = highBeam ? 170 : on ? 60 : 0; b.distance = highBeam ? 140 : 70; b.angle = highBeam ? 0.5 : 0.42; b.target.position.y = highBeam ? 0.2 : -0.6; }
+  const k = highBeam ? 4.2 : on ? 3 : 1.5;
+  car.head.color.setRGB(k, k * (on ? 0.93 : 0.9), k * (on ? 0.8 : 0.73));
 }
+function setHeadlights(on: boolean) { veh.headlights = on; applyLights(); }
 const events: HudEvent[] = [];
 function logEvent(level: "info" | "warning" | "critical", code: string, text: string, sendToBackend = true) {
   events.unshift({ t: simT, level, code, text }); if (events.length > 60) events.length = 60;
@@ -363,6 +367,18 @@ export function command(name: string, args: Record<string, unknown> = {}, source
       veh.horn = true; hornSound(sec); setTimeout(() => { veh.horn = false; }, sec * 1000); return ok(`horn ${sec.toFixed(1)} s`);
     }
     case "headlights": {
+      if (args.flash != null) {                    // flash the high beam n times (low beam state untouched), then back to before
+        const n = Math.round(Number(args.flash));
+        if (!(n >= 1 && n <= 10)) return no("flash must be 1 to 10");
+        if (flashTimer) return no("High beam is already flashing");
+        const before = highBeam; let k = 0;
+        const step = () => {
+          k += 1; highBeam = k % 2 === 1 ? !before : before; applyLights();
+          if (k < 2 * n) flashTimer = setTimeout(step, k % 2 === 1 ? 220 : 260);
+          else { flashTimer = null; logEvent("info", "HIGH_BEAM_FLASHED", `High beam flashed ${n} times, headlights back ${veh.headlights ? "on" : "off"}`); }
+        };
+        step(); return ok(`high beam flashes ${n} times`);
+      }
       if (args.blink != null) {                    // blink n times, then back to the state before
         const n = Math.round(Number(args.blink));
         if (!(n >= 1 && n <= 10)) return no("blink must be 1 to 10");
@@ -523,10 +539,14 @@ function frame(now: number) {
     }
     if (!crashed) {
       lastAction = control.source(dt);
+      gearbox.step(dt, ego.v, Math.max(0, lastAction.throttleBrake), Math.max(0, -lastAction.throttleBrake), ego.gear, veh.ignition);
       const hit = ego.step(dt, lastAction, obstacles()); odo += Math.abs(ego.v) * dt;
       if (hit && hit.speed > 0.5) {
         evalEvent("collision", `${hit.kind}${hit.id != null ? " " + hit.id : ""} at ${(hit.speed * 3.6).toFixed(1)} km/h`);
-        logEvent("critical", "COLLISION", `Collision with ${hit.kind} at ${(hit.speed * 3.6).toFixed(1)} km/h`);
+        const o = hit.kind === "vehicle" && hit.id != null ? traffic.cars.find((q) => q.id === hit.id) : undefined;
+        const rel = o ? Math.abs(Math.atan2(Math.sin(o.h - ego.h), Math.cos(o.h - ego.h))) : 0;
+        const how = !o ? "" : ` (${o.type.replace("_", " ")} ${rel < 0.5 ? "ahead, same direction" : rel > 2.6 ? "oncoming" : "crossing"}, ${(o.v * 3.6).toFixed(0)} km/h, lane ${o.lane?.id ?? "?"}; autopilot ${apEngaged ? "on" : "off"})`;
+        logEvent("critical", "COLLISION", `Collision with ${hit.kind} at ${(hit.speed * 3.6).toFixed(1)} km/h${how}`);
       }
       if (hit && (hit.kind === "vehicle" || hit.kind === "pedestrian") && hit.speed > 0.5) { crashed = true; disengage("collision"); msg("COLLISION"); setTimeout(() => { crashed = false; msg(""); }, 2500); }
       if (veh.indicator && !apEngaged && !veh.turnReq && simT - veh.indicatorT > 20) veh.indicator = null;     // manual indicator self-cancel

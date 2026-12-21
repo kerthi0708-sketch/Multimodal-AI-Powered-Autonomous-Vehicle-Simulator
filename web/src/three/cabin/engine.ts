@@ -2,14 +2,13 @@
 // speed, gear and pedal for the rev counter and the sound only, and never influence driving.
 // When the PetalEdge layer is on the page (element #petaledge) it brings its own engine sound, so this one stays silent.
 export const IDLE = 880, STARTER = 0.95, FLARE = 1.38, SETTLED = 3.0;      // start-up phases in seconds after ignition on
-const TOPS = [42, 72, 108, 150, 200];                                      // km/h at the red line per simulated ratio
+import { gearbox } from "../gearbox";
 
 export class EngineModel {
   rpm = 0; t = -1;                                                         // t: seconds since ignition on, < 0 = off
-  step(dt: number, on: boolean, kmh: number, gear: string, throttle: number) {
+  step(dt: number, on: boolean, kmh: number, _gear: string, throttle: number) {
     if (!on) this.t = -1; else if (this.t < 0) this.t = 0; else this.t += dt;
-    const lo = TOPS.findIndex((q) => kmh < q * 0.62), top = TOPS[lo < 0 ? TOPS.length - 1 : lo];
-    let want = gear === "D" || gear === "R" ? Math.max(IDLE + throttle * 900, 900 + (kmh / top) * 5600 + throttle * 350) : IDLE + throttle * 4200, tau = 0.16;
+    let want = gearbox.rpm, tau = 0.05;                                    // the drivetrain model (three/gearbox.ts) gives the revs
     if (!on) { want = 0; tau = 0.25; } else if (this.t < STARTER) { want = 210; tau = 0.05; } else if (this.t < FLARE) { want = 4300; tau = 0.16; } else if (this.t < SETTLED && kmh < 2 && throttle < 0.05) { want = IDLE + 260; tau = 0.42; }
     this.rpm += (Math.min(7000, want) - this.rpm) * (1 - Math.exp(-dt / tau));
   }

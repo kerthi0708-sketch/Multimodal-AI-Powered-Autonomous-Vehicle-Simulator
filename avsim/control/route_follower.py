@@ -32,7 +32,6 @@ from avsim.sim.lanes import ego_to_world
 from avsim.sim.threejs_map import StraightLane, _wrap
 
 HORIZON_M = 260.0          # route lane length ahead of the car
-LC_GAP = (-12.0, 20.0)     # target-lane gap needed for a lane change (m, relative to the ego)
 STOP_LINE_TOL = 3.0        # stop-sign: standstill within this distance of the line counts as a stop
 STOP_WAIT_S = 1.0
 
@@ -149,14 +148,50 @@ class RouteFollower:
         self.state, self.reason = "approach", ""
         self.junction_id = c["junction"]
 
+    def cruise(self, seg, lane, pos, v: float, autopilot: bool) -> None:
+        """No navigation route and no turn request: drive on through the next junction (straight on where possible),
+        so its stop / give-way / roundabout / priority / signal rules and the cross-traffic checks still apply."""
+        if not autopilot or self.turn_req is not None or lane is None:
+            return
+        if self.kind in ("nav", "turn") and self.state not in ("idle", "done", "cancelled", "rejected", "arrived"):
+            return
+        if self.kind == "cruise" and self.state in ("approach", "gap", "turning", "following"):
+            return
+        # Straight-through movements are the lane itself (it runs on through the junction), so the usual case is a
+        # 160 m stretch of this lane with every stop line / control on it. A lane that ends at a junction (T-junction)
+        # takes its own junction path: straight, else left, else right. A lane ending at the city edge is left to the
+        # lane follower (its road-end stop).
+        s_here = lane.local_coordinates(pos)[0]
+        self.reset()
+        self.kind, self.direction = "cruise", None
+        if lane.length - s_here > 60.0:
+            s_end = min(lane.length - 0.5, s_here + 160.0)
+            self.route_id = f"cruise:{lane.id}:{int(s_here)}"
+            self.legs = [{"seg": seg.id, "lane": lane.id, "s_end": s_end, "exit": {"end": True}, "s_done": s_here + 90.0}]
+            self.state, self.reason = "approach", ""
+            return
+        rank = {"straight": 0, "left": 1, "right": 2}
+        cands = [c for c in self.conns_from.get(lane.id, []) if c["s_from"] - s_here > 1.0]
+        if not cands:
+            self.reset()
+            return
+        c = min(cands, key=lambda q: (round(q["s_from"] - s_here) // 10, rank.get(q["turn"], 3)))
+        to = self.lane_by_id[c["to"]]
+        self.route_id = f"cruise:{c['id']}"
+        self.legs = [{"seg": seg.id, "lane": lane.id, "s_end": c["s_from"], "exit": {"conn": c["id"]}},
+                     {"seg": self.seg_of[to.id].id, "lane": to.id, "s_end": min(to.length, c["s_to"] + 40.0),
+                      "exit": {"end": True}, "s_done": min(to.length - 1.0, c["s_to"] + 12.0)}]
+        self.state, self.reason, self.junction_id = "approach", "", c["junction"]
+
     # ------------------------------------------------------------------ per packet
     def update(self, t: float, pos, h: float, v: float, loc, scene: dict | None, front_m: float, autopilot: bool):
         """Advance along the route. Returns (seg wrapper, route lane, [stop constraints]) or None (lane follower)."""
         self.map_pos = np.asarray(pos, dtype=float)
+        self.h = float(h)
         if not self.legs or self.state in ("idle", "arrived", "rejected", "cancelled", "done"):
             return None
         if not autopilot:
-            if self.kind == "turn" and self.state in ("approach", "gap", "turning", "following"):
+            if self.kind in ("turn", "cruise") and self.state in ("approach", "gap", "turning", "following"):
                 self.reset(); self.state, self.reason = "cancelled", "autopilot disengaged"
             elif self.kind == "nav":
                 self.state, self.reason, self.lc, self.path_key = "standby", "autopilot not engaged", None, None
@@ -180,12 +215,19 @@ class RouteFollower:
             if tgt is None or room < 0:
                 self._missed(cur, leg, pos)
                 leg = self.legs[self.k]
-            elif self._lane_blocked(objs, tgt, pos):
+            elif self._lane_blocked(objs, tgt, pos, v):
                 self.reason = "waiting for a gap in the target lane"
             else:
                 self.lc = (cur.id, tgt.id, s_e + 3.0, s_e + 3.0 + l_lc)
                 self.reason = "lane change"
                 self.path_key = None
+        # lane change in progress: abort (stay in the start lane) if traffic now fills the gap before the car is half across
+        if self.lc is not None and self.on_conn is None:
+            st, tg = self.lane_by_id[self.lc[0]], self.lane_by_id[self.lc[1]]
+            frac = (st.local_coordinates(pos)[0] - self.lc[2]) / max(self.lc[3] - self.lc[2], 1.0)
+            if frac < 0.5 and self._lane_blocked(objs, tg, pos, v, abort=True):
+                self.lc, self.path_key = None, None
+                self.reason = "lane change aborted: traffic in the target lane"
         base = self.lane_by_id[self.lc[0]] if self.lc else cur      # a lane change is drawn from its start lane
         key = (self.k, self.on_conn["id"] if self.on_conn else None, base.id if base else None, self.lc)
         if self.path is None or key != self.path_key or self._near_path_end(pos):
@@ -200,9 +242,9 @@ class RouteFollower:
             self.state, self.reason, self.path = ("rerouting" if self.kind == "nav" else "cancelled"), "left the route", None
             return None
         done = meta["turn_done_s"] is not None and s_r > meta["turn_done_s"]
-        if self.kind == "turn" and self.on_conn is None and cur is not None and "s_done" in leg:
+        if self.kind in ("turn", "cruise") and self.on_conn is None and cur is not None and "s_done" in leg:
             done = done or cur.local_coordinates(pos)[0] > leg["s_done"]
-        if self.kind == "turn" and done:
+        if self.kind in ("turn", "cruise") and done:
             self.state, self.reason, self.path = "done", "", None
             return None
         self.state = "turning" if self.on_conn is not None else ("following" if self.kind == "nav" else "approach")
@@ -274,7 +316,7 @@ class RouteFollower:
             c = cands[0]
             to = self.lane_by_id[c["to"]]
             self.legs[self.k] = {**leg, "lane": cur.id, "s_end": c["s_from"], "exit": {"conn": c["id"]}}
-            if self.kind == "turn" or c["to"] != want["to"]:
+            if self.kind in ("turn", "cruise") or c["to"] != want["to"]:
                 self.legs[self.k + 1:] = [{"seg": self.seg_of[to.id].id, "lane": to.id,
                                            "s_end": min(to.length, c["s_to"] + 60.0), "exit": {"end": True}}]
         else:
@@ -333,7 +375,7 @@ class RouteFollower:
             to = self.lane_by_id[c["to"]]
             k_next = self.k + 1
             s_from_next = c["s_to"]
-            if self.kind == "turn":
+            if self.kind in ("turn", "cruise"):
                 meta["turn_done_s"] = _len(pts) + 12.0
         else:
             if cur is None:
@@ -358,7 +400,7 @@ class RouteFollower:
             if "conn" in ex:
                 c = self.conns[ex["conn"]]
                 pts.extend(c["pts"].tolist()[1:])
-                if self.kind == "turn":
+                if self.kind in ("turn", "cruise"):
                     meta["turn_done_s"] = _len(pts) + 12.0
                 to = self.lane_by_id[c["to"]]
                 s_from_next = c["s_to"]
@@ -426,6 +468,12 @@ class RouteFollower:
             if j is None:
                 continue
             right = q["turn"] == "right"
+            # right of way never means driving into a junction that a crossing vehicle still occupies: before the
+            # line, hold while anything crosses the box (any control type; stop / give-way also check this below)
+            if ctl in ("signal", "priority", "roundabout") and -0.5 < d < max(10.0, v * v / 6.0 + 6.0) \
+                    and self._crossing_in_box(objs, j):
+                out.append((max(d, 0.0), "junction_busy")); self.yielding = "vehicle crossing the junction"
+                continue
             if ctl == "signal":
                 if right and d < 12.0 and self._oncoming(objs, j, q["lane"]):
                     out.append((max(d, 0.0), "turn_yield")); self.yielding = "oncoming traffic"
@@ -487,6 +535,22 @@ class RouteFollower:
                 vel = np.array([rx * c - ry * s + v * c, rx * s + ry * c + v * s])
             out.append((o, w, vel))
         return out
+
+    def _crossing_in_box(self, objs, j, margin=1.5) -> bool:
+        """A road user inside (or entering) the junction box that is not moving along the car's own direction."""
+        cx, cy = j["centre"]; hx, hz = j["half"]
+        u = np.array([math.cos(self.h), math.sin(self.h)])
+        for o, w, vel in objs:
+            if abs(w[0] - cx) > hx + margin or abs(w[1] - cy) > hz + margin:
+                continue
+            if vel is None:       # motion not tracked yet: only a camera-seen road user well inside the box counts
+                if o.get("source") != "lidar" and abs(w[0] - cx) < hx and abs(w[1] - cy) < hz:
+                    return True
+                continue
+            sp = float(np.hypot(*vel))
+            if sp > 0.5 and abs(float(vel @ u)) / sp < 0.7:
+                return True
+        return False
 
     @staticmethod
     def _box_busy(objs, j, margin=0.5):
@@ -557,12 +621,28 @@ class RouteFollower:
         return False
 
     @staticmethod
-    def _lane_blocked(objs, target, ego_pos) -> bool:
+    def _lane_blocked(objs, target, ego_pos, v=0.0, abort=False) -> bool:
+        """Gap check for a lane change: road users in the target lane ahead must not be slower and close, and those
+        behind must not be closing in. Gaps scale with the closing speed (3 s / 3.5 s); untracked motion counts as close.
+        abort=True: smaller margins, used while the change is already under way."""
         s_ego, _ = target.local_coordinates(ego_pos)
-        for _, w, _ in objs:
+        p0, p1 = target.position(max(0.0, s_ego), 0.0), target.position(max(0.0, s_ego) + 1.0, 0.0)
+        u = (p1 - p0) / max(float(np.hypot(*(p1 - p0))), 1e-6)
+        base = 4.0 if abort else 7.0
+        for _, w, vel in objs:
             s, lat = target.local_coordinates(w)
-            if abs(lat) < target.width / 2 + 0.3 and LC_GAP[0] < s - s_ego < LC_GAP[1]:
-                return True
+            if abs(lat) > target.width / 2 + 0.6:
+                continue
+            ds = s - s_ego
+            vo = None if vel is None else float(np.asarray(vel) @ u)
+            if ds >= 0.0:
+                need = (18.0 if not abort else 10.0) if vo is None else base + 2.0 + max(0.0, v - vo) * 3.0
+                if ds < need:
+                    return True
+            else:
+                need = (25.0 if not abort else 12.0) if vo is None else base + max(0.0, vo - v) * 3.5
+                if -ds < need:
+                    return True
         return False
 
 

@@ -149,13 +149,14 @@ function assemble(from: { lane: Lane; s: number }, edges: Edge[], dn: Node, cost
 }
 
 /** where the car is on the lane graph (lane matching its heading) */
-export function locateOnGraph(x: number, z: number, h: number): { lane: Lane; s: number } | null {
+export function locateOnGraph(x: number, z: number, h: number, strict = false): { lane: Lane; s: number } | null {
   let best: { lane: Lane; s: number } | null = null, bd = 1e9;
   for (const l of allLanes) {
     const q = laneLocal(l, x, z);
     if (q.s < -1 || q.s > l.length + 1) continue;
     const herr = Math.abs(Math.atan2(Math.sin(h - laneHeading(l, Math.max(0, Math.min(l.length, q.s)))), Math.cos(h - laneHeading(l, Math.max(0, Math.min(l.length, q.s))))));
-    if (herr > 1.0) continue;
+    if (herr > (strict ? 0.35 : 1.0)) continue;
+    if (strict && Math.abs(q.offLeft) > l.width / 2 + 0.6) continue;      // reroute only from a clean lane position (not mid-junction / mid-manoeuvre)
     const d = Math.abs(q.offLeft) + herr * 2;
     if (Math.abs(q.offLeft) < l.width / 2 + 2.5 && d < bd) { bd = d; best = { lane: l, s: Math.max(0, Math.min(l.length - 0.5, q.s)) }; }
   }

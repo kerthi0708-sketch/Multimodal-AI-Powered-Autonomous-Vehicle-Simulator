@@ -1,10 +1,12 @@
-// Engine sound: follows the ignition, speed, gear and pedal of the existing vehicle. Sound only; it never affects driving.
+// Engine sound: follows the drivetrain model (three/gearbox.ts: 7-speed dual-clutch, rpm, shifts) of the vehicle.
+// Sound only; it never affects driving.
 import worklet from "./engine.worklet.js?raw";
+import { gearbox } from "../three/gearbox";
 import { pe } from "./store";
 
 let ctx: AudioContext | null = null, node: AudioWorkletNode | null = null, vol: GainNode | null = null;
 let on = false, pendingStart = -1e9;                      // pendingStart: a start-up the browser has not let us play yet
-const TOPS = [42, 72, 108, 150, 200];                   // km/h at the red line in each simulated ratio
+let startedAt = -1e9, shiftSeen = 0, shiftAt = -1e9;
 
 async function init() {
   try {
@@ -26,17 +28,22 @@ addEventListener("pointerdown", unlockSound); addEventListener("keydown", unlock
 
 export function setMuted(m: boolean) { pe.set({ muted: m }); if (vol && ctx) vol.gain.setTargetAtTime(m ? 0 : 0.5, ctx.currentTime, 0.05); }
 /** Call often; a start-up plays once per ignition change from off to on. */
-export function engineTick(ignition: boolean, startup: boolean, kmh: number, gear: string, pedal: number) {
+export function engineTick(ignition: boolean, startup: boolean, _kmh: number, _gear: string, pedal: number) {
   if (ignition !== on) {
     on = ignition;
     if (!on) { pendingStart = -1e9; node?.port.postMessage({ type: "stop" }); }
-    else if (node && ctx?.state === "running") node.port.postMessage({ type: startup ? "start" : "run" });
+    else if (node && ctx?.state === "running") { node.port.postMessage({ type: startup ? "start" : "run" }); if (startup) startedAt = performance.now(); }
     else { pendingStart = startup ? performance.now() : -1e9; unlockSound(); }
   }
   if (!on || !node) return;
-  const load = Math.max(0, pedal), drive = gear === "D" || gear === "R";
-  const lo = TOPS.findIndex((t) => kmh < t * 0.62), top = TOPS[lo < 0 ? TOPS.length - 1 : lo];
-  const rpm = drive ? Math.max(880 + load * 900, 900 + (kmh / top) * 5600 + load * 350) : 880 + load * 4200;
-  node.port.postMessage({ type: "drive", rpm: Math.min(7000, rpm), load });
+  if (gearbox.shifts !== shiftSeen) { shiftSeen = gearbox.shifts; shiftAt = performance.now(); node.port.postMessage({ type: "shift", dir: gearbox.lastShift }); }
+  node.port.postMessage({ type: "drive", rpm: gearbox.rpm, load: Math.max(0, pedal) });
+}
+/** The engine is loud right now (revving, pulling, shifting or starting): the voice lane does not take movement
+ *  commands then, so the car's own engine sound can never act as a command. Muted sound is never loud. */
+export function engineLoud(): boolean {
+  if (!on || pe.get().muted || ctx?.state !== "running") return false;
+  const now = performance.now();
+  return gearbox.rpm > 2600 || gearbox.load > 0.25 || now - shiftAt < 700 || now - startedAt < 3800;
 }
 void init();

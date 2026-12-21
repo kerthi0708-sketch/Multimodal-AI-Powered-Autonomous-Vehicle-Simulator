@@ -12,7 +12,7 @@ let ws: WebSocket | null = null, busy = false, sentAt = 0, doneAt = 0;
 
 export function connect() {
   const host = location.port === "5173" ? "127.0.0.1:8090" : location.host;
-  const s = new WebSocket(`ws://${host}/ws/petaledge`); ws = s;
+  const s = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${host}/ws/petaledge`); ws = s;
   s.onopen = () => { pe.set({ link: "open" }); s.send(JSON.stringify({ type: "hello", page })); };
   s.onmessage = (e) => {
     const m = JSON.parse(e.data as string) as { type: string; auth: Auth; runtime?: Runtime; faces?: Face[]; ms?: number; frame_error?: string; error?: string };

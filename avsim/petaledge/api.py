@@ -126,8 +126,10 @@ class AudioStream:
 
 @router.websocket("/ws/petaledge")
 async def ws_petaledge(ws: WebSocket):
+    # another website must not reach the lock: only this server's own page (opened on this PC, or from another PC
+    # on the network through this server's address) may connect
     origin = ws.headers.get("origin")
-    if origin and urlsplit(origin).hostname not in LOCAL_HOSTS:      # another website must not reach the lock
+    if origin and urlsplit(origin).hostname not in LOCAL_HOSTS and urlsplit(origin).netloc != ws.headers.get("host"):
         await ws.close(code=1008)
         return
     await ws.accept()

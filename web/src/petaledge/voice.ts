@@ -3,6 +3,7 @@
 // and the TFLite model -> here: a keyword counts after `agree` consecutive windows at or above the threshold, fires once,
 // and cannot fire again from the same utterance (the overlapping windows that still hold it) or within the cooldown.
 // Runs only while the car is unlocked. Nothing is recorded.
+import { engineLoud } from "./engine";
 import { trigger } from "./controller";
 import { sendAudio, sendAudioReset } from "./link";
 import { isLocked, pe, setVoice } from "./store";
@@ -42,7 +43,7 @@ export async function startVoice() {
   const rate = Number((m.runtime as Record<string, unknown> | null)?.sample_rate ?? 16000);
   starting = true; setVoice({ mic: "asking", error: "" });
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: false, audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    stream = await navigator.mediaDevices.getUserMedia({ video: false, audio: { channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
     if (isLocked()) { stopVoice(); return; }
     ctx = new AudioContext({ sampleRate: rate });                 // the browser resamples the microphone to the model's rate
     const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
@@ -82,8 +83,10 @@ export function onAudioResult(m: Record<string, unknown>) {
   if (now - (heard.get(label) ?? -1e9) > windowMs) firedIn.delete(label);   // absent for a full window: a new utterance
   heard.set(label, now);
   if (veh.horn) hornUntil = now + HORN_GUARD_MS;                   // the car's own horn is never a command
-  const sure = action !== "ignore" && conf >= need && now > hornUntil && !paused;
-  setVoice({ error: "", pred: { label, confidence: conf, status: sure ? "accepted" : action === "ignore" ? "ignored" : paused ? "paused" : "uncertain", ms: Number(m.rtt_ms ?? m.ms ?? 0) } });
+  // the car's own engine: while it revs / pulls / shifts only the safety words (stop, off, emergency) are taken
+  const engine = !SAFETY.has(action) && engineLoud();
+  const sure = action !== "ignore" && conf >= need && now > hornUntil && !paused && !engine;
+  setVoice({ error: "", pred: { label, confidence: conf, status: sure ? "accepted" : action === "ignore" ? "ignored" : paused ? "paused" : engine && conf >= need ? "engine noise" : "uncertain", ms: Number(m.rtt_ms ?? m.ms ?? 0) } });
   if (!sure) { streakLabel = null; streak = 0; return; }
   streak = label === streakLabel ? streak + 1 : 1; streakLabel = label;
   if (streak < (cfg.agree ?? 2) || firedIn.has(label)) return;      // not yet sure, or this utterance already acted
