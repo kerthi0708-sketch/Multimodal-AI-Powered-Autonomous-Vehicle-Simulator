@@ -24,7 +24,7 @@ An NVIDIA GPU is recommended. Without one the simulator runs, but slowly (see [H
 ### Face unlock, gestures and voice
 
 - **Face unlock is optional.** No face model is included, because it holds people's face data. Without one the car starts unlocked. To turn face unlock on, save your own PetalEdge face export as `models/petaledge/face.pxe` (never commit it).
-- **Hand gestures and voice** use `models/petaledge/gesture.pe` and `audio.pe`. If they are not there, the rest of the simulator works and those two controls stay unavailable.
+- **Hand gestures and voice** work out of the box (`models/petaledge/gesture.pe` and `audio.pe` are included). Allow camera and microphone access in the browser. Gestures: ON engages autopilot, OFF is an emergency brake. Voice words: forward, backward, left, right, stop, on, off, happy (blinks the headlights).
 
 ### MetaDrive view
 

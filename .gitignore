@@ -31,7 +31,9 @@ reports/threejs_stage45/summary.json
 .venv-petaledge/
 config/petaledge.local.json
 # PetalEdge model packages: face.pxe holds enrolled people's face data and must never be committed
-models/petaledge/
+models/petaledge/*
+!models/petaledge/gesture.pe
+!models/petaledge/audio.pe
 
 *.tsbuildinfo
 certs/
