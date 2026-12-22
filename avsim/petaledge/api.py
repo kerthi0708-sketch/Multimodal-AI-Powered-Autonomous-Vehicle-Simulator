@@ -14,6 +14,7 @@ import base64
 import json
 import mimetypes
 import time
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import numpy as np
@@ -63,6 +64,9 @@ class PetalEdge:
         path = self.cfg["models"].get(kind)
         if not path:
             self.errors[kind] = f"no {kind} model configured"
+            return False
+        if not Path(path).is_file():
+            self.errors[kind] = f"{kind} model not installed"
             return False
         try:
             self.info[kind] = await asyncio.to_thread(self.sidecar.ensure, kind, path)
