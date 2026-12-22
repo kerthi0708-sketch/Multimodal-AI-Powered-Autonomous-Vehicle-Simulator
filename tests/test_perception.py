@@ -8,6 +8,7 @@ from avsim.paths import MODEL_PATH, MODELS_DIR
 from avsim.perception.class_map import CLASS_TO_CATEGORY, VEHICLE, VRU, category_of
 
 
+@pytest.mark.legacy
 def test_model_file_matches_card():
     card = json.loads((MODELS_DIR / "model_card.json").read_text())
     assert hashlib.md5(MODEL_PATH.read_bytes()).hexdigest() == card["md5"]
@@ -22,6 +23,7 @@ def test_every_model_class_has_a_category():
     assert category_of("unknown_thing") == "UNCLASSIFIED"
 
 
+@pytest.mark.legacy
 @pytest.mark.gpu
 @pytest.mark.sim
 def test_detection_and_tracking_on_live_sim_frames(sim_frames):
@@ -44,6 +46,7 @@ def test_detection_and_tracking_on_live_sim_frames(sim_frames):
     eng.reset_tracker()
 
 
+@pytest.mark.legacy
 @pytest.mark.gpu
 def test_gpu_inference_speed(sim_frames):
     import numpy as np

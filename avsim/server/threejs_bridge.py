@@ -42,6 +42,11 @@ from avsim.sim.lanes import LaneGeometry
 from avsim.sim.threejs_map import EgoAgent, Navigation, ThreeMap
 
 MODELS = {"coco": MODEL_PATH.parent / "yolo26s_coco.pt", "best": MODEL_PATH}
+
+
+def select_model(requested: str | None) -> str:
+    """Pretrained YOLO26s unless the page asks for the legacy fine-tuned model and that file is installed."""
+    return "best" if requested == "best" and MODELS["best"].is_file() else "coco"
 PACKET_KEYS = {"seq", "t", "pose", "lidar", "mode", "driver", "set_kmh", "cmd", "vehicle"}
 CMD_KEYS = {"turn", "stop", "route"}            # autopilot requests: junction turn ("left"/"right"/None), controlled stop,
                                                 # navigation route (v2 map: {id, legs})
@@ -171,7 +176,7 @@ class ThreeJsAISession:
         v = hello.get("vehicle", {})
         self.max_steer_deg = float(v.get("max_steer_deg", 35.0))
         self.wheelbase = float(v.get("wheelbase_m", 2.6))
-        self.model_key = hello.get("model", "coco") if hello.get("model") in MODELS else "coco"
+        self.model_key = select_model(hello.get("model"))
         self.perception = PerceptionClient(self.cam.width, self.cam.height, model_path=MODELS[self.model_key])
         self.baseline = BaselineController()
         self.decision = make_decision(float(hello.get("set_kmh", 40)))

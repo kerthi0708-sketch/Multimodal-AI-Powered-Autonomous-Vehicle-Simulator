@@ -31,8 +31,7 @@ def main() -> int:
     if bad:
         print("Missing or damaged files (restore them with: git restore " + " ".join(bad) + ")")
         return 1
-    optional = {"models/best.pt (MetaDrive view and ?model=best)": ROOT / "models" / "best.pt",
-                **{f"PetalEdge {k} model": Path(v) for k, v in config.load()["models"].items()}}
+    optional = {**{f"PetalEdge {k} model": Path(v) for k, v in config.load()["models"].items()}}
     for name, path in optional.items():
         if not path.is_file():
             print(f"  not installed (optional): {name}")

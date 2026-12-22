@@ -12,6 +12,7 @@ from avsim.sim.loop import AUTOPILOT, MANUAL, SimLoop
 pytestmark = [pytest.mark.sim, pytest.mark.gpu]
 
 
+@pytest.mark.legacy
 def test_detection_active_in_both_modes_live():
     # Long straight road so the manual phase (throttle only, no steering) stays on the road.
     lp = SimLoop(SimConfig(map="SSSS", seed=3, traffic_density=0.3, chase_camera=False))
@@ -53,6 +54,7 @@ def test_detection_active_in_both_modes_live():
         client.close()
 
 
+@pytest.mark.legacy
 def test_switch_to_cpu_inference():
     lp = SimLoop(SimConfig(map="SC", seed=42, traffic_density=0.3, chase_camera=False))
     w, h = lp.cfg.resolution
@@ -76,6 +78,7 @@ def test_switch_to_cpu_inference():
         client.close()
 
 
+@pytest.mark.legacy
 def test_detection_accuracy_regression():
     """Short version of avsim.eval.detection_eval (full results in reports/phase2_*.json)."""
     import avsim.eval.detection_eval as de

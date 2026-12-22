@@ -128,6 +128,7 @@ async def _scenario():
     return out
 
 
+@pytest.mark.legacy
 def test_gateway_end_to_end(server):
     r = httpx.get(f"{BASE}/api/scenarios", timeout=10).json()
     assert {"free_drive", "colab_baseline"} <= {x["id"] for x in r}

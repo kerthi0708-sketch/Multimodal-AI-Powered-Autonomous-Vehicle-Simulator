@@ -61,13 +61,16 @@ def main() -> int:
         x = torch.randn(256, 256, device="cuda", dtype=torch.float16)
         check("cuda_fp16_matmul", bool(torch.isfinite(x @ x).all().item()))
 
-    card = json.loads((MODELS_DIR / "model_card.json").read_text())
-    md5 = hashlib.md5(MODEL_PATH.read_bytes()).hexdigest()
-    check("model_hash", md5 == card["md5"], md5=md5, expected=card["md5"])
     from ultralytics import YOLO
-    names = YOLO(str(MODEL_PATH)).names
-    check("model_classes", [names[i] for i in sorted(names)] == [card["classes"][str(i)] for i in range(10)],
-          classes=names)
+    coco = MODELS_DIR / "yolo26s_coco.pt"                      # the Three.js simulator's model
+    check("model_loads", coco.is_file() and len(YOLO(str(coco)).names) == 80, model=coco.name)
+    if MODEL_PATH.is_file():                                   # optional: legacy MetaDrive view
+        card = json.loads((MODELS_DIR / "model_card.json").read_text())
+        md5 = hashlib.md5(MODEL_PATH.read_bytes()).hexdigest()
+        check("legacy_model_hash", md5 == card["md5"], md5=md5, expected=card["md5"])
+        names = YOLO(str(MODEL_PATH)).names
+        check("legacy_model_classes", [names[i] for i in sorted(names)] == [card["classes"][str(i)] for i in range(10)],
+              classes=names)
 
     # MetaDrive offscreen rendering + GL renderer
     from avsim.sim.env import SimConfig, SimEnv

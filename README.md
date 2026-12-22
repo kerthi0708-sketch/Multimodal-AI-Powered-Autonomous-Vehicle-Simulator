@@ -1,6 +1,6 @@
 # AV Sim: AI Autonomous Driving Simulator
 
-A game-like driving simulator built on **MetaDrive**. You drive manually or engage **autopilot** while a live AI perception stack (fine-tuned **YOLO26s + ByteTrack**, camera–LiDAR fusion) runs on the simulated camera feed.
+A game-like driving simulator built on **MetaDrive**. You drive manually or engage **autopilot** while a live AI perception stack (pretrained **YOLO26s + ByteTrack**, camera–LiDAR fusion) runs on the simulated camera feed.
 
 > **Virtual simulation prototype only.** Not a real-world vehicle control system. All controller parameters are simulation values and have not been validated for real driving.
 
@@ -28,7 +28,7 @@ An NVIDIA GPU is recommended. Without one the simulator runs, but slowly (see [H
 
 ### MetaDrive view
 
-The original MetaDrive simulator is at http://127.0.0.1:8091/ and uses `models/best.pt`.
+The simulator above uses pretrained YOLO26s (`models/yolo26s_coco.pt`). The older MetaDrive view (`scripts\run.bat`, or http://127.0.0.1:8091/) is legacy: it needs the fine-tuned `models/best.pt`, which is not included. Its tests are marked `legacy` and are skipped without that file.
 
 Pick a scenario, press **START DRIVE**, then drive. The first start takes about 20–40 s while the perception model loads.
 
@@ -107,7 +107,7 @@ avsim/
                   gt_projection (ground truth for SCORING ONLY)
 web/              React + TypeScript game UI (Vite)
 scripts/          run.bat, debug_viewer.py, ui_smoke.py
-models/           best.pt (unchanged) + model_card.json
+models/           yolo26s_coco.pt; best.pt (optional, legacy) + model_card.json
 legacy/           original Colab perception package + training metadata (read-only reference)
 tests/            pytest suite: real simulator, real model, no mock data
 reports/          phase reports + generated evaluation JSON

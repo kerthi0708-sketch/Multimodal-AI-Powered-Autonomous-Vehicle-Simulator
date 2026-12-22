@@ -9,6 +9,7 @@ from avsim.paths import REPORTS_DIR
 pytestmark = [pytest.mark.sim, pytest.mark.gpu]
 
 
+@pytest.mark.legacy
 def test_concurrent_sim_render_inference():
     rep = run(duration=15, device="auto", quality="default", chase=False, paced=True, map_="SC", seed=42,
               density=0.2)

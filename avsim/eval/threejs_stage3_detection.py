@@ -152,7 +152,7 @@ def main():
     runs = [("coco", "YOLO26s pretrained COCO (default)", MODEL_PATH.parent / "yolo26s_coco.pt", 0.25),
             ("coco", "YOLO26s pretrained COCO (default)", MODEL_PATH.parent / "yolo26s_coco.pt", 0.15),
             ("best", "best.pt (fine-tuned)", MODEL_PATH, 0.15)]
-    for key, label, path, conf in runs:
+    for key, label, path, conf in (r for r in runs if r[2].is_file()):      # best.pt is optional
         model = YOLO(str(path))
         for _ in range(5):
             model.predict(np.zeros((540, 960, 3), np.uint8), imgsz=640, device=0, quantize=16, verbose=False)

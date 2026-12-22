@@ -16,7 +16,16 @@ def _cuda() -> bool:
         return False
 
 
+def pytest_configure(config):
+    config.addinivalue_line("markers", "legacy: MetaDrive simulator tests that need the optional models/best.pt")
+
+
 def pytest_collection_modifyitems(config, items):
+    if not (ROOT / "models" / "best.pt").is_file():
+        skip_legacy = pytest.mark.skip(reason="legacy MetaDrive test: models/best.pt is not installed")
+        for item in items:
+            if "legacy" in item.keywords:
+                item.add_marker(skip_legacy)
     if not _cuda():
         skip = pytest.mark.skip(reason="CUDA GPU not available")
         for item in items:

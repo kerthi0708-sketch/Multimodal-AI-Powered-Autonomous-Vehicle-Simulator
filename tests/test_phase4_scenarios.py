@@ -21,6 +21,7 @@ def client():
     c.close()
 
 
+@pytest.mark.legacy
 @pytest.mark.parametrize("name", ["colab_sc_seed42", "stopped_vehicle", "pedestrian_crossing", "cut_in"])
 def test_scenario(name, client):
     from avsim.eval.autopilot_eval import run_scenario
@@ -32,6 +33,7 @@ def test_scenario(name, client):
         assert r["aeb_activations"] == 0
 
 
+@pytest.mark.legacy
 def test_scenario_actors_are_physical():
     """The scripted pedestrian/vehicle are real physics objects: the LiDAR sees them."""
     from avsim.config.scenarios import PRESETS

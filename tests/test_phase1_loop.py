@@ -98,6 +98,7 @@ def test_autopilot_reaches_destination_with_variable_substeps():
         lp.close()
 
 
+@pytest.mark.legacy
 def test_realtime_pacing_with_traffic_rendering():
     """Paced loop: physics must keep real time while render FPS floats."""
     lp = SimLoop(SimConfig(map="SCrCX", seed=7, traffic_density=0.2, chase_camera=False))

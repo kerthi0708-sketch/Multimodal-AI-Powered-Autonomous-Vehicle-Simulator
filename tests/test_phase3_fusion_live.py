@@ -49,6 +49,7 @@ def test_camera_model_matches_renderer_projection():
         sim.close()
 
 
+@pytest.mark.legacy
 @pytest.mark.gpu
 def test_live_scene_fusion_and_overlay():
     lp = SimLoop(SimConfig(map="SCrCX", seed=7, traffic_density=0.3, chase_camera=False))
@@ -85,6 +86,7 @@ def test_live_scene_fusion_and_overlay():
         client.close()
 
 
+@pytest.mark.legacy
 @pytest.mark.gpu
 def test_fusion_accuracy_regression():
     from avsim.eval.fusion_eval import evaluate
