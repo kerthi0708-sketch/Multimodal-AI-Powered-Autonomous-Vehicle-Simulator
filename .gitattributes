@@ -1,0 +1,5 @@
+# checksummed files: never convert line endings
+web/public/mediapipe/** -text
+models/*.pt binary
+models/petaledge/** binary
+*.bat text eol=crlf

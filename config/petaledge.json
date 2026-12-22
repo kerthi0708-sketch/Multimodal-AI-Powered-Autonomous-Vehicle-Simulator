@@ -1,9 +1,9 @@
 {
   "runtime": { "python": ".venv-petaledge/Scripts/python.exe", "face_threads": 4, "audio_stride_ms": 250 },
   "models": {
-    "face": "C:/Users/Admin/Downloads/petaledge_face (2).pxe",
-    "gesture": "C:/Users/Admin/Downloads/hand-gesture-tflite-1 (2).pe",
-    "audio": "C:/Users/Admin/Downloads/sound-recognition-tflite-1.pe"
+    "face": "models/petaledge/face.pxe",
+    "gesture": "models/petaledge/gesture.pe",
+    "audio": "models/petaledge/audio.pe"
   },
   "auth": {
     "mode": "enforce",

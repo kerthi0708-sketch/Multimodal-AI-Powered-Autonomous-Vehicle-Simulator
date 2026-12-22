@@ -20,7 +20,7 @@
     "val_mAP50_95_best_epoch": 0.262,
     "source": "legacy/training_run/results.csv"
   },
-  "provenance": "Copied unchanged from C:/Users/Admin/Downloads/best.pt (identical to AutonomousVehicle_Perception_V1.zip models/best.pt and YOLO26_Full_Training_Backup.zip weights/best.pt).",
+  "provenance": "Copied unchanged from the provided best.pt (identical to AutonomousVehicle_Perception_V1.zip models/best.pt and YOLO26_Full_Training_Backup.zip weights/best.pt).",
   "known_limitations": [
     "Trained on real photographs; on MetaDrive synthetic renders vehicles are localised well but classes are often wrong (e.g. sedans labelled auto_rickshaw/tempo). Driving decisions therefore use functional categories (avsim/perception/class_map.py).",
     "No classes for traffic cones/barriers; LiDAR covers these as unclassified obstacles."

@@ -1,7 +1,9 @@
 """Copies PetalEdge's self-hosted MediaPipe 0.10.35 files (Apache-2.0) into web/public/mediapipe/0.10.35, checking each
 against PetalEdge's SHA256SUMS. Nothing is downloaded: the hand package names this exact version and hand_landmarker.task.
 
-  python scripts/petaledge_assets.py [path to PetalEdge's app/public/mediapipe/0.10.35]"""
+  python scripts/petaledge_assets.py <path to PetalEdge's app/public/mediapipe/0.10.35>
+
+Only needed to update the files: they are already in this repository."""
 from __future__ import annotations
 
 import hashlib
@@ -9,7 +11,6 @@ import shutil
 import sys
 from pathlib import Path
 
-DEFAULT = Path(r"C:/Users/Admin/Documents/Projects/edge.petalsautomation-dev/app/public/mediapipe/0.10.35")
 NEEDED = ["vision_bundle.mjs", "wasm/vision_wasm_internal.js", "wasm/vision_wasm_internal.wasm",
           "wasm/vision_wasm_nosimd_internal.js", "wasm/vision_wasm_nosimd_internal.wasm", "models/hand_landmarker.task"]
 DEST = Path(__file__).resolve().parents[1] / "web" / "public" / "mediapipe" / "0.10.35"
@@ -20,7 +21,10 @@ def sha256(p: Path) -> str:
 
 
 def main() -> int:
-    src = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT
+    if len(sys.argv) != 2:
+        print(__doc__)
+        return 2
+    src = Path(sys.argv[1])
     sums = {line.split()[1].lstrip("*"): line.split()[0] for line in (src / "SHA256SUMS").read_text().splitlines() if line.strip()}
     for rel in NEEDED:
         want = sums.get(rel)

@@ -1,6 +1,7 @@
 """Phase 2: hand-gesture and sound models through the server, label mappings, and the audio window rule.
 Uses the provided packages read-only and PetalEdge's own reference windows; skipped where the packages are not on this machine."""
 import json
+import os
 import re
 import wave
 from pathlib import Path
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CFG = config.load()
 PKG = {k: Path(v) for k, v in CFG["models"].items()}
 have = pytest.mark.skipif(not (PKG["gesture"].exists() and PKG["audio"].exists()), reason="PetalEdge packages not on this machine")
-CLIPS = Path(r"C:/Users/Admin/Downloads/mini_speech_commands 2/mini_speech_commands/mini_speech_commands")
+CLIPS = Path(os.environ.get("AVSIM_SPEECH_CLIPS") or ROOT / "data" / "mini_speech_commands")
 
 
 def page_actions() -> set[str]:

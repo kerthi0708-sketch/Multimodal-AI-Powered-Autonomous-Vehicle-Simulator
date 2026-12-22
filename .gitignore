@@ -7,6 +7,7 @@ web/node_modules/
 web/dist/
 reports/*.trace.csv
 models/*.pt
+!models/yolo26s_coco.pt
 legacy/**/*.pt
 reports/phase6_ui/
 web/dist/
@@ -29,7 +30,8 @@ reports/threejs_stage45/summary.json
 # PetalEdge runtime environment; who may drive this machine's car (personal data)
 .venv-petaledge/
 config/petaledge.local.json
+# PetalEdge model packages: face.pxe holds enrolled people's face data and must never be committed
+models/petaledge/
 
-# MediaPipe files copied from PetalEdge by scripts/petaledge_assets.py
-web/public/mediapipe/
+*.tsbuildinfo
 certs/

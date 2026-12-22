@@ -7,18 +7,28 @@ A game-like driving simulator built on **MetaDrive**. You drive manually or enga
 - Architecture and decisions: [docs/ARCHITECTURE_PROPOSAL.md](docs/ARCHITECTURE_PROPOSAL.md)
 - Phase reports: [reports/](reports/)
 
-## Quick start (play)
+## Quick start
+
+Windows 10/11 64-bit, with [Git](https://git-scm.com) and an internet connection:
 
 ```powershell
-scripts\run.bat            # builds the web UI on first run, starts the simulator, opens http://127.0.0.1:8090
+git clone https://github.com/kerthi0708-sketch/Multimodal-AI-Powered-Autonomous-Vehicle-Simulator.git
+cd Multimodal-AI-Powered-Autonomous-Vehicle-Simulator
+.\start_simulator.bat
 ```
 
-Or manually:
+That is all. The script installs uv and Node.js if they are missing, creates the Python environments, downloads the simulator assets, builds the web page, starts the simulator and opens http://127.0.0.1:8091/three.html. The first run downloads several GB and can take a long time; later runs are quick. After `git pull`, run the same script again. To use another port: `$env:AVSIM_PORT = "8095"`.
 
-```powershell
-cd web; npm install; npm run build; cd ..
-.venv\Scripts\python -m avsim.server --port 8090      # then open http://127.0.0.1:8090
-```
+An NVIDIA GPU is recommended. Without one the simulator runs, but slowly (see [Hardware requirements](#hardware-requirements)).
+
+### Face unlock, gestures and voice
+
+- **Face unlock is optional.** No face model is included, because it holds people's face data. Without one the car starts unlocked. To turn face unlock on, save your own PetalEdge face export as `models/petaledge/face.pxe` (never commit it).
+- **Hand gestures and voice** use `models/petaledge/gesture.pe` and `audio.pe`. If they are not there, the rest of the simulator works and those two controls stay unavailable.
+
+### MetaDrive view
+
+The original MetaDrive simulator is at http://127.0.0.1:8091/ and uses `models/best.pt`.
 
 Pick a scenario, press **START DRIVE**, then drive. The first start takes about 20–40 s while the perception model loads.
 
@@ -58,19 +68,11 @@ Recordings are saved to `recordings/<timestamp>_<scenario>/` (`annotated.mp4`, `
 
 **CPU-only inference is supported** but is slow: about 8 detections/s, and the simulation drops to about 12 FPS. See `reports/phase0_concurrency_cpu_960.json`.
 
-## Setup
+## Setup details
 
-Prerequisites: **Python 3.11** (MetaDrive 0.4.3 requires < 3.12) and **[uv](https://docs.astral.sh/uv/)**. The system Python is never modified; everything installs into `.venv`.
+`start_simulator.bat` does all of the setup (`--setup` sets up without starting). Everything Python installs into `.venv` and `.venv-petaledge`; the system Python is not changed. To check GPU, OpenGL and model integrity:
 
 ```powershell
-cd AutonomousVehicle
-# 1. Create the isolated environment from the lockfile (PyTorch comes from the cu118 index)
-uv sync --python "C:\Users\<you>\AppData\Local\Programs\Python\Python311\python.exe"
-
-# 2. Download MetaDrive assets once (~168 MB; also happens automatically on first run)
-.venv\Scripts\python -m metadrive.pull_asset
-
-# 3. Verify hardware, CUDA, OpenGL, pinned versions and model integrity
 .venv\Scripts\python -m avsim.eval.check_env
 ```
 

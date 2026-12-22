@@ -1,6 +1,6 @@
 import time, torch, numpy as np, cv2
 from ultralytics import YOLO
-m = YOLO(r'C:/Users/Admin/Downloads/best.pt')
+m = YOLO(r'models/best.pt')
 img = cv2.resize(cv2.imread('train/results.png'), (800, 450))
 for dev, half, sz in [(0, False, 640), (0, True, 640), (0, False, 480), ('cpu', False, 640), ('cpu', False, 480)]:
     for _ in range(5): m.predict(img, imgsz=sz, device=dev, half=half, verbose=False)
