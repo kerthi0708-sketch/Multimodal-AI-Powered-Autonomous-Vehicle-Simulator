@@ -236,13 +236,14 @@ export class Pedestrians {
         p.obj.userData.castSh = castSh;
         p.obj.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = castSh; });
       }
-      // Animation LOD: full rate < 60 m, every 3rd frame 60..115 m
+      // Animation LOD: full rate < 60 m, every 3rd frame 60..90 m; stride matched to ground speed so feet don't slide
       if (distCam < 60 || (this.frameCounter + p.frameIdx) % 3 === 0) {
         const w = moving ? 1 : 0;
         const stepDt = distCam < 60 ? dt : dt * 3;
-        p.walk.weight += (w - p.walk.weight) * Math.min(1, stepDt * 8);
+        const groundSpd = moving ? (p.script ? p.script.speed : p.edge?.cross ? Math.max(p.speed, 1.55) : p.speed) : 0;
+        p.walk.weight += (w - p.walk.weight) * Math.min(1, stepDt * 6);
         p.idle.weight = 1 - p.walk.weight;
-        p.walk.timeScale = moving ? (p.script ? p.script.speed : p.speed) / 1.3 : 1;
+        p.walk.timeScale = moving ? Math.max(0.55, Math.min(1.65, groundSpd / 1.25)) : 1;
         p.mixer.update(stepDt);
       }
     }

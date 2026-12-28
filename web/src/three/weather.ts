@@ -108,11 +108,11 @@ export class Weather {
     this.wetness += (target - this.wetness) * Math.min(1, dt * 1.2);
     const w = this.wetness;
 
-    // Smooth wet road reflections
+    // Smooth wet road reflections (wet asphalt ~0.38, avoids looking like ice)
     const asp = M.asphalt as THREE.MeshStandardMaterial | undefined;
-    if (asp) asp.roughness = 0.88 - w * 0.64;
+    if (asp) asp.roughness = 0.88 - w * 0.5;
     const pav = M.paving as THREE.MeshStandardMaterial | undefined;
-    if (pav) pav.roughness = 0.9 - w * 0.54;
+    if (pav) pav.roughness = 0.9 - w * 0.44;
     this.puddleMat.opacity = 0.14 + w * 0.58; // subtle oil/damp patches even dry, mirror puddles when wet
 
     // Falling rain streaks
@@ -143,13 +143,13 @@ export class Weather {
   }
 }
 
-/** Instanced soft contact-shadow discs under every traffic vehicle (1 draw call, zero shadow-map cost). */
+/** Instanced soft contact-shadow discs under every traffic vehicle, pedestrian & animal (1 draw call). */
 export class ContactShadows {
   private mesh: THREE.InstancedMesh;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion();
   private e = new THREE.Euler(); private p = new THREE.Vector3(); private s = new THREE.Vector3();
 
-  constructor(scene: THREE.Scene, maxCars: number) {
+  constructor(scene: THREE.Scene, maxItems: number) {
     const tex = (() => {
       const c = document.createElement("canvas"); c.width = c.height = 64;
       const x = c.getContext("2d")!;
@@ -163,15 +163,20 @@ export class ContactShadows {
       map: tex, transparent: true, depthWrite: false, opacity: 0.9,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     });
-    this.mesh = new THREE.InstancedMesh(geo, mat, maxCars);
+    this.mesh = new THREE.InstancedMesh(geo, mat, maxItems + 120);
     this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.renderOrder = 1;
     scene.add(this.mesh);
   }
 
-  update(cars: { x: number; z: number; h: number; L: number; W: number; visible: boolean }[], ex: number, ez: number, night: number) {
+  update(
+    cars: { x: number; z: number; h: number; L: number; W: number; visible: boolean }[],
+    ex: number, ez: number, night: number,
+    vrus: { x: number; z: number; visible?: boolean; obj?: THREE.Object3D; kind?: string }[] = [],
+  ) {
     (this.mesh.material as THREE.MeshBasicMaterial).opacity = 0.85 - night * 0.35;
     let n = 0;
-    for (let i = 0; i < cars.length && n < this.mesh.instanceMatrix.count; i++) {
+    const cap = this.mesh.instanceMatrix.count;
+    for (let i = 0; i < cars.length && n < cap; i++) {
       const c = cars[i];
       if (!c.visible || Math.abs(c.x - ex) > 110 || Math.abs(c.z - ez) > 110) continue;
       this.p.set(c.x, 0.015, c.z);
@@ -179,7 +184,104 @@ export class ContactShadows {
       this.s.set(c.L * 1.18, 1, c.W * 1.28);
       this.mesh.setMatrixAt(n++, this.m.compose(this.p, this.q, this.s));
     }
+    this.q.identity();
+    for (let i = 0; i < vrus.length && n < cap; i++) {
+      const v = vrus[i];
+      if (v.visible === false || Math.abs(v.x - ex) > 75 || Math.abs(v.z - ez) > 75) continue;
+      const y = v.obj ? v.obj.position.y + 0.012 : 0.012;
+      const r = v.kind === "cow" ? 1.55 : v.kind === "dog" ? 0.65 : 0.72;
+      this.p.set(v.x, y, v.z);
+      this.s.set(r, 1, r);
+      this.mesh.setMatrixAt(n++, this.m.compose(this.p, this.q, this.s));
+    }
     this.mesh.count = n;
     this.mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
+/** Pooled tyre rain-spray & dry road dust particles trailing behind moving vehicles (1 draw call). */
+export class VehicleSpray {
+  private pts: THREE.Points;
+  private pos: Float32Array;
+  private vel: Float32Array;
+  private age: Float32Array;
+  private maxAge: Float32Array;
+  private mat: THREE.PointsMaterial;
+  private cursor = 0;
+  private readonly count = 260;
+
+  constructor(scene: THREE.Scene) {
+    this.pos = new Float32Array(this.count * 3);
+    this.vel = new Float32Array(this.count * 3);
+    this.age = new Float32Array(this.count);
+    this.maxAge = new Float32Array(this.count);
+    for (let i = 0; i < this.count; i++) {
+      this.pos[i * 3 + 1] = -999;
+      this.age[i] = 99;
+      this.maxAge[i] = 1;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3));
+    const tex = (() => {
+      const c = document.createElement("canvas"); c.width = c.height = 32;
+      const x = c.getContext("2d")!;
+      const gr = x.createRadialGradient(16, 16, 1, 16, 16, 15);
+      gr.addColorStop(0, "rgba(255,255,255,0.65)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
+      return new THREE.CanvasTexture(c);
+    })();
+    this.mat = new THREE.PointsMaterial({
+      map: tex, color: 0xd0d8e0, size: 1.15, transparent: true, opacity: 0.28,
+      depthWrite: false, sizeAttenuation: true,
+    });
+    this.pts = new THREE.Points(g, this.mat);
+    this.pts.frustumCulled = false;
+    scene.add(this.pts);
+  }
+
+  private emit(x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number) {
+    const i = this.cursor; this.cursor = (this.cursor + 1) % this.count;
+    const o = i * 3;
+    this.pos[o] = x; this.pos[o + 1] = y; this.pos[o + 2] = z;
+    this.vel[o] = vx; this.vel[o + 1] = vy; this.vel[o + 2] = vz;
+    this.age[i] = 0; this.maxAge[i] = life;
+  }
+
+  update(dt: number, cars: { x: number; z: number; h: number; L: number; W: number; v: number; visible: boolean; type: string }[], ex: number, ez: number, wetness: number) {
+    const wet = wetness > 0.2;
+    this.mat.color.setHex(wet ? 0xdbe8f5 : 0xc2b298);
+    this.mat.opacity = wet ? 0.34 * wetness : 0.14;
+    this.mat.size = wet ? 1.25 : 0.95;
+
+    for (let i = 0; i < cars.length; i++) {
+      const c = cars[i];
+      if (!c.visible || c.v < (wet ? 4.5 : 7.5)) continue;
+      if (Math.abs(c.x - ex) > 90 || Math.abs(c.z - ez) > 90) continue;
+      const isHeavy = c.type === "bus" || c.type === "truck";
+      if (rnd() > (wet ? 0.45 : isHeavy ? 0.25 : 0.05)) continue;
+      const fx = Math.cos(c.h), fz = -Math.sin(c.h), lx = fz, lz = -fx;
+      const side = (rnd() < 0.5 ? -1 : 1) * (c.W * 0.42);
+      this.emit(
+        c.x - fx * (c.L * 0.48) + lx * side,
+        0.22,
+        c.z - fz * (c.L * 0.48) + lz * side,
+        -fx * (c.v * 0.15) + (rnd() - 0.5) * 0.6,
+        wet ? 0.65 + rnd() * 0.6 : 0.35 + rnd() * 0.35,
+        -fz * (c.v * 0.15) + (rnd() - 0.5) * 0.6,
+        wet ? 0.65 : 0.85,
+      );
+    }
+
+    for (let i = 0; i < this.count; i++) {
+      if (this.age[i] >= this.maxAge[i]) continue;
+      this.age[i] += dt;
+      const o = i * 3;
+      if (this.age[i] >= this.maxAge[i]) { this.pos[o + 1] = -999; continue; }
+      this.pos[o] += this.vel[o] * dt;
+      this.pos[o + 1] += this.vel[o + 1] * dt;
+      this.pos[o + 2] += this.vel[o + 2] * dt;
+      this.vel[o + 1] -= 0.45 * dt;
+    }
+    (this.pts.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
   }
 }

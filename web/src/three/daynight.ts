@@ -46,6 +46,8 @@ export class DayNight {
   private envGround: THREE.Mesh;
   private envRT: THREE.WebGLRenderTarget | null = null;
   private lastEnvElev = -999;
+  private lastEnvWet = -1;
+  private wetness = 0;
   onChange: ((hour: number, mode: "auto" | "manual") => void) | null = null;
 
   constructor(private d: DayNightDeps, pointLights = 4) {
@@ -60,7 +62,7 @@ export class DayNight {
     );
     this.envScene.add(this.envGround);
     for (let i = 0; i < pointLights; i++) {
-      const p = new THREE.PointLight(0xffd9a0, 0, 26, 1.6); p.position.set(0, 7.6, 0); d.scene.add(p); this.points.push(p);
+      const p = new THREE.PointLight(0xffd296, 0, 32, 1.8); p.position.set(0, 7.6, 0); d.scene.add(p); this.points.push(p);
     }
     const q = new URLSearchParams(location.search).get("time");
     if (q != null && Number.isFinite(Number(q))) this.setManual(Number(q), true);
@@ -75,12 +77,13 @@ export class DayNight {
   get sun() { return this.sunDir; }
 
   /** call every frame */
-  update(dt: number, egoX: number, egoZ: number) {
+  update(dt: number, egoX: number, egoZ: number, wetness = 0) {
+    this.wetness = wetness;
     if (this.mode === "auto") this.target = DayNight.clock();
     // ease towards the target along the shorter way round the clock (manual changes: ~4 s)
     let diff = this.target - this.hour; if (diff > 12) diff -= 24; if (diff < -12) diff += 24;
     if (Math.abs(diff) > 1e-4) this.hour = (this.hour + diff * Math.min(1, dt * (this.mode === "auto" ? 5 : 0.9)) + 24) % 24;
-    if (Math.abs(this.hour - this.applied) > 0.003) this.apply();
+    if (Math.abs(this.hour - this.applied) > 0.003 || Math.abs(wetness - this.lastEnvWet) > 0.3) this.apply();
     // a few real lights at the street lamps nearest to the car (night only)
     this.pointT -= dt;
     if (this.pointT <= 0) {
@@ -89,7 +92,7 @@ export class DayNight {
       const near = on ? this.d.lamps.map((l) => [Math.hypot(l.hx - egoX, l.hz - egoZ), l] as const).filter(([dd]) => dd < 90).sort((a, b) => a[0] - b[0]).slice(0, this.points.length) : [];
       this.points.forEach((p, i) => {
         const l = near[i]?.[1];
-        p.intensity = l ? 38 * this.night : 0; p.visible = !!l;
+        p.intensity = l ? 20 * this.night : 0; p.visible = !!l;
         if (l) p.position.set(l.hx, 7.4, l.hz);
       });
     }
@@ -106,12 +109,14 @@ export class DayNight {
     if (elev > -3) this.sunDir.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - Math.max(elev, 2)), az);
     else this.sunDir.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 35), az + Math.PI);
     Object.assign(d.sky.material.uniforms.sunPosition.value, new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elev), az));
-    d.sky.material.uniforms.turbidity.value = 4 + golden * 5; d.sky.material.uniforms.rayleigh.value = 1.1 + golden * 1.6;
+    d.sky.material.uniforms.turbidity.value = 4 + golden * 5 + this.wetness * 4.5;
+    d.sky.material.uniforms.rayleigh.value = 1.1 + golden * 1.6 - this.wetness * 0.4;
     d.sky.visible = elev > -9;
     this.bgColor.copy(NIGHT.bg); d.scene.background = d.sky.visible ? null : this.bgColor;
-    // Regenerate outdoor sky environment reflections whenever solar elevation shifts meaningfully
-    if (Math.abs(elev - this.lastEnvElev) > 4.0) {
+    // Regenerate outdoor sky environment reflections when solar elevation or weather changes noticeably
+    if (Math.abs(elev - this.lastEnvElev) > 4.0 || Math.abs(this.wetness - this.lastEnvWet) > 0.3) {
       this.lastEnvElev = elev;
+      this.lastEnvWet = this.wetness;
       this.envSky.visible = elev > -9;
       Object.assign(this.envSky.material.uniforms.sunPosition.value, d.sky.material.uniforms.sunPosition.value);
       this.envSky.material.uniforms.turbidity.value = d.sky.material.uniforms.turbidity.value;

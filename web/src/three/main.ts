@@ -4,14 +4,11 @@
 // (scripts/threejs_*). Keep-left Indian traffic.
 import * as THREE from "three";
 import { Sky } from "three/examples/jsm/objects/Sky.js";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { makeMaterials, setSeed, rnd, M, NIGHT_MATS } from "./kit";
+import { makeMaterials, setSeed, rnd, M, NIGHT_MATS, WIND } from "./kit";
 import { DayNight, VehicleGlow } from "./daynight";
 import { SpatialAudio } from "./audio";
-import { Weather, ContactShadows } from "./weather";
+import { Weather, ContactShadows, VehicleSpray } from "./weather";
+import { PostPipeline } from "./post";
 import { buildCar } from "./petalCar";
 import { buildWorld, lanes, allLanes, laneAt, lanePoint, laneLocal, laneHeading, signals, signalState, stopLines, mapJson, ROADS, onRoad, inIntersection, type Lane } from "./street";
 import { Traffic, pickType, PAINTS, type ChaosLevel } from "./traffic";
@@ -32,14 +29,22 @@ import { PLACES } from "./city/layout";
 // ---------------- quality presets ----------------
 const Q = new URLSearchParams(location.search);
 const QUALITY = (Q.get("q") || "med") as "low" | "med" | "high";
-const PRESET = { low: { pr: 0.75, shadow: 0, aa: false, traffic: 110, peds: 24 }, med: { pr: 1, shadow: 2048, aa: true, traffic: 180, peds: 44 },
-  high: { pr: Math.min(devicePixelRatio, 1.5), shadow: 4096, aa: true, traffic: 240, peds: 64 } }[QUALITY];
+const PRESET = {
+  low: { pr: Math.min(devicePixelRatio || 1, 0.75), shadow: 0, aa: false, traffic: 110, peds: 24 },
+  med: { pr: Math.min(devicePixelRatio || 1, 1.0), shadow: 2048, aa: true, traffic: 180, peds: 44 },
+  high: { pr: Math.min(devicePixelRatio || 1, 1.5), shadow: 4096, aa: true, traffic: 240, peds: 64 },
+}[QUALITY];
+
+const TM_MAP = { aces: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping, neutral: THREE.NeutralToneMapping } as const;
+type TMName = keyof typeof TM_MAP;
+const TM_Q = (Q.get("tm") || "agx").toLowerCase() as TMName;
 
 export const renderer = new THREE.WebGLRenderer({ antialias: PRESET.aa, powerPreference: "high-performance" });
 renderer.setPixelRatio(PRESET.pr);
 renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.85;
-renderer.shadowMap.enabled = PRESET.shadow > 0; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = TM_MAP[TM_Q] ?? THREE.AgXToneMapping;
+renderer.toneMappingExposure = 0.92;
+renderer.shadowMap.enabled = PRESET.shadow > 0; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;   // shadow map rendered once per frame, reused by the AI camera and mirrors
 document.body.prepend(renderer.domElement);
 
@@ -76,6 +81,7 @@ export const traffic = new Traffic(fleet, PRESET.traffic, CHAOS_Q === "calm" || 
 const glow = new VehicleGlow(scene, PRESET.traffic);
 const vehExtras = new VehicleExtras(scene, PRESET.traffic);
 const contactShadows = new ContactShadows(scene, PRESET.traffic);
+const spray = new VehicleSpray(scene);
 const sAudio = new SpatialAudio(Q.get("mute") === "1");
 traffic.onHorn = (e) => sAudio.playHorn(e, ego.x, ego.z, ego.h);
 loading.textContent = "Loading pedestrians…"; loading.style.display = "block"; loading.style.color = "#e8ecf1";
@@ -107,15 +113,8 @@ spawn(START, 40);
 
 export const cam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.06, 1200);
 cam.layers.enable(EGO_LAYER);
-// Restrained bloom on high quality only (keeps med & low comfortably fast and AI camera 1:1)
-let composer: EffectComposer | null = null;
-if (QUALITY === "high") {
-  composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, cam));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.2, 0.35, 0.96));
-  composer.addPass(new OutputPass());
-}
-addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight); composer?.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+const post = new PostPipeline(renderer, scene, cam, QUALITY, innerWidth, innerHeight, Q.get("post") === "1");
+addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
 addEventListener("pointerdown", () => sAudio.unlock(), { passive: true });
 
 export const aiCam = new AICamera(renderer);
@@ -599,11 +598,15 @@ function frame(now: number) {
     drawCluster(car.cluster.canvas, ds); car.cluster.tex.needsUpdate = true;
     drawCentre(car.centre.canvas, ego, ds, useNav.getState()); car.centre.tex.needsUpdate = true;
   }
-  dayNight.update(dt, ego.x, ego.z); sun.copy(dayNight.sun);
+  WIND.uTime.value = simT;
+  dayNight.update(dt, ego.x, ego.z, weather.wetness); sun.copy(dayNight.sun);
+  aiCam.syncToneMapping();
   weather.update(dt, freeCam ? freeCam.t : cam.position, view === "fpv" && !freeCam);
+  traffic.wetness = weather.wetness;
+  spray.update(dt, traffic.cars, freeCam ? freeCam.t.x : cam.position.x, freeCam ? freeCam.t.z : cam.position.z, weather.wetness);
   sAudio.update(ego.v, veh.ignition, dayNight.night, weather.wetness);
   glow.update(traffic.cars, ego.x, ego.z, dayNight.night);
-  contactShadows.update(traffic.cars, freeCam ? freeCam.t.x : cam.position.x, freeCam ? freeCam.t.z : cam.position.z, dayNight.night);
+  contactShadows.update(traffic.cars, freeCam ? freeCam.t.x : cam.position.x, freeCam ? freeCam.t.z : cam.position.z, dayNight.night, vrusBuf);
   vehExtras.update(traffic.cars, freeCam ? freeCam.t.x : cam.position.x, freeCam ? freeCam.t.z : cam.position.z, simT);
   if (dayNight.night > 0.55 && !veh.headlights && !lightsOverride && veh.ignition) { setHeadlights(true); autoLights = true; logEvent("info", "AUTO_HEADLIGHTS", "Headlights on automatically (night)"); }
   else if (dayNight.night < 0.3) { if (autoLights && veh.headlights) { setHeadlights(false); logEvent("info", "AUTO_HEADLIGHTS", "Headlights off automatically (daylight)"); } autoLights = false; lightsOverride = false; }
@@ -615,8 +618,7 @@ function frame(now: number) {
   world.update(cam.position.x, cam.position.z);
   if (!capturing) {
     renderer.shadowMap.needsUpdate = true;
-    if (composer) composer.render();
-    else renderer.render(scene, cam);
+    if (!post.render(dayNight.night, weather.wetness)) renderer.render(scene, cam);
     perf.calls = renderer.info.render.calls; perf.tris = renderer.info.render.triangles;
     if (view === "fpv" && !freeCam) { mirrors.update(renderer, scene); perf.mirror.push(mirrors.lastMs); if (perf.mirror.length > 200) perf.mirror.splice(0, 100); }
     void aiTick(now);
@@ -1012,7 +1014,7 @@ export function stats() {
     aiRenderMs: med(perf.ai), aiReadbackMs: med(perf.read), aiJpegMs: med(perf.enc), jpegKB: perf.jpegKB,
     lidarMs: med(perf.lidar), mirrorMs: med(perf.mirror), heapMB: mem ? mem.usedJSHeapSize / 2 ** 20 : null, quality: QUALITY,
     speedKmh: ego.v * 3.6, trafficCount: traffic.cars.length, gpuTextures: renderer.info.memory.textures,
-    gpuGeometries: renderer.info.memory.geometries };
+    gpuGeometries: renderer.info.memory.geometries, post: post.timings, exposure: aiCam.exposureCheck() };
 }
 function resetTraffic() { traffic.scenarioActive = false; peds.scenarioActive = false; streetLife.setAll(true); for (const c of traffic.cars) { c.visible = true; c.parked = !!c.kerbParked; } spawn(START, 40); freeCam = null; paused = false; }
 
@@ -1042,6 +1044,9 @@ window.__avsim = { captureFrame, stats, resetTraffic, keys, showroom, modelCount
   checkOverlaps: (pad = -0.05) => traffic.countOverlaps(pad),
   setRain: (on: boolean) => { weather.setRain(on); return weather.enabled; },
   setMute: (m: boolean) => { sAudio.setMuted(m); return sAudio.muted; },
+  exposureCheck: () => aiCam.exposureCheck(),
+  postTimings: () => post.timings,
+  setToneMapping: (m: TMName) => { if (TM_MAP[m] !== undefined) { renderer.toneMapping = TM_MAP[m]; aiCam.syncToneMapping(); } return aiCam.exposureCheck(); },
   command: (name: string, args?: Record<string, unknown>) => command(name, args ?? {}, "test"), status: vehicleStatus, events: () => events.slice(),
   pedCount: () => peds.peds.filter((p) => p.active).length,
   ai: () => ({ state: link?.state ?? "off", info: link?.info ?? {}, error: link?.error ?? "", latest: link?.latest ?? null, autopilot: apEngaged, setKmh, sent: link?.sent ?? 0, recv: link?.recv ?? 0, dropped: link?.dropped ?? 0, rtt: med(link?.rtt ?? []) }),

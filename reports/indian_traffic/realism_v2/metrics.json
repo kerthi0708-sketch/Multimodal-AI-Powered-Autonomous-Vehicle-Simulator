@@ -1,0 +1,205 @@
+{
+  "exposure_checks": [
+    {
+      "tm": "aces",
+      "time": "day",
+      "hour": 13.0,
+      "screenExposure": 0.85,
+      "aiExposure": 0.85,
+      "diff": 0,
+      "toneMappingMatch": true,
+      "match": true,
+      "toneMapping": "aces"
+    },
+    {
+      "tm": "aces",
+      "time": "dusk",
+      "hour": 18.2,
+      "screenExposure": 0.8510760524776735,
+      "aiExposure": 0.8510760524776735,
+      "diff": 0,
+      "toneMappingMatch": true,
+      "match": true,
+      "toneMapping": "aces"
+    },
+    {
+      "tm": "aces",
+      "time": "night",
+      "hour": 21.5,
+      "screenExposure": 1.2,
+      "aiExposure": 1.2,
+      "diff": 0,
+      "toneMappingMatch": true,
+      "match": true,
+      "toneMapping": "aces"
+    },
+    {
+      "tm": "agx",
+      "time": "day",
+      "hour": 13.0,
+      "screenExposure": 0.85,
+      "aiExposure": 0.85,
+      "diff": 0,
+      "toneMappingMatch": true,
+      "match": true,
+      "toneMapping": "agx"
+    },
+    {
+      "tm": "agx",
+      "time": "dusk",
+      "hour": 18.2,
+      "screenExposure": 0.8510760524776735,
+      "aiExposure": 0.8510760524776735,
+      "diff": 0,
+      "toneMappingMatch": true,
+      "match": true,
+      "toneMapping": "agx"
+    },
+    {
+      "tm": "agx",
+      "time": "night",
+      "hour": 21.5,
+      "screenExposure": 1.2,
+      "aiExposure": 1.2,
+      "diff": 0,
+      "toneMappingMatch": true,
+      "match": true,
+      "toneMapping": "agx"
+    },
+    {
+      "tm": "neutral",
+      "time": "day",
+      "hour": 13.0,
+      "screenExposure": 0.85,
+      "aiExposure": 0.85,
+      "diff": 0,
+      "toneMappingMatch": true,
+      "match": true,
+      "toneMapping": "neutral"
+    },
+    {
+      "tm": "neutral",
+      "time": "dusk",
+      "hour": 18.2,
+      "screenExposure": 0.8510760524776735,
+      "aiExposure": 0.8510760524776735,
+      "diff": 0,
+      "toneMappingMatch": true,
+      "match": true,
+      "toneMapping": "neutral"
+    },
+    {
+      "tm": "neutral",
+      "time": "night",
+      "hour": 21.5,
+      "screenExposure": 1.2,
+      "aiExposure": 1.2,
+      "diff": 0,
+      "toneMappingMatch": true,
+      "match": true,
+      "toneMapping": "neutral"
+    }
+  ],
+  "presets": {
+    "med": {
+      "fps": 27.33574148198801,
+      "frameCpuMs": 31.90000000037253,
+      "drawCalls": 838,
+      "triangles": 1824678,
+      "aiRenderMs": 11.599999999627471,
+      "aiReadbackMs": 53.89999999944121,
+      "aiJpegMs": 21.90000000037253,
+      "jpegKB": 91.3515625,
+      "lidarMs": 4.3999999994412065,
+      "mirrorMs": 8.5,
+      "heapMB": 217.55914306640625,
+      "quality": "med",
+      "speedKmh": 0,
+      "trafficCount": 180,
+      "gpuTextures": 362,
+      "gpuGeometries": 823,
+      "post": {
+        "enabled": false,
+        "totalMs": 0,
+        "passes": {}
+      },
+      "exposure": {
+        "screenExposure": 0.8510760524776735,
+        "aiExposure": 0.8510760524776735,
+        "diff": 0,
+        "toneMappingMatch": true,
+        "match": true,
+        "toneMapping": "agx"
+      }
+    },
+    "low": {
+      "fps": 0.15672016048143747,
+      "frameCpuMs": 37.59999999962747,
+      "drawCalls": 571,
+      "triangles": 939005,
+      "aiRenderMs": 467,
+      "aiReadbackMs": 114.19999999925494,
+      "aiJpegMs": 5365.9000000003725,
+      "jpegKB": 91.9619140625,
+      "lidarMs": 7.2999999998137355,
+      "mirrorMs": 6.2000000001862645,
+      "heapMB": 187.30471801757812,
+      "quality": "low",
+      "speedKmh": 0.001722674923635463,
+      "trafficCount": 110,
+      "gpuTextures": 250,
+      "gpuGeometries": 645,
+      "post": {
+        "enabled": false,
+        "totalMs": 0,
+        "passes": {}
+      },
+      "exposure": {
+        "screenExposure": 0.85,
+        "aiExposure": 0.85,
+        "diff": 0,
+        "toneMappingMatch": true,
+        "match": true,
+        "toneMapping": "agx"
+      }
+    },
+    "high": {
+      "fps": 13.916500994035784,
+      "frameCpuMs": 29.90000000037253,
+      "drawCalls": 1,
+      "triangles": 1,
+      "aiRenderMs": 12.899999999441206,
+      "aiReadbackMs": 53.200000000186265,
+      "aiJpegMs": 28.699999999254942,
+      "jpegKB": 91.984375,
+      "lidarMs": 2.900000000372529,
+      "mirrorMs": 6.900000000372529,
+      "heapMB": 464.13054943084717,
+      "quality": "high",
+      "speedKmh": 0,
+      "trafficCount": 240,
+      "gpuTextures": 423,
+      "gpuGeometries": 689,
+      "post": {
+        "enabled": true,
+        "totalMs": 11,
+        "passes": {
+          "ao": 0,
+          "bloom": 1,
+          "grade": 1,
+          "output_tm_srgb": 1,
+          "smaa": 1
+        }
+      },
+      "exposure": {
+        "screenExposure": 0.85,
+        "aiExposure": 0.85,
+        "diff": 0,
+        "toneMappingMatch": true,
+        "match": true,
+        "toneMapping": "agx"
+      }
+    }
+  },
+  "console_errors": []
+}

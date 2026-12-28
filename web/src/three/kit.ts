@@ -239,6 +239,34 @@ function glassShop(x: CanvasRenderingContext2D, r: CanvasRenderingContext2D, ox:
   x.fillStyle = "rgba(20,24,28,.75)"; x.fillRect(ox + ow * 0.64, oy + 8, ow * 0.33, oh - 14);
 }
 
+/** Convert a greyscale canvas height field into a linear tangent-space normal map. */
+function heightToNormal(src: HTMLCanvasElement, strength = 1.6): THREE.CanvasTexture {
+  const w = src.width, h = src.height;
+  const sd = src.getContext("2d")!.getImageData(0, 0, w, h).data;
+  const out = cv(w, h), ox = out.getContext("2d")!, img = ox.createImageData(w, h);
+  const lum = (x: number, y: number) => sd[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (lum(x + 1, y) - lum(x - 1, y)) * strength;
+    const dy = (lum(x, y + 1) - lum(x, y - 1)) * strength;
+    const nx = -dx, ny = -dy, nz = 1.0;
+    const il = 1 / Math.hypot(nx, ny, nz);
+    const o = (y * w + x) * 4;
+    img.data[o] = ((nx * il * 0.5 + 0.5) * 255) | 0;
+    img.data[o + 1] = ((ny * il * 0.5 + 0.5) * 255) | 0;
+    img.data[o + 2] = ((nz * il * 0.5 + 0.5) * 255) | 0;
+    img.data[o + 3] = 255;
+  }
+  ox.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(out);
+  t.colorSpace = THREE.NoColorSpace;
+  t.anisotropy = 4;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/** Shared uniform updated each frame so tree foliage sways organically in the breeze (zero CPU per tree). */
+export const WIND = { uTime: { value: 0 }, uStrength: { value: 0.08 } };
+
 /** Anti-tiling: modulate the base colour by the same texture sampled at a much lower frequency. */
 function antiTile(m: THREE.MeshStandardMaterial, scale: number, amount: number) {
   m.onBeforeCompile = (s) => {
@@ -260,7 +288,9 @@ export function makeMaterials() {
   const plaster = canvasTex(256, 256, (x, w, h) => { x.fillStyle = "#e6e6e6"; x.fillRect(0, 0, w, h); speckle(x, w, h, 9000, 0.1, "0,0,0", "255,255,255"); });
   M.plaster = new THREE.MeshStandardMaterial({ map: plaster, vertexColors: true, roughness: 0.9 });
   // interlocking paver blocks (Indian footpaths), 4 m tile
-  const pav = canvasTex(512, 512, (x, w, h) => {
+  const pavCanvas = cv(512, 512);
+  {
+    const x = pavCanvas.getContext("2d")!, w = 512, h = 512;
     x.fillStyle = "#77736c"; x.fillRect(0, 0, w, h);
     const bw = 25.6, bh = 12.8;
     for (let j = 0; j < h / bh; j++) for (let i = -1; i < w / bw + 1; i++) {
@@ -270,9 +300,14 @@ export function makeMaterials() {
     }
     speckle(x, w, h, 14000, 0.14, "40,35,30", "255,255,255");
     for (let k = 0; k < 8; k++) { const g = x.createRadialGradient(0, 0, 2, 0, 0, 60); g.addColorStop(0, "rgba(40,34,26,.18)"); g.addColorStop(1, "rgba(40,34,26,0)"); x.save(); x.translate(rnd() * w, rnd() * h); x.fillStyle = g; x.fillRect(-60, -60, 120, 120); x.restore(); }
-  });
-  M.paving = new THREE.MeshStandardMaterial({ map: pav, vertexColors: true, roughness: 0.9 }); antiTile(M.paving as THREE.MeshStandardMaterial, 0.09, 0.08);
-  const asp = canvasTex(1024, 1024, (x, w, h) => {
+  }
+  const pav = tex(pavCanvas, true, true);
+  const pavN = heightToNormal(down(pavCanvas, 256), 1.4);
+  M.paving = new THREE.MeshStandardMaterial({ map: pav, normalMap: pavN, normalScale: new THREE.Vector2(0.45, 0.45), vertexColors: true, roughness: 0.9, metalness: 0.0 });
+  antiTile(M.paving as THREE.MeshStandardMaterial, 0.09, 0.08);
+  const aspCanvas = cv(1024, 1024);
+  {
+    const x = aspCanvas.getContext("2d")!, w = 1024, h = 1024;
     x.fillStyle = "#47484b"; x.fillRect(0, 0, w, h);
     speckle(x, w, h, 160000, 0.32, "12,12,14", "200,200,204");
     for (let i = 0; i < 14; i++) {
@@ -285,9 +320,12 @@ export function makeMaterials() {
       let a = rnd() * w, b = rnd() * h; x.beginPath(); x.moveTo(a, b);
       for (let k = 0; k < 12; k++) { a += rnd() * 36 - 15; b += rnd() * 36 - 15; x.lineTo(a, b); } x.stroke();
     }
-    for (let i = 0; i < 3; i++) { x.fillStyle = "rgba(30,30,33,.35)"; x.fillRect(rnd() * w, rnd() * h, 60 + rnd() * 120, 40 + rnd() * 80); } // patch repairs
-  });
-  M.asphalt = new THREE.MeshStandardMaterial({ map: asp, vertexColors: true, roughness: 0.88 }); antiTile(M.asphalt as THREE.MeshStandardMaterial, 0.071, 0.07);
+    for (let i = 0; i < 3; i++) { x.fillStyle = "rgba(30,30,33,.35)"; x.fillRect(rnd() * w, rnd() * h, 60 + rnd() * 120, 40 + rnd() * 80); }
+  }
+  const asp = tex(aspCanvas, true, true);
+  const aspN = heightToNormal(down(aspCanvas, 256), 1.9);
+  M.asphalt = new THREE.MeshStandardMaterial({ map: asp, normalMap: aspN, normalScale: new THREE.Vector2(0.55, 0.55), vertexColors: true, roughness: 0.88, metalness: 0.0 });
+  antiTile(M.asphalt as THREE.MeshStandardMaterial, 0.071, 0.07);
   const gr = canvasTex(512, 512, (x, w, h) => {
     x.fillStyle = "#5a6b3a"; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 20000; i++) { const g = (70 + rnd() * 75) | 0; x.strokeStyle = `rgba(${(g * 0.72) | 0},${g},${(g * 0.4) | 0},.55)`; const a = rnd() * w, b = rnd() * h; x.beginPath(); x.moveTo(a, b); x.lineTo(a + rnd() * 4 - 2, b - 3 - rnd() * 6); x.stroke(); }
@@ -331,7 +369,22 @@ export function makeMaterials() {
       x.beginPath(); x.ellipse(0, 0, 7 + rnd() * 4, 3 + rnd() * 2, 0, 0, 7); x.fill(); x.restore();
     }
   }, true, false);
-  M.leaf = new THREE.MeshStandardMaterial({ map: leaf, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85, vertexColors: true });
+  const leafMat = new THREE.MeshStandardMaterial({ map: leaf, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.82, metalness: 0.0, vertexColors: true });
+  leafMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uWindTime = WIND.uTime;
+    sh.uniforms.uWindStrength = WIND.uStrength;
+    sh.vertexShader = `uniform float uWindTime; uniform float uWindStrength;\n` + sh.vertexShader;
+    sh.vertexShader = sh.vertexShader.replace(
+      "#include <begin_vertex>",
+      `#include <begin_vertex>
+       float wf = sin(uWindTime * 1.4 + position.x * 0.35 + position.z * 0.28) * uWindStrength;
+       float wf2 = cos(uWindTime * 2.1 + position.z * 0.45) * uWindStrength * 0.45;
+       transformed.x += wf * clamp((position.y - 1.5) * 0.25, 0.0, 1.5);
+       transformed.z += wf2 * clamp((position.y - 1.5) * 0.25, 0.0, 1.5);`,
+    );
+  };
+  leafMat.customProgramCacheKey = () => "leafwind";
+  M.leaf = leafMat;
   const bark = canvasTex(128, 256, (x, w, h) => { x.fillStyle = "#5a4836"; x.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(${rnd() < 0.5 ? "30,24,18" : "140,124,104"},.35)`; x.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 6 + rnd() * 20); } });
   M.bark = new THREE.MeshStandardMaterial({ map: bark, vertexColors: true, roughness: 0.95 });
 }

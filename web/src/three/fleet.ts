@@ -73,9 +73,38 @@ export class GlbFleet {
   private add(parent: THREE.Object3D, key: string, type: string, v: BakedVehicle, tint: boolean, capacity: number, maxDist: number, isRider: boolean) {
     const meshes: THREE.InstancedMesh[] = [], bodyMeshes: THREE.InstancedMesh[] = [];
     v.parts.forEach((p, i) => {
-      const mat = p.material.clone();
       const isBody = tint && i === v.bodyIndex;
-      if (isBody) mat.color.set(0xffffff);
+      const isGlass = p.material.transparent || /glass|window/i.test(p.material.name || "") || (p.material.roughness < 0.15 && p.material.metalness > 0.4);
+      let mat: THREE.Material;
+      if (isBody) {
+        // Clearcoat automotive paint for crisp outdoor sky reflections
+        const pm = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          roughness: type === "truck" || type === "auto_rickshaw" ? 0.44 : 0.28,
+          metalness: type === "truck" || type === "auto_rickshaw" ? 0.1 : 0.24,
+          clearcoat: type === "truck" || type === "bus" ? 0.45 : 0.9,
+          clearcoatRoughness: 0.12,
+          vertexColors: p.material.vertexColors,
+          side: p.material.side,
+        });
+        mat = pm;
+      } else if (isGlass) {
+        const gm = new THREE.MeshPhysicalMaterial({
+          color: p.material.color,
+          map: p.material.map,
+          roughness: 0.05,
+          metalness: 0.65,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04,
+          transparent: p.material.transparent,
+          opacity: p.material.opacity,
+          vertexColors: p.material.vertexColors,
+          side: p.material.side,
+        });
+        mat = gm;
+      } else {
+        mat = p.material.clone();
+      }
       const im = new THREE.InstancedMesh(p.geometry, mat, capacity);
       im.name = `${key}:${i}`; im.userData = { key, type, body: isBody };
       im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; im.count = 0;

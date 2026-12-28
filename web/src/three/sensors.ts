@@ -1,8 +1,7 @@
 // Virtual sensors on the ego car.
 //  - AI camera: forward-facing RGB camera behind the windshield (same 60 deg x 36 deg FOV as the MetaDrive
-//    pipeline), rendered into a 960x540 target and converted with the SAME tone mapping / sRGB transform as
-//    the screen, so the AI analyses exactly what the user sees. Ego car hidden via layers (like a real
-//    ADAS camera, it does not see its own cabin).
+//    pipeline), rendered into a linear HDR half-float target and converted with the EXACT SAME tone mapping
+//    operator, live exposure, and sRGB transform as the screen. Ego car hidden via EGO_LAYER.
 //  - LiDAR: 720 horizontal rays (0.5 deg), 50 m, ray 0 forward, counter-clockwise; analytic ray casts against
 //    vehicle boxes, buildings and poles. Same normalised format as MetaDrive -> avsim.fusion reused as-is.
 //  - Ground-truth ID pass (EVALUATION ONLY): renders vehicles/signal heads in unique flat colours for scoring.
@@ -13,14 +12,35 @@ export const AI_W = 960, AI_H = 540, AI_HFOV = 60;
 export const AI_VFOV = (2 * Math.atan(Math.tan((AI_HFOV / 2) * Math.PI / 180) * AI_H / AI_W) * 180) / Math.PI;
 export const EGO_LAYER = 1;
 
+function makeToneMapShader(hdrTex: THREE.Texture, exposure: number, tm: THREE.ToneMapping): THREE.ShaderMaterial {
+  const fn =
+    tm === THREE.AgXToneMapping
+      ? "AgXToneMapping(c.rgb)"
+      : tm === THREE.NeutralToneMapping
+        ? "NeutralToneMapping(c.rgb)"
+        : "ACESFilmicToneMapping(c.rgb)";
+  return new THREE.ShaderMaterial({
+    uniforms: { tDiffuse: { value: hdrTex }, toneMappingExposure: { value: exposure } },
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+      #include <tonemapping_pars_fragment>
+      void main(){ vec4 c = texture2D(tDiffuse, vUv); c.rgb = ${fn}; gl_FragColor = sRGBTransferOETF(vec4(max(c.rgb, 0.0), 1.0)); }`,
+    depthTest: false, depthWrite: false,
+  });
+}
+
 export class AICamera {
   cam: THREE.PerspectiveCamera;
   private hdr: THREE.WebGLRenderTarget;
   out: THREE.WebGLRenderTarget;
-  private quad: THREE.Mesh; private qScene = new THREE.Scene(); private qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  private quad: THREE.Mesh;
+  private mat: THREE.ShaderMaterial;
+  private qScene = new THREE.Scene();
+  private qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private pixels = new Uint8Array(AI_W * AI_H * 4);
   private worker = new Worker(new URL("./jpegworker.ts", import.meta.url), { type: "module" });
   private jobs = new Map<number, (b: Blob) => void>(); private jobId = 0;
+  private activeTM: THREE.ToneMapping;
   lastMs = 0; lastReadMs = 0;
 
   constructor(private renderer: THREE.WebGLRenderer) {
@@ -28,17 +48,39 @@ export class AICamera {
     this.cam.layers.set(0);                              // never sees the ego car (layer 1)
     this.hdr = new THREE.WebGLRenderTarget(AI_W, AI_H, { type: THREE.HalfFloatType, samples: 4 });
     this.out = new THREE.WebGLRenderTarget(AI_W, AI_H, { type: THREE.UnsignedByteType });
-    const mat = new THREE.ShaderMaterial({
-      uniforms: { tDiffuse: { value: this.hdr.texture }, toneMappingExposure: { value: renderer.toneMappingExposure } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-      fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
-        #include <tonemapping_pars_fragment>
-        void main(){ vec4 c = texture2D(tDiffuse, vUv); c.rgb = ACESFilmicToneMapping(c.rgb); gl_FragColor = sRGBTransferOETF(vec4(c.rgb, 1.0)); }`,
-      depthTest: false, depthWrite: false,
-    });
-    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); this.qScene.add(this.quad);
+    this.activeTM = renderer.toneMapping;
+    this.mat = makeToneMapShader(this.hdr.texture, renderer.toneMappingExposure, this.activeTM);
+    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
+    this.qScene.add(this.quad);
     this.worker.onmessage = (e: MessageEvent<{ id: number; blob: Blob }>) => {
       const cb = this.jobs.get(e.data.id); this.jobs.delete(e.data.id); cb?.(e.data.blob);
+    };
+  }
+
+  /** Sync live exposure and tone-mapping operator from renderer so AI camera == screen always. */
+  syncToneMapping() {
+    if (this.activeTM !== this.renderer.toneMapping) {
+      this.activeTM = this.renderer.toneMapping;
+      const old = this.mat;
+      this.mat = makeToneMapShader(this.hdr.texture, this.renderer.toneMappingExposure, this.activeTM);
+      this.quad.material = this.mat;
+      old.dispose();
+    } else {
+      this.mat.uniforms.toneMappingExposure.value = this.renderer.toneMappingExposure;
+    }
+  }
+
+  exposureCheck() {
+    const aiExp = this.mat.uniforms.toneMappingExposure.value as number;
+    const scrExp = this.renderer.toneMappingExposure;
+    const tmMatch = this.activeTM === this.renderer.toneMapping;
+    return {
+      screenExposure: scrExp,
+      aiExposure: aiExp,
+      diff: Math.abs(scrExp - aiExp),
+      toneMappingMatch: tmMatch,
+      match: Math.abs(scrExp - aiExp) < 1e-6 && tmMatch,
+      toneMapping: this.activeTM === THREE.AgXToneMapping ? "agx" : this.activeTM === THREE.NeutralToneMapping ? "neutral" : "aces",
     };
   }
 
@@ -54,8 +96,13 @@ export class AICamera {
 
   render(scene: THREE.Scene) {
     const t0 = performance.now(), r = this.renderer, prev = r.getRenderTarget();
+    const prevTM = r.toneMapping;
+    // Always render scene into linear HDR target WITHOUT tone mapping, then apply TM + sRGB ONCE in qScene!
+    this.syncToneMapping();
+    r.toneMapping = THREE.NoToneMapping;
     r.setRenderTarget(this.hdr); r.render(scene, this.cam);
     r.setRenderTarget(this.out); r.render(this.qScene, this.qCam);
+    r.toneMapping = prevTM;
     r.setRenderTarget(prev);
     this.lastMs = performance.now() - t0;
   }
@@ -84,7 +131,6 @@ export class Lidar {
   scan(ox: number, oz: number, heading: number, vehicles: Box2[]) {
     const t0 = performance.now();
     const fx = Math.cos(heading), fz = -Math.sin(heading), lx = fz, lz = -fx;
-    // candidate obstacles within range (cheap broad phase)
     const R = this.range + 15;
     const boxes: Box2[] = vehicles.filter((b) => Math.abs(b.x - ox) < R && Math.abs(b.z - oz) < R);
     for (const c of colliders) if (Math.abs(c.cx - ox) < R + c.hx && Math.abs(c.cz - oz) < R + c.hz) boxes.push({ x: c.cx, z: c.cz, h: 0, hl: c.hx, hw: c.hz });
@@ -100,10 +146,9 @@ export class Lidar {
   }
 }
 function rayBox(ox: number, oz: number, dx: number, dz: number, b: Box2): number {
-  // transform into the box frame (box local x along its heading)
   const c = Math.cos(b.h), s = Math.sin(b.h);
   const rx = ox - b.x, rz = oz - b.z;
-  const px = rx * c - rz * s, pz = rx * s + rz * c;          // local coordinates
+  const px = rx * c - rz * s, pz = rx * s + rz * c;
   const ux = dx * c - dz * s, uz = dx * s + dz * c;
   let tmin = -Infinity, tmax = Infinity;
   for (const [p, u, h] of [[px, ux, b.hl], [pz, uz, b.hw]]) {

@@ -17,7 +17,7 @@ import { rnd } from "./kit";
 import type { FleetModel, GlbFleet } from "./fleet";
 import {
   CHAOS_PRESETS, makeDriverProfile, ROAD_WEIGHT, timeDensityMul, SpatialHash, obbOverlap2D, wrapAngle, lerpAngle,
-  type ChaosLevel, type DriverProfile,
+  VEHICLE_PHYSICS, type ChaosLevel, type DriverProfile,
 } from "./traffic_model";
 
 export type { ChaosLevel };
@@ -54,15 +54,20 @@ export interface Car {
   px: number; pz: number; ph: number;
   // Physics target pose (latest fixed step)
   tx: number; tz: number; th: number;
-  // Phase 2 motion & lighting state (populated cleanly here)
+  // Phase 2/5 motion, physics & lighting state
   accel: number;
+  prevAccel: number;
+  massKg: number;
   braking: boolean;
   reversing: boolean;
   steerAngle: number;
   wheelSpin: number;
   pitch: number;
+  pitchVel: number;
   roll: number;
+  rollVel: number;
   lean: number;
+  leanVel: number;
   vibPhase: number;
   variant: number;           // per-instance seed 0..1 (dirt, plate, load, pillion)
 }
@@ -100,6 +105,7 @@ export class Traffic {
   cars: Car[] = [];
   chaos: ChaosLevel = "normal";
   hour = 13;
+  wetness = 0;                  // 0 dry .. 1 wet rain (extends braking & reduces corner grip)
   scenarioActive = false;       // disables rare ambient events & respawning during isolated test scenarios
   onHorn: ((e: HornEvent) => void) | null = null;
   targetCount: number;
@@ -166,8 +172,10 @@ export class Traffic {
         suddenBrakeT: 0, breakdownT: 0, wrongWay: false, stuckT: 0, hornCooldown: 2 + rnd() * 6,
         amberCommit: null, reactT: rnd() * profile.reactionS,
         px: 0, pz: 0, ph: spot.lane.heading, tx: 0, tz: 0, th: spot.lane.heading,
-        accel: 0, braking: false, reversing: false, steerAngle: 0, wheelSpin: rnd() * 6.28,
-        pitch: 0, roll: 0, lean: 0, vibPhase: rnd() * 100, variant: rnd(),
+        accel: 0, prevAccel: 0,
+        massKg: (VEHICLE_PHYSICS[type] ?? VEHICLE_PHYSICS.sedan).massKg + rnd() * (VEHICLE_PHYSICS[type] ?? VEHICLE_PHYSICS.sedan).loadKgMax,
+        braking: false, reversing: false, steerAngle: 0, wheelSpin: rnd() * 6.28,
+        pitch: 0, pitchVel: 0, roll: 0, rollVel: 0, lean: 0, leanVel: 0, vibPhase: rnd() * 100, variant: rnd(),
       };
       this.placePhys(c);
       c.px = c.tx = c.x; c.pz = c.tz = c.z; c.ph = c.th = c.h;
@@ -669,23 +677,36 @@ export class Traffic {
       c.latVel += (wantLatV - c.latVel) * Math.min(1, dt * 6.5);
       if (!c.conn) c.offLeft += c.latVel * dt;
 
-      // ---- IDM longitudinal dynamics ----
+      // ---- IDM + vehicle-physics longitudinal dynamics (mass/load, wet grip, corner grip, jerk limit) ----
+      const pSpec = VEHICLE_PHYSICS[c.type] ?? VEHICLE_PHYSICS.sedan;
+      const grip = 1.0 - this.wetness * 0.38; // wet asphalt increases stopping distance & lowers cornering grip
+      const pwrAccel = Math.min(pSpec.maxAccel, pSpec.powerW / (c.massKg * Math.max(c.v, 2.8)));
+      const aEff = Math.min(aMax, pwrAccel);
+      const bEff = Math.min(bComf, pSpec.maxDecel * grip * 0.55);
+      // Curvature grip-limited speed (heavy buses/trucks slow more in turns and roundabouts)
+      const turnR = c.conn ? Math.max(pSpec.minTurnR, c.conn.jn.type === "roundabout" ? 16 : 9) : c.lane.arc ? c.lane.arc.r : 999;
+      const cornerCap = Math.sqrt(Math.max(1.5, grip * pSpec.cornerGripG * 9.81 * turnR));
       const speedCap = c.conn
-        ? Math.min(c.v0 * ch.speedMul, c.conn.jn.type === "roundabout" ? 7.8 : 8.8)
+        ? Math.min(c.v0 * ch.speedMul, cornerCap, c.conn.jn.type === "roundabout" ? 8.0 : 9.0)
         : c.wrongWay
           ? Math.min(4.8, c.v0 * 0.45)
           : c.lane.arc
-            ? Math.min(c.v0 * ch.speedMul, 10.0)
+            ? Math.min(c.v0 * ch.speedMul, cornerCap, 10.5)
             : Math.min(c.v0 * ch.speedMul, c.lane.kmh / 3.6 + 1.8);
       const v0 = Math.max(2.0, speedCap);
-      const sStar = s0 + Math.max(0, c.v * T + (c.v * dv) / (2 * Math.sqrt(aMax * bComf)));
+      const sStar = s0 + Math.max(0, c.v * T + (c.v * dv) / (2 * Math.sqrt(Math.max(0.2, aEff * bEff))));
       const freeTerm = 1 - Math.pow(c.v / v0, 4);
       const intTerm = Math.pow(sStar / Math.max(gap, 0.08), 2);
-      const rawAcc = aMax * (freeTerm - intTerm);
-      const acc = c.suddenBrakeT > 0 ? Math.max(-7.5, Math.min(-3.5, rawAcc)) : Math.max(-8.0, Math.min(3.5, rawAcc));
+      const rawAcc = aEff * (freeTerm - intTerm);
+      const minDecel = -pSpec.maxDecel * grip;
+      const clampedAcc = c.suddenBrakeT > 0 ? Math.max(minDecel, Math.min(-3.0 * grip, rawAcc)) : Math.max(minDecel, Math.min(pwrAccel, rawAcc));
+      // Limit longitudinal jerk for organic starts & stops (emergency hard braking bypasses softly)
+      const maxDA = (clampedAcc < -4.5 ? pSpec.maxJerk * 2.2 : pSpec.maxJerk) * dt;
+      const acc = c.prevAccel + THREE.MathUtils.clamp(clampedAcc - c.prevAccel, -maxDA, maxDA);
+      c.prevAccel = acc;
       c.accel = acc;
       c.v = Math.max(0, c.v + acc * dt);
-      c.braking = (acc < -1.25 && c.v > 0.4) || (c.v < 0.25 && (atRed || c.kerbStopT > 0 || holdDist < 4));
+      c.braking = (acc < -1.15 && c.v > 0.35) || (c.v < 0.25 && (atRed || c.kerbStopT > 0 || holdDist < 4));
       c.reversing = false;
 
       // ---- Deadlock detection & legal yielding resolution ----
@@ -766,21 +787,27 @@ export class Traffic {
         this.overlapEvents++;
       }
 
-      // Update wheel spin, steering & chassis motion (Phase 2)
+      // Update wheel spin, steering-rate-limited angle & damped-spring chassis motion (Sections 3 & 5)
       const wr = c.type === "motorcycle" ? 0.31 : c.type === "auto_rickshaw" ? 0.22 : c.type === "bus" || c.type === "truck" ? 0.5 : 0.34;
       c.wheelSpin += (c.v * dt) / wr;
       const dH = wrapAngle(c.th - prevTh);
       const yawRate = dt > 1e-4 ? dH / dt : 0;
-      const wantSteer = THREE.MathUtils.clamp((yawRate * Math.max(c.L * 0.6, 1.5)) / Math.max(c.v, 2.5), -0.52, 0.52);
-      c.steerAngle += (wantSteer - c.steerAngle) * Math.min(1, dt * 8);
+      const wantSteer = THREE.MathUtils.clamp((yawRate * pSpec.wheelbase) / Math.max(c.v, 2.5), -0.52, 0.52);
+      const maxDS = pSpec.maxSteerRate * dt;
+      c.steerAngle += THREE.MathUtils.clamp(wantSteer - c.steerAngle, -maxDS, maxDS);
 
-      const wantPitch = THREE.MathUtils.clamp(-c.accel * (c.type === "bus" || c.type === "truck" ? 0.008 : 0.011), -0.065, 0.055);
+      // Damped harmonic springs: dip under braking, rebound & settle after stopping!
+      const wantPitch = THREE.MathUtils.clamp(-c.accel * (c.type === "bus" || c.type === "truck" ? 0.011 : 0.014), -0.075, 0.06);
       const latAcc = c.v * yawRate;
-      const wantRoll = THREE.MathUtils.clamp(latAcc * (c.type === "bus" || c.type === "truck" ? 0.012 : 0.009), -0.09, 0.09);
-      const wantLean = isTwo ? THREE.MathUtils.clamp(latAcc * 0.032, -0.32, 0.32) : 0;
-      c.pitch += (wantPitch - c.pitch) * Math.min(1, dt * 7);
-      c.roll += (wantRoll - c.roll) * Math.min(1, dt * 7);
-      c.lean += (wantLean - c.lean) * Math.min(1, dt * 8);
+      const wantRoll = THREE.MathUtils.clamp(latAcc * (c.type === "bus" || c.type === "truck" ? 0.015 : 0.011), -0.1, 0.1);
+      const wantLean = isTwo ? THREE.MathUtils.clamp(latAcc * 0.036, -0.34, 0.34) : 0;
+      const sk = pSpec.springK, sd = pSpec.springD;
+      c.pitchVel += ((wantPitch - c.pitch) * sk - c.pitchVel * sd) * dt;
+      c.pitch += c.pitchVel * dt;
+      c.rollVel += ((wantRoll - c.roll) * sk - c.rollVel * sd) * dt;
+      c.roll += c.rollVel * dt;
+      c.leanVel += ((wantLean - c.lean) * (sk * 1.1) - c.leanVel * (sd * 1.1)) * dt;
+      c.lean += c.leanVel * dt;
       c.prevLane = c.lane;
     }
 

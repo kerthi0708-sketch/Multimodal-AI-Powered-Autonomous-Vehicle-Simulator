@@ -13,7 +13,7 @@ const TYPE_LEN: Record<string, number> = { sedan: 4.45, hatchback: 3.85, suv: 4.
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(AI_W, AI_H); renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.85;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xcfd9e2, 140, 430);
 const sky = new Sky(); sky.scale.setScalar(4000); scene.add(sky);

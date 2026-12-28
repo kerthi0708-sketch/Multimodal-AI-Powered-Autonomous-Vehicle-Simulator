@@ -36,6 +36,32 @@ export const CHAOS_PRESETS: Record<ChaosLevel, ChaosParams> = {
   },
 };
 
+export interface VehiclePhysicsSpec {
+  massKg: number;            // base kerb mass (kg)
+  loadKgMax: number;         // random payload range (kg)
+  powerW: number;            // effective drive power (W)
+  maxAccel: number;          // traction-limited peak acceleration (m/s^2)
+  maxDecel: number;          // dry peak braking deceleration (m/s^2)
+  cornerGripG: number;       // lateral grip limit (g) dry
+  minTurnR: number;          // minimum turning radius (m)
+  wheelbase: number;         // effective wheelbase (m)
+  springK: number;           // suspension pitch/roll spring stiffness
+  springD: number;           // suspension damping
+  maxJerk: number;           // longitudinal jerk limit (m/s^3)
+  maxSteerRate: number;      // steering rate limit (rad/s)
+}
+
+export const VEHICLE_PHYSICS: Record<string, VehiclePhysicsSpec> = {
+  motorcycle:    { massKg: 150,   loadKgMax: 150,  powerW: 11000,  maxAccel: 3.6, maxDecel: 7.4, cornerGripG: 0.45, minTurnR: 3.2,  wheelbase: 1.32, springK: 36, springD: 7.2, maxJerk: 8.5, maxSteerRate: 2.2 },
+  auto_rickshaw: { massKg: 380,   loadKgMax: 240,  powerW: 7800,   maxAccel: 2.0, maxDecel: 5.4, cornerGripG: 0.30, minTurnR: 2.9,  wheelbase: 1.80, springK: 28, springD: 5.8, maxJerk: 5.2, maxSteerRate: 1.8 },
+  hatchback:     { massKg: 1020,  loadKgMax: 320,  powerW: 52000,  maxAccel: 2.9, maxDecel: 7.8, cornerGripG: 0.44, minTurnR: 5.0,  wheelbase: 2.52, springK: 26, springD: 6.2, maxJerk: 6.2, maxSteerRate: 1.55 },
+  sedan:         { massKg: 1280,  loadKgMax: 380,  powerW: 68000,  maxAccel: 3.1, maxDecel: 8.0, cornerGripG: 0.45, minTurnR: 5.3,  wheelbase: 2.68, springK: 24, springD: 5.8, maxJerk: 5.8, maxSteerRate: 1.45 },
+  suv:           { massKg: 1820,  loadKgMax: 520,  powerW: 92000,  maxAccel: 2.7, maxDecel: 7.2, cornerGripG: 0.36, minTurnR: 5.9,  wheelbase: 2.82, springK: 20, springD: 5.0, maxJerk: 5.2, maxSteerRate: 1.35 },
+  pickup:        { massKg: 1950,  loadKgMax: 950,  powerW: 85000,  maxAccel: 2.3, maxDecel: 6.5, cornerGripG: 0.32, minTurnR: 6.5,  wheelbase: 3.10, springK: 19, springD: 4.8, maxJerk: 4.6, maxSteerRate: 1.25 },
+  truck:         { massKg: 6200,  loadKgMax: 5800, powerW: 165000, maxAccel: 1.15, maxDecel: 4.8, cornerGripG: 0.24, minTurnR: 9.8,  wheelbase: 4.60, springK: 14, springD: 4.0, maxJerk: 2.8, maxSteerRate: 0.90 },
+  bus:           { massKg: 9200,  loadKgMax: 3600, powerW: 190000, maxAccel: 1.25, maxDecel: 5.0, cornerGripG: 0.25, minTurnR: 10.6, wheelbase: 5.40, springK: 13, springD: 3.8, maxJerk: 3.0, maxSteerRate: 0.85 },
+};
+
 export interface DriverProfile {
   speedMul: number;       // 0.78..1.25
   headwayT: number;       // desired time headway (s)
