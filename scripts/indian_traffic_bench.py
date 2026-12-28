@@ -83,6 +83,7 @@ def main():
     ap.add_argument("--video", action="store_true")
     ap.add_argument("--video-s", type=int, default=60)
     ap.add_argument("--soak", type=int, default=0)
+    ap.add_argument("--rain", action="store_true", help="Also capture rain/wet road screenshots")
     ap.add_argument("--static", action="store_true", help="Serve web/dist directly via http.server (no AI perception)")
     args = ap.parse_args()
 
@@ -185,6 +186,11 @@ def main():
             snap("night_driver", "() => { window.__avsim.time(21.5); window.__avsim.aerial(false); window.__avsim.freeView(null); window.__avsim.setView('fpv'); }")
             snap("night_chase", "() => { window.__avsim.time(21.5); window.__avsim.aerial(false); window.__avsim.freeView(null); window.__avsim.setView('chase'); }")
             snap("night_junction", "() => { window.__avsim.time(21.5); window.__avsim.aerial(false); window.__avsim.freeView([38, 18, 38], [0, 1, 0]); }")
+
+            if args.rain:
+                snap("rain_driver", "() => { window.__avsim.setRain && window.__avsim.setRain(true); window.__avsim.time(18.2); window.__avsim.aerial(false); window.__avsim.freeView(null); window.__avsim.setView('fpv'); }", 2.5)
+                snap("rain_night_junction", "() => { window.__avsim.time(21.5); window.__avsim.freeView([38, 18, 38], [0, 1, 0]); }", 2.0)
+                pg.evaluate("() => window.__avsim.setRain && window.__avsim.setRain(false)")
 
             # Optional 60s video sweep
             if args.video:

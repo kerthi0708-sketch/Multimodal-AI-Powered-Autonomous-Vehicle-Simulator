@@ -4,9 +4,14 @@
 // (scripts/threejs_*). Keep-left Indian traffic.
 import * as THREE from "three";
 import { Sky } from "three/examples/jsm/objects/Sky.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { makeMaterials, setSeed, rnd, M, NIGHT_MATS } from "./kit";
 import { DayNight, VehicleGlow } from "./daynight";
+import { SpatialAudio } from "./audio";
+import { Weather, ContactShadows } from "./weather";
 import { buildCar } from "./petalCar";
 import { buildWorld, lanes, allLanes, laneAt, lanePoint, laneLocal, laneHeading, signals, signalState, stopLines, mapJson, ROADS, onRoad, inIntersection, type Lane } from "./street";
 import { Traffic, pickType, PAINTS, type ChaosLevel } from "./traffic";
@@ -44,15 +49,14 @@ const sky = new Sky(); sky.scale.setScalar(4000); scene.add(sky);
 const sun = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 38), THREE.MathUtils.degToRad(140));
 Object.assign(sky.material.uniforms.sunPosition.value, sun);
 sky.material.uniforms.turbidity.value = 4; sky.material.uniforms.rayleigh.value = 1.1;
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.55;
+scene.environmentIntensity = 0.55;   // live outdoor sky PMREM is assigned by DayNight
 const hemi = new THREE.HemisphereLight(0xdfe9f5, 0x5d5a52, 0.9); scene.add(hemi);
 const sunLight = new THREE.DirectionalLight(0xfff2df, 2.6);
 sunLight.position.copy(sun).multiplyScalar(120); sunLight.castShadow = PRESET.shadow > 0;
 if (PRESET.shadow) {
   sunLight.shadow.mapSize.set(PRESET.shadow, PRESET.shadow);
-  Object.assign(sunLight.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 10, far: 300 });
-  sunLight.shadow.bias = -0.0004; sunLight.shadow.normalBias = 0.03;
+  Object.assign(sunLight.shadow.camera, { left: -58, right: 58, top: 58, bottom: -58, near: 10, far: 260 });
+  sunLight.shadow.bias = -0.00035; sunLight.shadow.normalBias = 0.025;
   sunLight.shadow.camera.layers.enable(EGO_LAYER);
 }
 scene.add(sunLight); scene.add(sunLight.target);
@@ -71,6 +75,9 @@ const CHAOS_Q = (Q.get("chaos") || "normal") as ChaosLevel;
 export const traffic = new Traffic(fleet, PRESET.traffic, CHAOS_Q === "calm" || CHAOS_Q === "chaotic" ? CHAOS_Q : "normal");
 const glow = new VehicleGlow(scene, PRESET.traffic);
 const vehExtras = new VehicleExtras(scene, PRESET.traffic);
+const contactShadows = new ContactShadows(scene, PRESET.traffic);
+const sAudio = new SpatialAudio(Q.get("mute") === "1");
+traffic.onHorn = (e) => sAudio.playHorn(e, ego.x, ego.z, ego.h);
 loading.textContent = "Loading pedestrians…"; loading.style.display = "block"; loading.style.color = "#e8ecf1";
 setSeed(13);
 export const peds = await Pedestrians.load(scene, Number(Q.get("peds") ?? PRESET.peds));
@@ -84,6 +91,7 @@ const obstacles = () => [...traffic.boxes(), ...peds.boxes(), ...streetLife.boxe
 export const car = buildCar(0x9e1b1b);
 car.g.traverse((o) => o.layers.set(EGO_LAYER));
 scene.add(car.g);
+const weather = new Weather(scene, car.tilt, Q.get("rain") === "1");
 const mirrors = new Mirrors(car);
 const beams = [-0.6, 0.6].map((zz) => {
   const l = new THREE.SpotLight(0xfff1d6, 0, 70, 0.42, 0.55, 1.2); l.position.set(1.95, 0.66, zz);
@@ -99,7 +107,16 @@ spawn(START, 40);
 
 export const cam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.06, 1200);
 cam.layers.enable(EGO_LAYER);
-addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+// Restrained bloom on high quality only (keeps med & low comfortably fast and AI camera 1:1)
+let composer: EffectComposer | null = null;
+if (QUALITY === "high") {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, cam));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.2, 0.35, 0.96));
+  composer.addPass(new OutputPass());
+}
+addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight); composer?.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+addEventListener("pointerdown", () => sAudio.unlock(), { passive: true });
 
 export const aiCam = new AICamera(renderer);
 export const lidar = new Lidar();
@@ -111,7 +128,9 @@ const INPUT = Q.get("input") !== "0";            // ?input=0: ignore the keyboar
 addEventListener("blur", () => { for (const k in keys) keys[k] = false; });     // no stuck keys after Alt-Tab
 addEventListener("keydown", (e) => {
   if (!INPUT) return;
+  sAudio.unlock();
   keys[e.code] = true;
+  if (e.code === "KeyM" && !e.repeat) { sAudio.setMuted(!sAudio.muted); toast(sAudio.muted ? "Audio muted" : "Audio on"); }
   if (e.code === "KeyC" && !e.repeat) command("camera", {}, "keyboard");
   if (e.code === "KeyI" && !e.repeat) command("ignition", {}, "keyboard");
   if (e.code === "KeyH" && !e.repeat) command("horn", {}, "keyboard");
@@ -581,7 +600,10 @@ function frame(now: number) {
     drawCentre(car.centre.canvas, ego, ds, useNav.getState()); car.centre.tex.needsUpdate = true;
   }
   dayNight.update(dt, ego.x, ego.z); sun.copy(dayNight.sun);
+  weather.update(dt, freeCam ? freeCam.t : cam.position, view === "fpv" && !freeCam);
+  sAudio.update(ego.v, veh.ignition, dayNight.night, weather.wetness);
   glow.update(traffic.cars, ego.x, ego.z, dayNight.night);
+  contactShadows.update(traffic.cars, freeCam ? freeCam.t.x : cam.position.x, freeCam ? freeCam.t.z : cam.position.z, dayNight.night);
   vehExtras.update(traffic.cars, freeCam ? freeCam.t.x : cam.position.x, freeCam ? freeCam.t.z : cam.position.z, simT);
   if (dayNight.night > 0.55 && !veh.headlights && !lightsOverride && veh.ignition) { setHeadlights(true); autoLights = true; logEvent("info", "AUTO_HEADLIGHTS", "Headlights on automatically (night)"); }
   else if (dayNight.night < 0.3) { if (autoLights && veh.headlights) { setHeadlights(false); logEvent("info", "AUTO_HEADLIGHTS", "Headlights off automatically (daylight)"); } autoLights = false; lightsOverride = false; }
@@ -593,7 +615,8 @@ function frame(now: number) {
   world.update(cam.position.x, cam.position.z);
   if (!capturing) {
     renderer.shadowMap.needsUpdate = true;
-    renderer.render(scene, cam);
+    if (composer) composer.render();
+    else renderer.render(scene, cam);
     perf.calls = renderer.info.render.calls; perf.tris = renderer.info.render.triangles;
     if (view === "fpv" && !freeCam) { mirrors.update(renderer, scene); perf.mirror.push(mirrors.lastMs); if (perf.mirror.length > 200) perf.mirror.splice(0, 100); }
     void aiTick(now);
@@ -693,10 +716,12 @@ function updateAIState() {
 const hudUpdate = mountHud(document.getElementById("hudroot")!, command);
 mountNav(() => ({ x: ego.x, z: ego.z, h: ego.h, v: ego.v }), () => control.mode(), command);
 mountTime({
-  get: () => ({ hour: dayNight.hour, mode: dayNight.mode, night: dayNight.night, chaos: traffic.chaos }),
+  get: () => ({ hour: dayNight.hour, mode: dayNight.mode, night: dayNight.night, chaos: traffic.chaos, rain: weather.enabled, mute: sAudio.muted }),
   setManual: (h) => dayNight.setManual(h),
   setAuto: () => dayNight.setAuto(),
   setChaos: (c) => { traffic.setChaos(c); peds.jaywalkRate = c === "calm" ? 0.002 : c === "chaotic" ? 0.025 : 0.008; },
+  setRain: (on) => weather.setRain(on),
+  setMute: (m) => { sAudio.unlock(); sAudio.setMuted(m); },
 });
 // arrival under autopilot: the route (and its destination stop) ends, so hold the car with a controlled stop
 nav.onArrive(() => { if (apEngaged) command("stop", {}, "navigation"); logEvent("info", "NAV_ARRIVED", useNav.getState().msg); });
@@ -1015,6 +1040,8 @@ declare global { interface Window { __avsim: unknown } }
 window.__avsim = { captureFrame, stats, resetTraffic, keys, showroom, modelCount: () => fleet.models.length, scenario, evalLog,
   trafficStats: (d = 100) => traffic.statsNear(d), setChaos: (l: ChaosLevel) => { traffic.setChaos(l); return traffic.chaos; },
   checkOverlaps: (pad = -0.05) => traffic.countOverlaps(pad),
+  setRain: (on: boolean) => { weather.setRain(on); return weather.enabled; },
+  setMute: (m: boolean) => { sAudio.setMuted(m); return sAudio.muted; },
   command: (name: string, args?: Record<string, unknown>) => command(name, args ?? {}, "test"), status: vehicleStatus, events: () => events.slice(),
   pedCount: () => peds.peds.filter((p) => p.active).length,
   ai: () => ({ state: link?.state ?? "off", info: link?.info ?? {}, error: link?.error ?? "", latest: link?.latest ?? null, autopilot: apEngaged, setKmh, sent: link?.sent ?? 0, recv: link?.recv ?? 0, dropped: link?.dropped ?? 0, rtt: med(link?.rtt ?? []) }),

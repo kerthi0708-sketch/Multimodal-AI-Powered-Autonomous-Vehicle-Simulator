@@ -426,9 +426,17 @@ export function buildWorld(scene: THREE.Scene): World {
       }
       if (rows.length) {
         const uvB = directionBoard(atlas, JSON.stringify(rows), rows, r.cls === "highway"), wB = 3.6, hB = (wB * (40 + rows.length * 68)) / 384;
-        const [bx, bz] = P(ax, c, al - dir * 80, side * (H + Math.min(r.walk, 3) * 0.55)), bb = T.at(bx, bz);
+        // Shift slightly clear of nearby street-light poles so no post slices through the board
+        let boardAlong = al - dir * 80;
+        const sideOff = side * (H + Math.min(r.walk, 3) * 0.65);
+        for (let tries = 0; tries < 3; tries++) {
+          const [tx, tz] = P(ax, c, boardAlong, sideOff);
+          if (!lamps.some((lp) => Math.hypot(lp.x - tx, lp.z - tz) < 3.6)) break;
+          boardAlong -= dir * 5.0;
+        }
+        const [bx, bz] = P(ax, c, boardAlong, sideOff), bb = T.at(bx, bz);
         for (const k of [-1, 1]) { const ox = Math.cos(ry) * k * wB * 0.4, oz = -Math.sin(ry) * k * wB * 0.4; bb.add("metal", CYL, 0x8a8f96, bx + ox, (2.2 + hB) / 2, bz + oz, 0, 0, 0, 0.06, 2.2 + hB, 0.06); colliders.push({ cx: bx + ox, cz: bz + oz, hx: 0.07, hz: 0.07, h: 3 }); }
-        signFace(bb, uvB, bx - Math.sin(ry) * 0.07, 2.2 + hB / 2, bz - Math.cos(ry) * 0.07, ry, wB, hB);
+        signFace(bb, uvB, bx + Math.sin(ry) * 0.08, 2.2 + hB / 2, bz + Math.cos(ry) * 0.08, ry, wB, hB);
       }
     }
   }

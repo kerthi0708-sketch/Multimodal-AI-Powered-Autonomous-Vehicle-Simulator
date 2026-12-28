@@ -4,7 +4,7 @@
 // player's automatic headlights. Everything is interpolated continuously from the solar elevation, and a
 // manual time change is eased over a few seconds, so lighting never jumps.
 import * as THREE from "three";
-import type { Sky } from "three/examples/jsm/objects/Sky.js";
+import { Sky } from "three/examples/jsm/objects/Sky.js";
 
 export interface DayNightDeps {
   scene: THREE.Scene; renderer: THREE.WebGLRenderer; sky: Sky; sunLight: THREE.DirectionalLight; hemi: THREE.HemisphereLight;
@@ -40,9 +40,25 @@ export class DayNight {
   private points: THREE.PointLight[] = [];
   private pointT = 0;
   private bgColor = new THREE.Color();
+  private pmrem: THREE.PMREMGenerator;
+  private envScene = new THREE.Scene();
+  private envSky: Sky;
+  private envGround: THREE.Mesh;
+  private envRT: THREE.WebGLRenderTarget | null = null;
+  private lastEnvElev = -999;
   onChange: ((hour: number, mode: "auto" | "manual") => void) | null = null;
 
   constructor(private d: DayNightDeps, pointLights = 4) {
+    this.pmrem = new THREE.PMREMGenerator(d.renderer);
+    this.pmrem.compileEquirectangularShader();
+    this.envSky = new Sky();
+    this.envSky.scale.setScalar(100);
+    this.envScene.add(this.envSky);
+    this.envGround = new THREE.Mesh(
+      new THREE.SphereGeometry(90, 12, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
+      new THREE.MeshBasicMaterial({ color: 0x55524c, side: THREE.BackSide }),
+    );
+    this.envScene.add(this.envGround);
     for (let i = 0; i < pointLights; i++) {
       const p = new THREE.PointLight(0xffd9a0, 0, 26, 1.6); p.position.set(0, 7.6, 0); d.scene.add(p); this.points.push(p);
     }
@@ -93,14 +109,28 @@ export class DayNight {
     d.sky.material.uniforms.turbidity.value = 4 + golden * 5; d.sky.material.uniforms.rayleigh.value = 1.1 + golden * 1.6;
     d.sky.visible = elev > -9;
     this.bgColor.copy(NIGHT.bg); d.scene.background = d.sky.visible ? null : this.bgColor;
+    // Regenerate outdoor sky environment reflections whenever solar elevation shifts meaningfully
+    if (Math.abs(elev - this.lastEnvElev) > 4.0) {
+      this.lastEnvElev = elev;
+      this.envSky.visible = elev > -9;
+      Object.assign(this.envSky.material.uniforms.sunPosition.value, d.sky.material.uniforms.sunPosition.value);
+      this.envSky.material.uniforms.turbidity.value = d.sky.material.uniforms.turbidity.value;
+      this.envSky.material.uniforms.rayleigh.value = d.sky.material.uniforms.rayleigh.value;
+      this.envScene.background = this.envSky.visible ? null : this.bgColor;
+      (this.envGround.material as THREE.MeshBasicMaterial).color.copy(d.hemi.groundColor);
+      const nextRT = this.pmrem.fromScene(this.envScene, 0.02);
+      d.scene.environment = nextRT.texture;
+      if (this.envRT) this.envRT.dispose();
+      this.envRT = nextRT;
+    }
     // lights
     const sunCol = lerpC(DAY.sun, DUSK.sun, golden);
     if (elev > -3) { d.sunLight.color.copy(sunCol); d.sunLight.intensity = 2.6 * smooth(-3, 14, elev); }
     else { d.sunLight.color.copy(NIGHT.moon); d.sunLight.intensity = 0.55; }
-    d.hemi.intensity = 0.45 + 0.45 * day;                 // night floor keeps the road and vehicles visible to the camera
+    d.hemi.intensity = 0.58 + 0.38 * day;                 // night floor keeps wet road and vehicles visible to camera + YOLO
     lerpC(NIGHT.hemiSky, lerpC(DAY.hemiSky, DUSK.hemiSky, golden), day, d.hemi.color);
     lerpC(NIGHT.hemiGnd, DAY.hemiGnd, day, d.hemi.groundColor);
-    d.scene.environmentIntensity = 0.2 + 0.35 * day;
+    d.scene.environmentIntensity = 0.36 + 0.24 * day;
     lerpC(NIGHT.fog, lerpC(DAY.fog, DUSK.fog, golden), day, d.fog.color);
     d.renderer.toneMappingExposure = 0.85 + 0.35 * this.night;
     // street lights, windows, shop signs
