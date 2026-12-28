@@ -9,7 +9,7 @@ import { makeMaterials, setSeed, rnd, M, NIGHT_MATS } from "./kit";
 import { DayNight, VehicleGlow } from "./daynight";
 import { buildCar } from "./petalCar";
 import { buildWorld, lanes, allLanes, laneAt, lanePoint, laneLocal, laneHeading, signals, signalState, stopLines, mapJson, ROADS, onRoad, inIntersection, type Lane } from "./street";
-import { Traffic, pickType, PAINTS } from "./traffic";
+import { Traffic, pickType, PAINTS, type ChaosLevel } from "./traffic";
 import { GlbFleet } from "./fleet";
 import { gearbox } from "./gearbox";
 import { EgoDynamics, obbOverlap, type Action, type Gear } from "./dynamics";
@@ -26,8 +26,8 @@ import { PLACES } from "./city/layout";
 // ---------------- quality presets ----------------
 const Q = new URLSearchParams(location.search);
 const QUALITY = (Q.get("q") || "med") as "low" | "med" | "high";
-const PRESET = { low: { pr: 0.75, shadow: 0, aa: false, traffic: 70, peds: 24 }, med: { pr: 1, shadow: 2048, aa: true, traffic: 110, peds: 48 },
-  high: { pr: Math.min(devicePixelRatio, 1.5), shadow: 4096, aa: true, traffic: 150, peds: 64 } }[QUALITY];
+const PRESET = { low: { pr: 0.75, shadow: 0, aa: false, traffic: 110, peds: 36 }, med: { pr: 1, shadow: 2048, aa: true, traffic: 180, peds: 72 },
+  high: { pr: Math.min(devicePixelRatio, 1.5), shadow: 4096, aa: true, traffic: 240, peds: 96 } }[QUALITY];
 
 export const renderer = new THREE.WebGLRenderer({ antialias: PRESET.aa, powerPreference: "high-performance" });
 renderer.setPixelRatio(PRESET.pr);
@@ -63,10 +63,11 @@ for (let i = 0; i < world.signalHeads.count; i++) world.signalHeads.setColorAt(i
 export const dayNight = new DayNight({ scene, renderer, sky, sunLight, hemi, fog, lampMat: M.lamp as THREE.MeshBasicMaterial, poolMat: M.pool as THREE.MeshBasicMaterial,
   windowMats: NIGHT_MATS.windows, signMats: NIGHT_MATS.signs, lamps: world.lamps }, QUALITY === "low" ? 2 : 4);
 const loading = document.getElementById("msg")!; loading.textContent = "Loading vehicles…"; loading.style.display = "block"; loading.style.color = "#e8ecf1";
-const fleet = await GlbFleet.load(scene, 40);
+const fleet = await GlbFleet.load(scene, 80);
 loading.style.display = "none"; loading.style.color = "";
 setSeed(11);
-export const traffic = new Traffic(fleet, PRESET.traffic);
+const CHAOS_Q = (Q.get("chaos") || "normal") as ChaosLevel;
+export const traffic = new Traffic(fleet, PRESET.traffic, CHAOS_Q === "calm" || CHAOS_Q === "chaotic" ? CHAOS_Q : "normal");
 const glow = new VehicleGlow(scene, PRESET.traffic);
 loading.textContent = "Loading pedestrians…"; loading.style.display = "block"; loading.style.color = "#e8ecf1";
 setSeed(13);
@@ -517,6 +518,8 @@ function frame(now: number) {
   const tf = performance.now();
   if (!paused && !capturing) {
     simT += dt;
+    traffic.setHour(dayNight.hour);
+    traffic.setCameraForward(Math.cos(ego.h), -Math.sin(ego.h));
     peds.step(dt, simT, ego, freeCam ? freeCam.t : cam.position);
     traffic.step(dt, simT, { x: ego.x, z: ego.z, h: ego.h, L: ego.L, W: ego.W, v: ego.v }, peds.peds.filter((p) => p.active));
     nav.tick({ x: ego.x, z: ego.z, h: ego.h, v: ego.v }, dt, simT, apEngaged);
@@ -678,7 +681,12 @@ function updateAIState() {
 }
 const hudUpdate = mountHud(document.getElementById("hudroot")!, command);
 mountNav(() => ({ x: ego.x, z: ego.z, h: ego.h, v: ego.v }), () => control.mode(), command);
-mountTime({ get: () => ({ hour: dayNight.hour, mode: dayNight.mode, night: dayNight.night }), setManual: (h) => dayNight.setManual(h), setAuto: () => dayNight.setAuto() });
+mountTime({
+  get: () => ({ hour: dayNight.hour, mode: dayNight.mode, night: dayNight.night, chaos: traffic.chaos }),
+  setManual: (h) => dayNight.setManual(h),
+  setAuto: () => dayNight.setAuto(),
+  setChaos: (c) => traffic.setChaos(c),
+});
 // arrival under autopilot: the route (and its destination stop) ends, so hold the car with a controlled stop
 nav.onArrive(() => { if (apEngaged) command("stop", {}, "navigation"); logEvent("info", "NAV_ARRIVED", useNav.getState().msg); });
 
@@ -761,7 +769,8 @@ function evalLog(clear = true) { const out = { rows: evalRows, events: evalEvent
 // ---------------- test scenarios (staged starting conditions; every vehicle still moves by the same rules) ----------------
 function scenario(name: string, autopilot = true) {
   disengage("scenario"); freeCam = null; paused = false; crashed = false; msg("");
-  for (const c of traffic.cars) { c.visible = true; c.parked = false; }
+  traffic.scenarioActive = !["traffic", "curve_traffic", "manual", "turn_right_traffic", "turn_left_traffic"].includes(name);
+  for (const c of traffic.cars) { c.visible = true; c.parked = false; c.kerbParked = false; c.wrongWay = false; c.hazard = false; c.breakdownT = 0; c.kerbStopT = 0; c.suddenBrakeT = 0; }
   peds.setAll(true);
   Object.assign(veh, { ignition: true, turnReq: null, indicator: null, stopReq: false, manualStop: false });
   const hideAll = () => { for (const c of traffic.cars) c.visible = false; };
@@ -967,7 +976,7 @@ export function stats() {
     speedKmh: ego.v * 3.6, trafficCount: traffic.cars.length, gpuTextures: renderer.info.memory.textures,
     gpuGeometries: renderer.info.memory.geometries };
 }
-function resetTraffic() { for (const c of traffic.cars) c.visible = true; spawn(START, 40); freeCam = null; paused = false; }
+function resetTraffic() { traffic.scenarioActive = false; for (const c of traffic.cars) { c.visible = true; c.parked = !!c.kerbParked; } spawn(START, 40); freeCam = null; paused = false; }
 
 // Debug showroom (asset review only): parks one instance of each fleet model in a row and frames it with a free camera.
 let freeCam: { p: THREE.Vector3; t: THREE.Vector3 } | null = null;
@@ -991,6 +1000,8 @@ function showroom(first: number, n: number, angle = 0.6) {
 
 declare global { interface Window { __avsim: unknown } }
 window.__avsim = { captureFrame, stats, resetTraffic, keys, showroom, modelCount: () => fleet.models.length, scenario, evalLog,
+  trafficStats: (d = 100) => traffic.statsNear(d), setChaos: (l: ChaosLevel) => { traffic.setChaos(l); return traffic.chaos; },
+  checkOverlaps: (pad = -0.05) => traffic.countOverlaps(pad),
   command: (name: string, args?: Record<string, unknown>) => command(name, args ?? {}, "test"), status: vehicleStatus, events: () => events.slice(),
   pedCount: () => peds.peds.filter((p) => p.active).length,
   ai: () => ({ state: link?.state ?? "off", info: link?.info ?? {}, error: link?.error ?? "", latest: link?.latest ?? null, autopilot: apEngaged, setKmh, sent: link?.sent ?? 0, recv: link?.recv ?? 0, dropped: link?.dropped ?? 0, rtt: med(link?.rtt ?? []) }),

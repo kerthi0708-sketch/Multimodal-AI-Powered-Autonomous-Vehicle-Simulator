@@ -9,13 +9,23 @@ export interface ManifestEntry { id: string; type: string; file: string; dims: n
   title: string; author: string; license: string; source: string }
 export interface FleetModel { key: string; type: string; v: BakedVehicle; tint: boolean; meshes: THREE.InstancedMesh[]; used: number }
 
+export interface InstanceMotion {
+  wheelSpin?: number;
+  steer?: number;
+  brake?: boolean;
+  indL?: boolean;
+  indR?: boolean;
+  rev?: boolean;
+  variant?: number;
+}
+
 export class GlbFleet {
   models: FleetModel[] = [];
   byType: Record<string, FleetModel[]> = {};
   meshes: THREE.InstancedMesh[] = [];
   private white = new THREE.Color(1, 1, 1);
 
-  static async load(parent: THREE.Object3D, capacity = 40): Promise<GlbFleet> {
+  static async load(parent: THREE.Object3D, capacity = 80): Promise<GlbFleet> {
     const f = new GlbFleet();
     const manifest: ManifestEntry[] = await (await fetch("/assets/vehicles/manifest.json")).json();
     const baked = await Promise.all(manifest.map(async (m) => {
@@ -45,7 +55,7 @@ export class GlbFleet {
   }
 
   begin() { for (const m of this.models) m.used = 0; }
-  push(m: FleetModel, matrix: THREE.Matrix4, paint: THREE.Color | null): number {
+  push(m: FleetModel, matrix: THREE.Matrix4, paint: THREE.Color | null, _motion?: InstanceMotion): number {
     const i = m.used++;
     if (i >= m.meshes[0].instanceMatrix.count) return -1;
     for (const im of m.meshes) { im.setMatrixAt(i, matrix); im.setColorAt(i, im.userData.body && paint ? paint : this.white); }

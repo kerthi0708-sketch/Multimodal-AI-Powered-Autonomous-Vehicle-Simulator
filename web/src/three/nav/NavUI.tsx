@@ -218,8 +218,16 @@ export function mountNav(ego: () => Ego, mode: () => string, command: Cmd) {
   createRoot(host).render(<App />);
 }
 
-// ---------------- time of day control (top centre): local time by default, manual hour for testing ----------------
-type TimeApi = { get: () => { hour: number; mode: "auto" | "manual"; night: number }; setManual: (h: number) => void; setAuto: () => void };
+// ---------------- time of day & environment control (top centre) ----------------
+type Chaos = "calm" | "normal" | "chaotic";
+type TimeApi = {
+  get: () => { hour: number; mode: "auto" | "manual"; night: number; chaos?: Chaos; rain?: boolean; mute?: boolean };
+  setManual: (h: number) => void;
+  setAuto: () => void;
+  setChaos?: (c: Chaos) => void;
+  setRain?: (on: boolean) => void;
+  setMute?: (on: boolean) => void;
+};
 const hhmm = (h: number) => `${String(Math.floor(h) % 24).padStart(2, "0")}:${String(Math.floor((h % 1) * 60)).padStart(2, "0")}`;
 function TimePill({ api }: { api: TimeApi }) {
   const [st, setSt] = useState(api.get()), [open, setOpen] = useState(false), [drag, setDrag] = useState<number | null>(null);
@@ -227,8 +235,9 @@ function TimePill({ api }: { api: TimeApi }) {
   const phase = st.hour < 5 || st.hour >= 19.5 ? "Night" : st.hour < 8 ? "Morning" : st.hour < 16 ? "Day" : "Evening";
   return (
     <div className="tod" onKeyDown={(e) => e.stopPropagation()}>
-      <button className="tod-pill" onClick={() => setOpen((o) => !o)} title="Time of day (lighting)">
-        <span className="tod-ic">{st.night > 0.5 ? "☾" : "☀"}</span>{hhmm(st.hour)}<span className="tod-m">{st.mode === "auto" ? "Local time" : "Manual"}</span>
+      <button className="tod-pill" onClick={() => setOpen((o) => !o)} title="Time of day, traffic & environment">
+        <span className="tod-ic">{st.night > 0.5 ? "☾" : "☀"}</span>{hhmm(st.hour)}
+        <span className="tod-m">{st.mode === "auto" ? "Local time" : "Manual"}{st.chaos ? ` · ${st.chaos}` : ""}</span>
       </button>
       {open && (
         <div className="tod-pop">
@@ -240,6 +249,24 @@ function TimePill({ api }: { api: TimeApi }) {
             {([["Morning", 7], ["Noon", 12.5], ["Evening", 18.2], ["Night", 22]] as const).map(([n, h]) => <button key={n} className="nav-btn" onClick={() => api.setManual(h)}>{n}</button>)}
             <button className={`nav-btn${st.mode === "auto" ? " pri" : ""}`} onClick={() => api.setAuto()}>Auto</button>
           </div>
+          {api.setChaos && (
+            <>
+              <div className="tod-row" style={{ marginTop: 6 }}><b>Traffic</b><span>Indian mixed-traffic mood</span></div>
+              <div className="tod-row tod-btns">
+                {(["calm", "normal", "chaotic"] as const).map((c) => (
+                  <button key={c} className={`nav-btn${st.chaos === c ? " pri" : ""}`} onClick={() => { api.setChaos!(c); setSt(api.get()); }}>
+                    {c[0].toUpperCase() + c.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          {(api.setRain || api.setMute) && (
+            <div className="tod-row tod-btns" style={{ marginTop: 6 }}>
+              {api.setRain && <button className={`nav-btn${st.rain ? " pri" : ""}`} onClick={() => { api.setRain!(!st.rain); setSt(api.get()); }}>{st.rain ? "Rain: On" : "Rain: Off"}</button>}
+              {api.setMute && <button className={`nav-btn${st.mute ? " pri" : ""}`} onClick={() => { api.setMute!(!st.mute); setSt(api.get()); }}>{st.mute ? "Audio: Muted" : "Audio: On"}</button>}
+            </div>
+          )}
         </div>)}
     </div>
   );

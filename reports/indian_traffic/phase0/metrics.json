@@ -1,0 +1,51 @@
+{
+  "phase": "phase0",
+  "quality": "med",
+  "with_ai": false,
+  "stats": {
+    "fps": 14.285714285714286,
+    "frameCpuMs": 15.300000000046566,
+    "drawCalls": 637,
+    "triangles": 1214301,
+    "aiRenderMs": 4.800000000046566,
+    "aiReadbackMs": 400.69999999995343,
+    "aiJpegMs": 18.0999999998603,
+    "jpegKB": 110.76171875,
+    "lidarMs": 1.3999999999068677,
+    "mirrorMs": 3.9000000001396984,
+    "heapMB": 201.2122688293457,
+    "quality": "med",
+    "speedKmh": 0,
+    "trafficCount": 110,
+    "gpuTextures": 234,
+    "gpuGeometries": 557
+  },
+  "ai_state": "off",
+  "perception_fps": null,
+  "perception_ms": null,
+  "ai_sent": 0,
+  "ai_recv": 0,
+  "ai_rtt_ms": 0,
+  "vehicles_100m": {
+    "within": null,
+    "total": 110
+  },
+  "console_errors": [
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "WebSocket connection to 'ws://127.0.0.1:8093/ws/petaledge' failed: Error during WebSocket handshake: Unexpected response code: 404"
+  ]
+}
