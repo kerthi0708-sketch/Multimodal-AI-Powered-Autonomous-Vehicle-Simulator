@@ -10,7 +10,7 @@ import { DayNight, VehicleGlow } from "./daynight";
 import { buildCar } from "./petalCar";
 import { buildWorld, lanes, allLanes, laneAt, lanePoint, laneLocal, laneHeading, signals, signalState, stopLines, mapJson, ROADS, onRoad, inIntersection, type Lane } from "./street";
 import { Traffic, pickType, PAINTS, type ChaosLevel } from "./traffic";
-import { GlbFleet } from "./fleet";
+import { GlbFleet, VehicleExtras } from "./fleet";
 import { gearbox } from "./gearbox";
 import { EgoDynamics, obbOverlap, type Action, type Gear } from "./dynamics";
 import { AICamera, Lidar, EGO_LAYER, idColor, decodeId, AI_W, AI_H, AI_HFOV, AI_VFOV } from "./sensors";
@@ -63,12 +63,13 @@ for (let i = 0; i < world.signalHeads.count; i++) world.signalHeads.setColorAt(i
 export const dayNight = new DayNight({ scene, renderer, sky, sunLight, hemi, fog, lampMat: M.lamp as THREE.MeshBasicMaterial, poolMat: M.pool as THREE.MeshBasicMaterial,
   windowMats: NIGHT_MATS.windows, signMats: NIGHT_MATS.signs, lamps: world.lamps }, QUALITY === "low" ? 2 : 4);
 const loading = document.getElementById("msg")!; loading.textContent = "Loading vehicles…"; loading.style.display = "block"; loading.style.color = "#e8ecf1";
-const fleet = await GlbFleet.load(scene, 80);
+const fleet = await GlbFleet.load(scene, 80, QUALITY);
 loading.style.display = "none"; loading.style.color = "";
 setSeed(11);
 const CHAOS_Q = (Q.get("chaos") || "normal") as ChaosLevel;
 export const traffic = new Traffic(fleet, PRESET.traffic, CHAOS_Q === "calm" || CHAOS_Q === "chaotic" ? CHAOS_Q : "normal");
 const glow = new VehicleGlow(scene, PRESET.traffic);
+const vehExtras = new VehicleExtras(scene, PRESET.traffic);
 loading.textContent = "Loading pedestrians…"; loading.style.display = "block"; loading.style.color = "#e8ecf1";
 setSeed(13);
 export const peds = await Pedestrians.load(scene, Number(Q.get("peds") ?? PRESET.peds));
@@ -572,6 +573,7 @@ function frame(now: number) {
   }
   dayNight.update(dt, ego.x, ego.z); sun.copy(dayNight.sun);
   glow.update(traffic.cars, ego.x, ego.z, dayNight.night);
+  vehExtras.update(traffic.cars, freeCam ? freeCam.t.x : cam.position.x, freeCam ? freeCam.t.z : cam.position.z, simT);
   if (dayNight.night > 0.55 && !veh.headlights && !lightsOverride && veh.ignition) { setHeadlights(true); autoLights = true; logEvent("info", "AUTO_HEADLIGHTS", "Headlights on automatically (night)"); }
   else if (dayNight.night < 0.3) { if (autoLights && veh.headlights) { setHeadlights(false); logEvent("info", "AUTO_HEADLIGHTS", "Headlights off automatically (daylight)"); } autoLights = false; lightsOverride = false; }
   car.tail.color.setRGB(0.56 + 1.6 * dayNight.night, 0.06 + 0.1 * dayNight.night, 0.06 + 0.08 * dayNight.night);

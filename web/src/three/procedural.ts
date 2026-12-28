@@ -5,7 +5,7 @@
 // Local axes: +x forward, +y up, +z right.
 import * as THREE from "three";
 import { Batch } from "./kit";
-import type { BakedPart, BakedVehicle } from "./assets";
+import type { BakedPart, BakedVehicle, BakedWheel } from "./assets";
 
 const cap = (r: number, l: number) => new THREE.CapsuleGeometry(r, l, 6, 12);
 
@@ -27,6 +27,34 @@ export function riderParts(seatX: number, seatY: number, reach = 0.55): BakedPar
   const b = new Batch(); riderBatch(b, seatX, seatY, reach);
   const g = Batch.geo(b.b.t);
   return [{ geometry: g, material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), area: 0 }];
+}
+
+/** Optional pillion passenger seated behind a motorcycle rider (varied per instance). */
+export function pillionPart(seatX: number, seatY: number): BakedPart {
+  const b = new Batch();
+  const px = seatX - 0.34, py = seatY + 0.05;
+  const skin = 0x8d5a3b, cloth = 0xffffff, pants = 0x2c2f36;
+  b.add("t", cap(0.145, 0.31), cloth, px, py + 0.34, 0, 0, 0, -0.14);
+  b.add("t", new THREE.SphereGeometry(0.105, 12, 8), skin, px + 0.07, py + 0.74, 0);
+  b.add("t", new THREE.SphereGeometry(0.128, 12, 10, 0, Math.PI * 2, 0, 1.85), 0x22242a, px + 0.07, py + 0.76, 0);
+  for (const z of [0.18, -0.18]) {
+    b.add("t", cap(0.05, 0.28), cloth, px + 0.14, py + 0.44, z * 0.9, 0, 0, -1.05);
+    b.add("t", cap(0.068, 0.34), pants, px + 0.12, py - 0.02, z * 0.95, 0, 0, -1.35);
+    b.add("t", cap(0.058, 0.32), pants, px + 0.26, py - 0.28, z * 1.0, 0, 0, -0.2);
+  }
+  const g = Batch.geo(b.b.t); g.computeBoundingBox(); g.computeBoundingSphere();
+  return { geometry: g, material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), area: 0 };
+}
+
+/** Optional tarpaulin cargo load for pickup / truck beds. */
+export function cargoLoadPart(L: number, W: number, H: number): BakedPart {
+  const b = new Batch();
+  const len = L * 0.42, wid = W * 0.86, hgt = Math.min(0.95, H * 0.32);
+  const cx = -L * 0.24, y0 = Math.max(0.82, H * 0.38);
+  b.add("t", new THREE.BoxGeometry(len, hgt, wid), 0xffffff, cx, y0 + hgt * 0.5, 0);
+  b.add("t", new THREE.CylinderGeometry(wid * 0.46, wid * 0.5, len * 0.96, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(Math.PI / 2), 0xe6e6e0, cx, y0 + hgt, 0);
+  const g = Batch.geo(b.b.t); g.computeBoundingBox(); g.computeBoundingSphere();
+  return { geometry: g, material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), area: 0 };
 }
 
 // ---------------- lofted auto-rickshaw ----------------
@@ -90,15 +118,30 @@ export function autoRickshaw(): BakedVehicle {
   for (const z of [0.48, -0.48]) lamp.add("l", new THREE.BoxGeometry(0.04, 0.08, 0.1), 0xb01414, -1.33, 0.7, z);
   chrome.add("c", new THREE.BoxGeometry(0.02, 0.11, 0.38), 0xf2c418, -1.33, 0.5, 0);                // commercial (yellow) plate
   dark.add("t", new THREE.BoxGeometry(0.022, 0.05, 0.3), 0x15161a, -1.34, 0.5, 0);
-  // wheels: one front (with fork + mudguard), two rear
-  const tire = new THREE.CylinderGeometry(wr, wr, 0.13, 26), rim = new THREE.CylinderGeometry(wr * 0.55, wr * 0.55, 0.14, 16);
-  const wheels: [number, number][] = [[1.02, 0], [-0.78, 0.56], [-0.78, -0.56]];
-  for (const [x, z] of wheels) { dark.add("t", tire, 0x111214, x, wr, z, Math.PI / 2); chrome.add("c", rim, 0xa9afb7, x, wr, z, Math.PI / 2); }
+  // wheels separated around their own hubs: 1 front (steerable + spin), 2 rear (spin)
+  const std = (opts: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ vertexColors: true, ...opts });
+  const tire = new THREE.CylinderGeometry(wr, wr, 0.13, 20), rim = new THREE.CylinderGeometry(wr * 0.55, wr * 0.55, 0.14, 14);
+  const wheelCoords: [number, number, boolean, boolean][] = [
+    [1.02, 0, true, true], [-0.78, 0.56, false, false], [-0.78, -0.56, false, true],
+  ];
+  const wheels: BakedWheel[] = wheelCoords.map(([wx, wz, front, left]) => {
+    const wt = new Batch(), wrm = new Batch();
+    wt.add("t", tire, 0x111214, 0, 0, 0, Math.PI / 2);
+    wrm.add("c", rim, 0xa9afb7, 0, 0, 0, Math.PI / 2);
+    const tg = Batch.geo(wt.b.t); tg.computeBoundingBox(); tg.computeBoundingSphere();
+    const rg = Batch.geo(wrm.b.c); rg.computeBoundingBox(); rg.computeBoundingSphere();
+    return {
+      cx: wx, cy: wr, cz: wz, radius: wr, front, left,
+      parts: [
+        { geometry: tg, material: std({ roughness: 0.85 }), area: 0 },
+        { geometry: rg, material: std({ roughness: 0.3, metalness: 0.8 }), area: 0 },
+      ],
+    };
+  });
   body.add("p", new THREE.CylinderGeometry(wr + 0.05, wr + 0.05, 0.16, 20, 1, true, -Math.PI / 2, Math.PI), 0xffffff, 1.02, wr, 0, Math.PI / 2, 0, 0);
   chrome.add("c", new THREE.BoxGeometry(0.04, 0.55, 0.04), 0x2a2c30, 1.05, 0.5, 0.08, 0, 0, -0.2);
   // driver
   const rb = new Batch(); riderBatch(rb, 0.2, 1.0, 0.42, false, 0x6b5a48);
-  const std = (opts: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ vertexColors: true, ...opts });
   const parts: BakedPart[] = [
     { geometry: Batch.geo(body.b.p), material: std({ roughness: 0.4, metalness: 0.2 }), area: 1 },            // tintable body
     { geometry: Batch.geo(yellow.b.p), material: std({ roughness: 0.45, metalness: 0.15 }), area: 0 },
@@ -109,5 +152,5 @@ export function autoRickshaw(): BakedVehicle {
     { geometry: Batch.geo(rb.b.t), material: std({ roughness: 0.85 }), area: 0 },
   ];
   for (const p of parts) { p.geometry.computeBoundingBox(); p.geometry.computeBoundingSphere(); }
-  return { id: "auto_rickshaw_proc", parts, bodyIndex: 0, L, W, H: 1.8 };
+  return { id: "auto_rickshaw_proc", parts, wheels, bodyIndex: 0, L, W, H: 1.8, tris: 2400 };
 }

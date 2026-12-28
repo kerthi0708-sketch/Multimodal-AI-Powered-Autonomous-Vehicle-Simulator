@@ -107,8 +107,8 @@ export class Traffic {
   private ego = { x: 1e9, z: 1e9, h: 0, L: 4.5, W: 1.8, v: 0 };
   private camFwd = { x: 1, z: 0 };
   centre = { x: 0, z: 0 };
-  private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler();
-  private p = new THREE.Vector3(); private sc = new THREE.Vector3(1, 1, 1);
+  private m = new THREE.Matrix4(); private gm = new THREE.Matrix4(); private q = new THREE.Quaternion(); private gq = new THREE.Quaternion();
+  private e = new THREE.Euler(); private p = new THREE.Vector3(); private gp = new THREE.Vector3(); private sc = new THREE.Vector3(1, 1, 1);
   private accum = 0;
   private respawnT = 0;
   private hash = new SpatialHash<Car>(20);
@@ -1087,8 +1087,14 @@ export class Traffic {
     for (let i = 0; i < this.cars.length; i++) {
       const c = this.cars[i];
       c.inst = -1;
-      if (!c.visible || Math.hypot(c.x - camPos.x, c.z - camPos.z) > maxDist) continue;
-      // Small road vibration scaled slightly by speed (subtle suspension feel)
+      if (!c.visible) continue;
+      const dist = Math.hypot(c.x - camPos.x, c.z - camPos.z);
+      if (maxDist < 1e6 && dist > Math.min(maxDist, c.model.maxDist)) continue;
+      // Ground-level flat matrix so separated wheels stay planted on y = 0
+      this.gp.set(c.x, 0, c.z);
+      this.gq.setFromEuler(this.e.set(0, c.h, 0));
+      this.gm.compose(this.gp, this.gq, this.sc);
+      // Body matrix adds pitch (braking/accel), roll (turns), two-wheeler lean, and subtle road vibration
       const vib = c.parked || c.v < 0.5 ? 0 : Math.sin(this.simClock * (14 + c.v * 0.9) + c.vibPhase) * 0.004;
       this.p.set(c.x, vib, c.z);
       this.q.setFromEuler(this.e.set(c.roll + c.lean, c.h, c.pitch));
@@ -1101,6 +1107,7 @@ export class Traffic {
         indR: blink && (c.hazard || c.indicator === -1),
         rev: c.reversing,
         variant: c.variant,
+        groundMatrix: this.gm,
       });
     }
     this.fleet.commit();
