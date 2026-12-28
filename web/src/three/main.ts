@@ -18,6 +18,7 @@ import { AILink, drawAIWindow, drawOverlay, drawRadarObjects, type AIReply } fro
 import { WB } from "./petalCar";
 import { Mirrors, drawCluster, drawCentre, type DashState } from "./cockpit";
 import { Pedestrians } from "./peds";
+import { StreetLife } from "./street_life";
 import { mountHud, type HudEvent } from "./hud";
 import { nav, useNav } from "./nav/nav";
 import { mountNav, mountTime } from "./nav/NavUI";
@@ -26,8 +27,8 @@ import { PLACES } from "./city/layout";
 // ---------------- quality presets ----------------
 const Q = new URLSearchParams(location.search);
 const QUALITY = (Q.get("q") || "med") as "low" | "med" | "high";
-const PRESET = { low: { pr: 0.75, shadow: 0, aa: false, traffic: 110, peds: 36 }, med: { pr: 1, shadow: 2048, aa: true, traffic: 180, peds: 72 },
-  high: { pr: Math.min(devicePixelRatio, 1.5), shadow: 4096, aa: true, traffic: 240, peds: 96 } }[QUALITY];
+const PRESET = { low: { pr: 0.75, shadow: 0, aa: false, traffic: 110, peds: 24 }, med: { pr: 1, shadow: 2048, aa: true, traffic: 180, peds: 44 },
+  high: { pr: Math.min(devicePixelRatio, 1.5), shadow: 4096, aa: true, traffic: 240, peds: 64 } }[QUALITY];
 
 export const renderer = new THREE.WebGLRenderer({ antialias: PRESET.aa, powerPreference: "high-performance" });
 renderer.setPixelRatio(PRESET.pr);
@@ -73,9 +74,11 @@ const vehExtras = new VehicleExtras(scene, PRESET.traffic);
 loading.textContent = "Loading pedestrians…"; loading.style.display = "block"; loading.style.color = "#e8ecf1";
 setSeed(13);
 export const peds = await Pedestrians.load(scene, Number(Q.get("peds") ?? PRESET.peds));
+setSeed(17);
+export const streetLife = new StreetLife(scene, QUALITY);
 loading.style.display = "none"; loading.style.color = "";
-/** everything physical the LiDAR / collisions see besides buildings: vehicles + pedestrians */
-const obstacles = () => [...traffic.boxes(), ...peds.boxes()];
+/** everything physical the LiDAR / collisions see besides buildings: vehicles + pedestrians + animals + cyclists */
+const obstacles = () => [...traffic.boxes(), ...peds.boxes(), ...streetLife.boxes()];
 
 // ---------------- player car (PetalBot design) ----------------
 export const car = buildCar(0x9e1b1b);
@@ -513,6 +516,7 @@ export const control: { source: (dt: number) => Action; mode: () => "MANUAL" | "
   alert: string | null; alertLevel: 0 | 1 | 2; aiStatus: string } =
   { source: (dt) => (apEngaged ? autoAction(dt) : manualWithAssist(dt)), mode: () => (apEngaged ? "AUTOPILOT" : "MANUAL"), accSetKmh: null, alert: null, alertLevel: 0, aiStatus: "AI camera 20 Hz · LiDAR 720 rays" };
 let lastAction: Action = { steer: 0, throttleBrake: 0 };
+const vrusBuf: { x: number; z: number }[] = [];
 function frame(now: number) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -522,7 +526,12 @@ function frame(now: number) {
     traffic.setHour(dayNight.hour);
     traffic.setCameraForward(Math.cos(ego.h), -Math.sin(ego.h));
     peds.step(dt, simT, ego, freeCam ? freeCam.t : cam.position);
-    traffic.step(dt, simT, { x: ego.x, z: ego.z, h: ego.h, L: ego.L, W: ego.W, v: ego.v }, peds.peds.filter((p) => p.active));
+    streetLife.step(dt, freeCam ? freeCam.t : cam.position);
+    vrusBuf.length = 0;
+    for (let i = 0; i < peds.peds.length; i++) if (peds.peds[i].active) vrusBuf.push(peds.peds[i]);
+    for (let i = 0; i < streetLife.animals.length; i++) if (streetLife.animals[i].active) vrusBuf.push(streetLife.animals[i]);
+    for (let i = 0; i < streetLife.cyclists.length; i++) if (streetLife.cyclists[i].active) vrusBuf.push(streetLife.cyclists[i]);
+    traffic.step(dt, simT, { x: ego.x, z: ego.z, h: ego.h, L: ego.L, W: ego.W, v: ego.v }, vrusBuf);
     nav.tick({ x: ego.x, z: ego.z, h: ego.h, v: ego.v }, dt, simT, apEngaged);
     // a traffic vehicle driving into the (possibly stationary) player's car is a collision too
     const struck = new Set<number>();
@@ -687,7 +696,7 @@ mountTime({
   get: () => ({ hour: dayNight.hour, mode: dayNight.mode, night: dayNight.night, chaos: traffic.chaos }),
   setManual: (h) => dayNight.setManual(h),
   setAuto: () => dayNight.setAuto(),
-  setChaos: (c) => traffic.setChaos(c),
+  setChaos: (c) => { traffic.setChaos(c); peds.jaywalkRate = c === "calm" ? 0.002 : c === "chaotic" ? 0.025 : 0.008; },
 });
 // arrival under autopilot: the route (and its destination stop) ends, so hold the car with a controlled stop
 nav.onArrive(() => { if (apEngaged) command("stop", {}, "navigation"); logEvent("info", "NAV_ARRIVED", useNav.getState().msg); });
@@ -772,6 +781,8 @@ function evalLog(clear = true) { const out = { rows: evalRows, events: evalEvent
 function scenario(name: string, autopilot = true) {
   disengage("scenario"); freeCam = null; paused = false; crashed = false; msg("");
   traffic.scenarioActive = !["traffic", "curve_traffic", "manual", "turn_right_traffic", "turn_left_traffic"].includes(name);
+  peds.scenarioActive = traffic.scenarioActive;
+  streetLife.setAll(!traffic.scenarioActive);
   for (const c of traffic.cars) { c.visible = true; c.parked = false; c.kerbParked = false; c.wrongWay = false; c.hazard = false; c.breakdownT = 0; c.kerbStopT = 0; c.suddenBrakeT = 0; }
   peds.setAll(true);
   Object.assign(veh, { ignition: true, turnReq: null, indicator: null, stopReq: false, manualStop: false });
@@ -978,7 +989,7 @@ export function stats() {
     speedKmh: ego.v * 3.6, trafficCount: traffic.cars.length, gpuTextures: renderer.info.memory.textures,
     gpuGeometries: renderer.info.memory.geometries };
 }
-function resetTraffic() { traffic.scenarioActive = false; for (const c of traffic.cars) { c.visible = true; c.parked = !!c.kerbParked; } spawn(START, 40); freeCam = null; paused = false; }
+function resetTraffic() { traffic.scenarioActive = false; peds.scenarioActive = false; streetLife.setAll(true); for (const c of traffic.cars) { c.visible = true; c.parked = !!c.kerbParked; } spawn(START, 40); freeCam = null; paused = false; }
 
 // Debug showroom (asset review only): parks one instance of each fleet model in a row and frames it with a free camera.
 let freeCam: { p: THREE.Vector3; t: THREE.Vector3 } | null = null;

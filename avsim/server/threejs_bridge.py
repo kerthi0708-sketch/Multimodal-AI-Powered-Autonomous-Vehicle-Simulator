@@ -55,6 +55,7 @@ POSE_KEYS = {"x", "z", "h", "v", "steer"}
 DRIVER_KEYS = {"throttle", "brake", "steer", "steer_cmd", "tb_cmd", "indicator_left", "indicator_right"}
 # Road-relevant classes passed to fusion (all raw predictions are still returned for the AI camera view)
 ROAD_CLASSES = {"car", "truck", "bus", "train", "motorcycle", "bicycle", "person", "traffic light", "stop sign",
+                "cow", "dog", "horse", "sheep", "cat",
                 "auto_rickshaw", "tempo", "pedestrian", "animal", "traffic_signal", "traffic_sign"}
 RIDDEN = {"motorcycle", "bicycle"}
 VEHICLE_CLASSES = {"car", "truck", "bus", "train", "auto_rickshaw", "tempo", "motorcycle", "bicycle"}

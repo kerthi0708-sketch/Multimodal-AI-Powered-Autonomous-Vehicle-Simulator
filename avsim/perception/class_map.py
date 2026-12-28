@@ -25,6 +25,11 @@ CLASS_TO_CATEGORY = {
     "bus": VEHICLE,
     "train": VEHICLE,
     "person": VRU,
+    "cow": VRU,
+    "dog": VRU,
+    "horse": VRU,
+    "sheep": VRU,
+    "cat": VRU,
     "traffic light": TRAFFIC_CONTROL,
     "stop sign": TRAFFIC_CONTROL,
 }
